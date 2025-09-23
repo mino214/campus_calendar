@@ -46,10 +46,9 @@ git clone https://github.com/Campus-Calender-CC/campus_calendar.git
 
 ## Contributors 
 
-PM&Team Leader : kangmino
-
-Frontend : kangmino
-Fullstack : 
-Backend : 
+- PM&Team Leader : kangmino
+- Frontend : kangmino, heegon, rlaekdna7050-dev
+- Fullstack : hyeonil2001-hue
+- Backend : khg1109, parksh2004
 
 
