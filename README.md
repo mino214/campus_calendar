@@ -30,7 +30,7 @@
 ### Backend
 - Spring Boot (Java)
 - JPA / Hibernate
-- PostgreSQL
+- MySQL
 
 
 
