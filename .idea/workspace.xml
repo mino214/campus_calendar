@@ -5,12 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="a311bbf2-938e-4940-9ae4-c6cbf6d58c92" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/frontend/components/main/MainAlert.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/components/main/MainPage.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/App.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/components/main/WelcomeScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/components/main/WelcomeScreen.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/components/main/MainPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/components/main/MainPage.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

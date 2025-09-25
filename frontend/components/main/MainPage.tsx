@@ -32,12 +32,18 @@ export default function MainPage({navigation} : any) {
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
         {/* 상단 프로필 & 알림 */}
+        <View style={styles.profileWrap}>
+              <Image source={profileImg} style={styles.profileImg} />
+              <Text style={styles.profileText}>{LoginUserName}님의 캘린더</Text>
+        </View>
         <View style={styles.header}>
             {/* 상단 프로필  */}
-            <View style={styles.profileWrap}>
+            <View>
+            </View>
+            {/*<View style={styles.profileWrap}>
                 <Image source={profileImg} style={styles.profileImg} />
                 <Text style={styles.profileText}>{LoginUserName}님의 캘린더</Text>
-            </View>
+            </View> */}
             {/* 알람 페이지 버튼 */}
             <TouchableOpacity onPress = {() => navigation.navigate("MainAlert")}>
                 <Icon name="notifications-outline" size={26} color="#000" />
@@ -109,7 +115,7 @@ export default function MainPage({navigation} : any) {
 //css
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#fff" },
-  container: { flex: 1, paddingHorizontal: 16 },
+  container: { flex: 1, paddingHorizontal: 16, position : "relative"},
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -117,6 +123,9 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   profileWrap: {
+    width: "180",
+    position : "absolute",
+    left: 15,
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#EBEEFA",
