@@ -6,6 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="a311bbf2-938e-4940-9ae4-c6cbf6d58c92" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/components/main/MainAlert.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/components/main/MainAlert.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/components/main/WelcomeScreen.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/components/main/WelcomeScreen.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -36,11 +37,16 @@
     "com.google.services.firebase.aqiPopupShown": "true",
     "dart.analysis.tool.window.visible": "false",
     "git-widget-placeholder": "feature/welcome-screen",
-    "last_opened_file_path": "D:/GithubClone/campus_calendar",
+    "last_opened_file_path": "D:/GithubClone/campus_calendar/frontend/assets/fonts",
     "settings.editor.selected.configurable": "AndroidSdkUpdater",
     "show.migrate.to.gradle.popup": "false"
   }
 }]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\GithubClone\campus_calendar\frontend\assets\fonts" />
+    </key>
+  </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">

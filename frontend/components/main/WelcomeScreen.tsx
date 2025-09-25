@@ -37,7 +37,6 @@ export default function WelcomeScreen({navigation}: any) {
       <StatusBar barStyle="dark-content" />
       <View style={styles.container}>
         {/* 상단 상태 영역 */}
-      
 
         {/* 메인 일러스트 */}
         <Image
@@ -146,14 +145,15 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   copy: {
-    fontSize: 24, // web의 text-4xl 대비 모바일 가독성 조정
+    fontSize: 24,
     lineHeight: 32,
     textAlign: "center",
     color: "#000000",
-    // 커스텀 폰트 쓰고 싶다면 expo-font로 등록 후 아래 fontFamily 지정
-    // fontFamily: "ZenAntique-Regular",
   },
   brand: {
+    paddingVertical: 10,
+    lineHeight : 80,
+    fontSize: 35,
     fontWeight: "700",
   },
   divider: {
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8 as unknown as number, // RN에는 gap 지원이 제한적이라 margin으로 보정함
+    gap: 8 as unknown as number,
     paddingHorizontal: 12,
   },
   kakaoBtn: {
@@ -196,11 +196,9 @@ const styles = StyleSheet.create({
   kakaoText: {
     fontSize: 13,
     color: "#141313",
-    // fontFamily: "ZenAntiqueSoft-Regular",
   },
   googleText: {
     fontSize: 13,
     color: "#000000",
-    // fontFamily: "ZenAntiqueSoft-Regular",
   },
 });
