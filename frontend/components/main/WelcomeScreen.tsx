@@ -14,13 +14,9 @@ import {
 SafeAreaView
 } from "react-native-safe-area-context";
 
-// 로컬 에셋 (png 권장)
-// - svg는 react-native-svg + svgr 설정이 필요합니다.
-//   일단 구분선은 View로 대체했고, levels는 숨겨둠(필요하면 PNG로 교체하세요).
 const LogoImage = require("../../assets/images/main-icon.png"); // 메인 일러스트
 const kakaoIcon = require("../../assets/images/kakao.png"); // Kakao 아이콘
 const googleIcon = require("../../assets/images/google.png"); // google 아이콘
-// const levels = require("../assets/levels.png"); // ← svg를 png로 변환해 넣으면 사용 가능
 
 const { width: SCREEN_W } = Dimensions.get("window"); //현재 기기 화면의 가로(너비)를 가져온다.
 //Dimensions.get("window") -> {width, height, scale, fontScale}을 반환.
