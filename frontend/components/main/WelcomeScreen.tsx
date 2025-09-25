@@ -1,42 +1,41 @@
-// screens/WelcomeScreen.tsx
+//로그인화면
 import React from "react";
 import {
   Dimensions,
   Image,
   Platform,
-  SafeAreaView,
   StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import {
+SafeAreaView
+} from "react-native-safe-area-context";
 
 // 로컬 에셋 (png 권장)
 // - svg는 react-native-svg + svgr 설정이 필요합니다.
 //   일단 구분선은 View로 대체했고, levels는 숨겨둠(필요하면 PNG로 교체하세요).
-const x21 = require("../assets/images/kakao.png"); // Kakao 아이콘
-const x222221 = require("../assets/images/main_iamge.png"); // 메인 일러스트
-const googleIcon = require("../assets/images/google.png");
+const LogoImage = require("../../assets/images/main-icon.png"); // 메인 일러스트
+const kakaoIcon = require("../../assets/images/kakao.png"); // Kakao 아이콘
+const googleIcon = require("../../assets/images/google.png"); // google 아이콘
 // const levels = require("../assets/levels.png"); // ← svg를 png로 변환해 넣으면 사용 가능
 
-const { width: SCREEN_W } = Dimensions.get("window");
-// 원본 디자인 기준 393px을 기준으로 스케일
+const { width: SCREEN_W } = Dimensions.get("window"); //현재 기기 화면의 가로(너비)를 가져온다.
+//Dimensions.get("window") -> {width, height, scale, fontScale}을 반환.
+//이 중 width 만 꺼내서 SCREEN_W 라는 변수에 저장.
 const scale = (n: number) => (SCREEN_W / 393) * n;
 
-export default function WelcomeScreen() {
+export default function WelcomeScreen({navigation}: any) {
   const handleKakaoLogin = () => {
-    console.log("Kakao login clicked");
+    //카카오 로그인 로직
+    navigation.replace("MainPage");
   };
-
-  // ...return JSX
-
-
   const handleGoogleLogin = () => {
-    // TODO: Google 로그인 로직 연동 (expo-auth-session/google)
-    console.log("Google login clicked");
+    //구글 로그인 로직
+    navigation.replace("MainPage");
   };
-
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="dark-content" />
@@ -46,7 +45,7 @@ export default function WelcomeScreen() {
 
         {/* 메인 일러스트 */}
         <Image
-          source={x222221}
+          source={LogoImage}
           style={styles.hero}
           resizeMode="cover"
           accessible
@@ -75,7 +74,7 @@ export default function WelcomeScreen() {
             style={[styles.btnBase, styles.kakaoBtn]}
           >
             <Image
-              source={x21}
+              source={kakaoIcon}
               style={styles.kakaoIcon}
               resizeMode="cover"
               accessibilityIgnoresInvertColors
@@ -107,6 +106,7 @@ export default function WelcomeScreen() {
   );
 }
 
+// CSS
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
