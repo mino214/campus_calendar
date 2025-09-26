@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { StyleSheet, View, Text, ScrollView, Dimensions, TouchableOpacity } from 'react-native';
+import { StyleSheet, View, Text, Dimensions, TouchableOpacity } from 'react-native';
 import PagerView from 'react-native-pager-view';
 import type { PagerViewOnPageSelectedEvent } from 'react-native-pager-view';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -53,18 +53,7 @@ const WeekView = ({ startDate }: { startDate: Date }) => {
       </View>
 
       <GridTimetable startDate={startDate}/>
-
-      {/* --- 시간표 그리드 --- */}
-      {/* <ScrollView>
-        <View style={styles.timetableGrid}>
-          {hours.map((hour) => (
-            <View key={hour} style={styles.hourRow}>
-              <Text style={styles.hourLabel}>{`${hour.toString().padStart(2, '0')}:00`}</Text>
-              <View style={styles.hourLine} />
-            </View>
-          ))}
-        </View>
-      </ScrollView> */}
+      
     </View>
   );
 };
@@ -211,25 +200,5 @@ const styles = StyleSheet.create({
   },
   otherMonthText: {
     color: '#aaa', // 현재 월이 아닌 날짜는 연하게 표시
-  },
-  timetableGrid: {
-    paddingLeft: 50,
-  },
-  hourRow: {
-    height: 60, // 1시간을 60px 높이로 설정
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  hourLabel: {
-    position: 'absolute',
-    left: -45,
-    top: -8,
-    fontSize: 12,
-    color: '#888',
-  },
-  hourLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#e0e0e0',
-  },
+  }
 });

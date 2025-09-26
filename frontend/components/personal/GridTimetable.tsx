@@ -1,34 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, Text, ScrollView, Dimensions } from 'react-native';
+
+import { fetchWeeklySchedule, ScheduleItem } from './scheduleApi';
 
 // 화면의 너비를 가져옵니다.
 const { width: screenWidth } = Dimensions.get('screen');
-
-// 각 수업 항목의 타입을 정의합니다.
-interface ClassItem {
-  id: number;
-  name: string;
-  location: string;
-  day: number; // 0: 월요일, 1: 화요일, ..., 4: 금요일
-  startTime: number; // 예: 9.5는 9시 30분
-  endTime: number;
-  color: string;
-}
-
-
-// 이미지에 보이는 시간표 데이터 예시입니다.
-const timeTableData: ClassItem[] = [
-  { id: 1, name: '캡스톤디자인(I)', location: '미래융합정보관 (225)', day: 0, startTime: 9, endTime: 12, color: '#FF7D7D' },
-  { id: 2, name: '웹프레임워크', location: '미래융합정보관 (216)', day: 0, startTime: 13, endTime: 15, color: '#FFC175' },
-  { id: 3, name: '모바일프로그래밍', location: '미래융합정보관 (216)', day: 0, startTime: 15, endTime: 17, color: '#97E492' },
-  { id: 4, name: '데이터베이스 시스템', location: '미래융합정보관 (225)', day: 1, startTime: 15, endTime: 18, color: '#88D2D2' },
-  { id: 5, name: '컴퓨터네트워크', location: '미래융합정보관 (216)', day: 2, startTime: 10, endTime: 12, color: '#82A3E3' },
-  { id: 6, name: '컴퓨터네트워크', location: '미래융합정보관 (216)', day: 3, startTime: 9, endTime: 12, color: '#82A3E3' },
-  { id: 7, name: '모바일프로그래밍', location: '미래융합정보관 (216)', day: 3, startTime: 13, endTime: 15, color: '#97E492' },
-  { id: 8, name: '웹프레임워크', location: '미래융합정보관 (216)', day: 3, startTime: 15, endTime: 17, color: '#FFC175' },
-  { id: 9, name: '자유와정의', location: '종합강의동 (232)', day: 3, startTime: 17, endTime: 19, color: '#FFB28D' },
-  { id: 10, name: '기초영어', location: '강의실정보(충주) (001)', day: 5, startTime: 19, endTime: 21, color: '#C6A5E3' },
-];
 
 // 시간표 레이아웃에 사용될 상수들입니다.
 const HOUR_HEIGHT = 60; // 1시간의 높이
@@ -37,27 +13,57 @@ const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
 const START_HOUR = 9; // 시간표 시작 시간
 const END_HOUR = 21; // 시간표 종료 시간
 
+
+// 좌측에 시간(9시 ~ 21시)을 렌더링하는 함수
+const renderTimeLabels = () => {
+  const labels = [];
+
+  for (let i = START_HOUR; i <= END_HOUR; i++) {
+    labels.push(
+      <View key={`time-${i}`} style={styles.timeLabel}>
+        <Text style={styles.timeText}>{i}</Text>
+      </View>
+    );
+  }
+
+  return labels;
+};
+
 export default function GridTimetable({startDate} : {startDate : Date}) {
 
-  // 좌측에 시간(9시 ~ 21시)을 렌더링하는 함수
-  const renderTimeLabels = () => {
-    const labels = [];
-    for (let i = START_HOUR; i <= END_HOUR; i++) {
-      labels.push(
-        <View key={`time-${i}`} style={styles.timeLabel}>
-          <Text style={styles.timeText}>{i}</Text>
-        </View>
-      );
-    }
-    return labels;
-  };
+  const [scheduleData, setScheduleData] = useState<ScheduleItem[]>([]); // 데이터 저장
+  const [isLoading, setIsLoading] = useState<boolean>(true);            // 로딩 상태
+  const [error, setError] = useState<string | null>(null);              // 에러 상태
+
+  // 3. useEffect를 사용하여 컴포넌트가 처음 렌더링될 때 데이터를 가져옵니다.
+  useEffect(() => {
+    // 데이터를 로드하는 비동기 함수를 정의합니다.
+    const loadScheduleData = async () => {
+      try {
+        // API 함수를 호출하고 데이터를 기다립니다.
+        const data = await fetchWeeklySchedule(startDate);
+        // 성공 시, 받아온 데이터로 상태를 업데이트합니다.
+        setScheduleData(data);
+      } catch (err) {
+        // 실패 시, 에러 상태를 업데이트합니다.
+        setError('시간표를 불러오는 데 실패했습니다. 다시 시도해주세요.');
+      } finally {
+        // 성공하든 실패하든, 로딩 상태를 false로 변경합니다.
+        setIsLoading(false);
+      }
+    };
+
+    // 위에서 정의한 함수를 즉시 호출합니다.
+    loadScheduleData();
+  }, []); // 의존성 배열을 빈 배열로 두어, 최초 1회만 실행되도록 합니다.
+
 
   // 수업 블록을 렌더링하는 함수
   const renderClassBlocks = () => {
     // 요일(월~금) 컬럼의 너비를 계산합니다.
     const dayColumnWidth = (screenWidth - TIME_LABEL_WIDTH) / DAYS.length;
 
-    return timeTableData.map((item) => {
+    return scheduleData.map((item) => {
       const duration = item.endTime - item.startTime;
       const top = (item.startTime - START_HOUR) * HOUR_HEIGHT;
       const left = item.day * dayColumnWidth;
@@ -84,19 +90,9 @@ export default function GridTimetable({startDate} : {startDate : Date}) {
     });
   };
 
+
   return (
     <View style={styles.container}>
-      {/* <View style={{width: screenWidth, height:100, backgroundColor: 'grey'}} /> */}
-
-      {/* 상단 요일 헤더 */}
-      {/* <View style={styles.header}>
-        <View style={{ width: TIME_LABEL_WIDTH }} />
-        {DAYS.map((day) => (
-          <View key={day} style={styles.dayHeader}>
-            <Text style={styles.dayHeaderText}>{day}</Text>
-          </View>
-        ))}
-      </View> */}
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.body}>
@@ -124,20 +120,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-  },
-  header: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  dayHeader: {
-    flex: 1,
-    padding: 10,
-    alignItems: 'center',
-  },
-  dayHeaderText: {
-    fontSize: 16,
-    fontWeight: 'bold',
   },
   body: {
     flexDirection: 'row',
