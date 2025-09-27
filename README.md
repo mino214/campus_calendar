@@ -29,8 +29,7 @@
 
 ### Backend
 - Firebase
-- Spring Boot (Java) (추후)
-- JPA / Hibernate    (추후)
+- Node.js            (추후)
 - MySQL              (추후)
 
 
