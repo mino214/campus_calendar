@@ -29,7 +29,7 @@ const WeekView = ({ startDate }: { startDate: Date }) => {
   });
 
   // 24시간 시간표 UI 생성을 위한 더미 배열
-  const hours = Array.from({ length: 24 }, (_, i) => i);
+  // const hours = Array.from({ length: 24 }, (_, i) => i);
 
   return (
     <View style={styles.weekContainer}>
@@ -52,14 +52,15 @@ const WeekView = ({ startDate }: { startDate: Date }) => {
         ))}
       </View>
 
+{/* 그리드 주간 시간표 */}
       <GridTimetable startDate={startDate}/>
-      
+
     </View>
   );
 };
 
-// --- 메인 앱 컴포넌트 ---
-export default function TimetablePage() {
+// 시간표 메인 페이지
+export default function TimetableScreen({ navigation } : any) {
   const pagerRef = useRef<PagerView>(null);
   const [weeks, setWeeks] = useState<Date[]>([]);
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -110,13 +111,18 @@ export default function TimetablePage() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <View style={styles.topHeader}>
 
-      <View style={{height:SCREEN_HEIGHT/11, backgroundColor:'white', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}}>
-        <View style={{height:SCREEN_HEIGHT/17, width:150, backgroundColor: 'lightgrey', justifyContent: 'center', alignItems: 'center', marginLeft: 25, borderRadius: 10}}>
+        <View style={styles.nicknameBox}>
           <Text>aaa님의 캘린더</Text>
         </View>
-        <TouchableOpacity style={{marginRight: 20, justifyContent: 'center'}}>
+
+        <TouchableOpacity 
+          style={styles.plusIcon} 
+          onPress = {() => navigation.navigate("AddSchedule")}>
+
           <Entypo name="plus" size={36} color="black" />
+
         </TouchableOpacity> 
       </View>
 
@@ -144,6 +150,35 @@ export default function TimetablePage() {
 
 // --- 스타일 시트 ---
 const styles = StyleSheet.create({
+  topHeader: {
+    height:SCREEN_HEIGHT/11, 
+    flexDirection: 'row', 
+    justifyContent: 'space-between', 
+    alignItems: 'center'
+  },
+  nicknameBox: {
+    height:SCREEN_HEIGHT/17, 
+    width:150, 
+    backgroundColor: '#F1F3F5', 
+    justifyContent: 'center', 
+    alignItems: 'center', 
+    marginLeft: 25, 
+    borderRadius: 20,
+    shadowOpacity: 0.1, // 그림자 투명도 (0에 가까울수록 연함)
+    shadowRadius: 15,
+    // --- iOS 전용 그림자 설정 ---
+    shadowColor: "#000", // 그림자 색상 (보통 검은색)
+    shadowOffset: {
+      width: 0,
+      height: 4, // 그림자가 아래쪽으로 얼마나 떨어질지
+    },
+    // --- Android 전용 그림자 설정 ---
+    elevation: 8, // 안드로이드에서 그림자를 만드는 값 (클수록 진하고 넓어짐)
+  },
+  plusIcon: {
+    marginRight: 20, 
+    justifyContent: 'center'
+  },
   container: {
     flex: 1,
     backgroundColor: '#fff',

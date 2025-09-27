@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, Text, ScrollView, Dimensions } from 'react-native';
 
-import { fetchWeeklySchedule, ScheduleItem } from './scheduleApi';
+import { fetchWeeklySchedule, ScheduleItem } from './scheduleApi/scheduleApi';
 
 // 화면의 너비를 가져옵니다.
 const { width: screenWidth } = Dimensions.get('screen');
@@ -35,7 +35,7 @@ export default function GridTimetable({startDate} : {startDate : Date}) {
   const [isLoading, setIsLoading] = useState<boolean>(true);            // 로딩 상태
   const [error, setError] = useState<string | null>(null);              // 에러 상태
 
-  // 3. useEffect를 사용하여 컴포넌트가 처음 렌더링될 때 데이터를 가져옵니다.
+  // useEffect를 사용하여 컴포넌트가 처음 렌더링될 때 데이터를 가져옵니다.
   useEffect(() => {
     // 데이터를 로드하는 비동기 함수를 정의합니다.
     const loadScheduleData = async () => {
