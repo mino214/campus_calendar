@@ -17,6 +17,9 @@ import Entypo from '@expo/vector-icons/Entypo';
 
 import GridTimetable from './GridTimetable';
 
+// TODO: 코드 분리 및 리팩토링 필요
+// 아래 상단 네비게이션바 추가해줘야함
+
 const SCREEN_WIDTH = Dimensions.get('screen').width;
 const SCREEN_HEIGHT = Dimensions.get('screen').height;
 const DAY_LABELS = ['월', '화', '수', '목', '금', '토', '일'];

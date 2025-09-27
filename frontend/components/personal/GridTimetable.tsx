@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View, Text, ScrollView, Dimensions } from 'react-native';
+import { StyleSheet, View, Text, ScrollView, Dimensions, TouchableOpacity } from 'react-native';
+import { fetchWeeklySchedule, ScheduleItem } from './scheduleApi/getScheduleApi';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { ScheduleParamList } from './scheduleParamType';
 
-import { fetchWeeklySchedule, ScheduleItem } from './scheduleApi/scheduleApi';
+// TODO: 코드 분리 및 리팩토링 필요
 
 // 화면의 너비를 가져옵니다.
 const { width: screenWidth } = Dimensions.get('screen');
@@ -29,7 +33,9 @@ const renderTimeLabels = () => {
   return labels;
 };
 
-export default function GridTimetable({startDate} : {startDate : Date}) {
+export default function GridTimetable({startDate} : {startDate:Date}) {
+  //    타입을 지정해주면 navigate 함수의 자동완성 기능이 활성화됩니다.
+  const navigation = useNavigation<NativeStackNavigationProp<ScheduleParamList>>();
 
   const [scheduleData, setScheduleData] = useState<ScheduleItem[]>([]); // 데이터 저장
   const [isLoading, setIsLoading] = useState<boolean>(true);            // 로딩 상태
@@ -83,8 +89,14 @@ export default function GridTimetable({startDate} : {startDate : Date}) {
             },
           ]}
         >
-          <Text style={styles.classNameText} numberOfLines={3}>{item.name}</Text>
-          <Text style={styles.classLocationText} numberOfLines={3}>{item.location}</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('ModifySchedule', {
+            id: item.id,
+            name: item.name,
+            location: item.location
+          })}>
+            <Text style={styles.classNameText} numberOfLines={3}>{item.name}</Text>
+            <Text style={styles.classLocationText} numberOfLines={3}>{item.location}</Text>
+          </TouchableOpacity>
         </View>
       );
     });

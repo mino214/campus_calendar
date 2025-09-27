@@ -1,5 +1,8 @@
 import axios from 'axios';
 
+// FIXME: 현재 postman api url임. 변경시 실제 서버 api url로 변경
+// 다른 crud api도 만들어야함
+
 // ... ScheduleItem 인터페이스 정의는 동일 ...
 export interface ScheduleItem {
   id: number;

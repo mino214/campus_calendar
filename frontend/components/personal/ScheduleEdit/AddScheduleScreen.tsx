@@ -14,6 +14,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons as Icon } from '@expo/vector-icons';
 
+// TODO: 코드 분리 및 리팩토링 필요
+// 입력받은 일정 데이터 저장 후 다음페이지로 넘기는 기능 필요
+
 const SCREEN_HEIGHT = Dimensions.get('screen').height;
 
 export default function AddScheduleScreen({ navigation } : any) {
