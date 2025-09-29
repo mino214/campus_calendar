@@ -28,9 +28,9 @@
 - expo-router
 
 ### Backend
-- Spring Boot (Java)
-- JPA / Hibernate
-- MySQL
+- Firebase
+- Node.js            (추후)
+- MySQL              (추후)
 
 
 
