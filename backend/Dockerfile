@@ -1,36 +1,38 @@
-
+# --- 1. 빌드 단계 (Builder Stage) ---
+# TypeScript를 JavaScript로 컴파일하는 역할
 FROM node:18-alpine AS builder
 
+# 작업 디렉토리 설정
 WORKDIR /app
 
-# Copy package files
+# package.json과 package-lock.json을 먼저 복사하여 캐싱 활용
 COPY package*.json ./
 
-# Install all dependencies (including devDependencies for build)
-RUN npm ci
+# 모든 의존성 설치 (개발용 포함)
+RUN npm install
 
-# Copy source code
+# 나머지 모든 소스 코드를 복사
 COPY . .
 
-# Build the application
+# TypeScript 빌드 실행 (tsconfig.json에 따라 'dist' 폴더 생성)
 RUN npm run build
 
-# Production stage
+
+# --- 2. 운영 단계 (Production Stage) ---
+# 실제 서버를 실행할 최종 이미지
 FROM node:18-alpine
 
 WORKDIR /app
 
-# Copy package files
+# 운영에 필요한 패키지만 다시 설치 (개발용 패키지 제외)
 COPY package*.json ./
+RUN npm install --omit=dev
 
-# Install only production dependencies
-RUN npm ci --omit=dev && npm cache clean --force
-
-# Copy built application from builder stage
+# 빌드 단계에서 생성된 'dist' 폴더를 복사
 COPY --from=builder /app/dist ./dist
 
-# Expose port
+# Railway가 제공할 PORT 환경변수를 사용 (3000은 예시)
 EXPOSE 3000
 
-# Start the application
-CMD ["node", "dist/app.js"] 
+# 서버 시작 명령어 실행 (package.json의 "start" 스크립트)
+CMD ["npm", "start"]
