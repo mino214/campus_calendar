@@ -37,6 +37,9 @@
 ## Concept Art
 [컨셉아트 보러가기](https://www.canva.com/design/DAGzBRNmaL8/WwTBVYPYI2BGmGPXO0IP6A/edit?utm_content=DAGzBRNmaL8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton)
 
+## REST_API_Design
+[REST_API_Design 바로가기](https://www.canva.com/design/DAG0W_2i9D0/DGtnfNHiQQZmqfOYXZ8Zug/edit?utm_content=DAG0W_2i9D0&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton)
+
 ## Getting Started
 
 ### Clone repository
