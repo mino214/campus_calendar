@@ -11,10 +11,13 @@ COPY package*.json ./
 # 모든 의존성 설치 (개발용 포함)
 RUN npm install
 
+# [중요] node_modules의 실행 파일에 실행 권한 부여 (Permission denied 오류 해결)
+RUN chmod +x -R node_modules/.bin/
+
 # 나머지 모든 소스 코드를 복사
 COPY . .
 
-# TypeScript 빌드 실행 (tsconfig.json에 따라 'dist' 폴더 생성)
+# TypeScript 빌드 실행 (package.json의 "build" 스크립트)
 RUN npm run build
 
 
