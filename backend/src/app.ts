@@ -11,7 +11,7 @@ app.use(cors());
 
 app.use(express.json());
 
-app.use('./api', mainApiRouter);
+app.use('/api', mainApiRouter);
 
 app.get('/', (req: Request, res: Response) => {
   res.send('Hello, Minimal TypeScript Express Server!');
