@@ -30,7 +30,7 @@
 ### Backend
 - Spring Boot (Java)
 - JPA / Hibernate
-- PostgreSQL
+- MySQL
 
 
 
@@ -46,7 +46,7 @@ git clone https://github.com/Campus-Calender-CC/campus_calendar.git
 
 ## Contributors 
 
-- PM&Team Leader : kangmino
+- PM&Team Leader : kangmino(mino214)
 - Frontend : kangmino, heegon, rlaekdna7050-dev
 - Fullstack : hyeonil2001-hue
 - Backend : khg1109, parksh2004
