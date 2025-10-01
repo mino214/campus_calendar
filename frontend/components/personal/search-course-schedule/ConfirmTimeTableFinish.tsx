@@ -1,7 +1,5 @@
 // ConfirmTimeTableFinsh에서 최종확인 하면 넘어오는 화면 그냥 확정되었다는 화면과 문구 보여주고 fnish
 
-
-import { useRouter } from "expo-router"; // 네비게이션으로 바꿔야함
 import React from "react";
 import {
     Dimensions,
@@ -27,8 +25,6 @@ const s = (n: number) => (SCREEN_W / BASE) * n;
 
 
 export default function WelcomeScreen() {
-  const router = useRouter();
-
 
    const onPressFinish = () => {
     console.log("Finish pressed");

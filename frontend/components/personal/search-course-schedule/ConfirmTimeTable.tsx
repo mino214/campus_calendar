@@ -1,6 +1,4 @@
 // 앞써 선택한 수업 최종 확인 및 삭제 화면 
-
-import { useRouter } from "expo-router"; // 이거 수정해야함
 import React, { useState } from "react";
 import {
   Dimensions,
@@ -17,11 +15,10 @@ const BASE = 393; // 원본 디자인 기준
 const s = (n: number) => (SCREEN_W / BASE) * n;
 
 export default function ConfirmTimetableScreen() {
-  const router = useRouter();
   
   const onPressNext = () => {
     console.log("next pressed");
-    router.push("/ConfireTimetableFinish"); // 여기 네이게이션으로 바꿔야 함
+    // 여기 네이게이션으로 바꿔야 함
 
   };
 

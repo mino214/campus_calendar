@@ -4,10 +4,30 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+
 //각각 페이지 import.
+
+// 메인 페이지
 import LoginScreen from "./components/main/WelcomeScreen";
 import MainPage from "./components/main/MainPage";
 import MainAlert from "./components/main/MainAlert";
+
+// 수업 검색 및 OCR 페이지
+import UploadScreen from './components/personal/search-course-schedule/UploadScreen';
+import SeachCourses from './components/personal/search-course-schedule/SeachCourses';
+import ConfirmTimetableScreen from './components/personal/search-course-schedule/ConfirmTimeTable';
+import ConfirmTimeTableFinish from './components/personal/search-course-schedule/ConfirmTimeTableFinish';
+
+// 개인 시간표 페이지
+import AddScheduleTimeScreen from './components/personal/ScheduleEdit/AddScheduleTimeScreen';
+import EditScheduleTimeScreen from './components/personal/ScheduleEdit/AddScheduleScreen';
+import ModifyScheduleScreen from './components/personal/ScheduleEdit/ModifyScheduleScreen';
+
+// 친구 시간표 페이지
+import FriendTimetabeleScreen from './components/friends/FriendTimetableScreen';
+
+
+
 //페이지 추가는 이곳에.
 //페이지 이동을 위한 것.
 const Stack = createNativeStackNavigator();

@@ -4,7 +4,6 @@
 
 // 검색으로 수업을 검색하거나 OCR로 넘어갈 수 있어야하는 뷰
 
-import { useRouter } from "expo-router"; // 여기 변경 필요 (라우팅 사용) 
 import React, { useMemo, useState } from "react";
 import {
   Dimensions,
@@ -34,8 +33,7 @@ const SCHOOL_MASTER = [
 
 type PickerItem = { label: string; value: string };
 
-export default function FindCoursesScreen() {
-  const router = useRouter(); // 여기 변경 필요 (라우팅 사용) 
+export default function FindCoursesScreen() { 
 
   // ===== 상태 =====
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -72,6 +70,16 @@ export default function FindCoursesScreen() {
         : [...prev, courseId]
     );
   };
+
+  const NextOCRButton = () => {
+    console.log("next OCR pressed");
+    // 여기 네이게이션으로 바꿔야 함
+  }
+
+  const NextButton = () => {
+    console.log("next pressed");
+    // 여기 네이게이션으로 바꿔야 함
+  }
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -149,7 +157,7 @@ export default function FindCoursesScreen() {
         {/* 이미지로 찾아보기 버튼 (연한 박스) */}
         <TouchableOpacity style={styles.softButton} 
         activeOpacity={0.85}
-        onPress={() => router.push("/UploadScreen")} // 여기 변경 필요 (라우팅 사용) 
+        onPress={() => NextOCRButton} 
         >
        
           <Text style={styles.softButtonText}>시간표 이미지 올려서 수업 찾기</Text>
@@ -159,7 +167,7 @@ export default function FindCoursesScreen() {
         <TouchableOpacity
           style={styles.nextButton}
           activeOpacity={0.85}
-          onPress={() =>  router.push("/Confirm-Timetable")}
+          onPress={() => NextButton} 
         >
           <Text style={styles.nextButtonText}>next</Text>
         </TouchableOpacity>
