@@ -109,11 +109,16 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#FFFFFF", 
+    alignItems: "center",
+
+    // 안드로이드 상태봐 보정
+    paddingTop: Platform.OS === "android" ? StatusBar.currentHeight : 0,
     minWidth: 393,
+
     // 원본 디자인 높이: 852 (세로 크기는 디바이스에 따라 달라지므로 minHeight로만 참고)
     minHeight: 852,
-    alignItems: "center",
+   
   },
   header: {
     width: "100%",
@@ -152,7 +157,7 @@ const styles = StyleSheet.create({
   },
   brand: {
     paddingVertical: 10,
-    lineHeight : 80,
+    lineHeight : 50, // 이거 80으로 주면 왠진 모르겠지만 아이폰 화면에서 아이콘이 글자 가림
     fontSize: 35,
     fontWeight: "700",
   },
