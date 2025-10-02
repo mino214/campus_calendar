@@ -1,7 +1,7 @@
 import { Pool } from 'pg';
 import dotenv from 'dotenv';
 
-// supabase db서버 연결 코드
+// supabase postgreSql db서버 연결 코드
 
 dotenv.config();
 
