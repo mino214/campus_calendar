@@ -6,3 +6,9 @@ export * from "./findSchedules";
 export * from "./createSchedule";
 export * from "./updateSchedule";
 export * from "./deleteSchedule";
+
+export * from "./group/findGroupSchedules";
+export * from "./group/findScheduleParticipants";
+export * from "./group/createGroupSchedule";
+export * from "./group/updateGroupSchedule";
+export * from "./group/deleteGroupSchedule";

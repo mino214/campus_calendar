@@ -3,8 +3,6 @@ import { pool } from "../../config/db";
 import { ScheduleUpdateInput } from "../../type/dataTypes";
 import { Schedule } from "../../type/dataTypes";
 
-// ... 기존의 createSchedule, find... 함수들 ...
-
 /**
  * 특정 스케줄을 수정합니다.
  * 요청한 사용자가 해당 스케줄의 소유자인지 반드시 확인합니다.
@@ -45,6 +43,7 @@ export const updateSchedule = async (
     updateFields.push(`start_time = $${paramIndex++}`);
     values.push(updateData.startTime);
     
+    // startTime의 날짜에 맞는 요일 변환 (월:0 ~ 일:6)
     const date = new Date(updateData.startTime);
     const jsDay = date.getDay();
     const dayOfWeek = jsDay === 0 ? 6 : jsDay - 1;
@@ -71,7 +70,7 @@ export const updateSchedule = async (
       title,
       memo,
       start_time AS "startTime",
-      endtime AS "endTime",
+      end_time AS "endTime",
       day_of_week AS "dayOfWeek";
   `;
 

@@ -45,6 +45,11 @@ export const createSchedule = async (req: AuthenticatedRequest, res: Response): 
       memo
     });
 
+    if (!newSchedule) {
+      res.status(404).json({ message: '스케줄을 생성할 권한이 없습니다.' });
+      return;
+    }
+
     // 5. 성공 응답 (201 Created)
     res.status(201).json(newSchedule);
 

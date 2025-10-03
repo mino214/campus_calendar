@@ -1,7 +1,9 @@
 import { Router } from 'express';
+
 import { testRouter } from './testRoutes';
-import { usersMeRouter } from './usersMeRoutes';
+// import { usersMeRouter } from './usersMeRoutes';
 import { usersRouter } from './usersRoutes';
+import { groupsRouter } from './groupsRoutes';
 
 // 모든 라우터 연결해주는 메인 라우터
 const router = Router();
@@ -11,5 +13,8 @@ router.use('/test', testRouter);
 
 // /users
 router.use('/users', usersRouter);
+
+// /groups
+router.use('/groups', groupsRouter);
 
 export default router;

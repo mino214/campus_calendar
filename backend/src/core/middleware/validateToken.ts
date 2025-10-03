@@ -29,6 +29,8 @@ const validateToken = (req: AuthenticatedRequest, res: Response, next: NextFunct
       throw new Error('JWT_SECRET is not defined in the environment variables.');
     }
 
+    // token 발급시 userId를 string타입으로 만들었으면 유효하지 않은 토큰
+    // (userId는 number타입이라 명시했기에)
     const decoded = jwt.verify(token, jwtSecret) as { userId: number };
 
     // 4. 검증 성공 시, req 객체에 userId 추가
