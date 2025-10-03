@@ -27,6 +27,7 @@ import TimetableScreen from './components/friends/FriendTimetableScreen';
 // 친구 시간표 페이지
 import FriendTimetabeleScreen from './components/friends/FriendTimetableScreen';
 import FriendsList from './components/friends/FriendsList';
+import AddFriend from './components/friends/AddFriends';
 
 
 
@@ -69,6 +70,12 @@ export default function App() {
                     component={FriendsList}
                     options={{ headerShown: false }}
                   />
+                  <Stack.Screen
+                    name = "AddFriend"
+                    component={AddFriend}
+                    options={{ headerShown: false }}
+                  />
+                  
                 </Stack.Navigator>
             </NavigationContainer>
         </SafeAreaProvider>

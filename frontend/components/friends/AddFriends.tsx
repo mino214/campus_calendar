@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons as Icon } from "@expo/vector-icons";
 
 type Friend = { id: number; name: string; nickname: string };
 
@@ -16,7 +17,9 @@ const { width: SCREEN_W } = Dimensions.get("window");
 const BASE = 393;
 const s = (n: number) => (SCREEN_W / BASE) * n;
 
-export default function AddFriendsScreen() {
+type Props = { navigation: any }; // navigation prop 타입 (임시로 any 사용)
+
+export default function AddFriendsScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
 
   // 서버에서 받아올 리스트라고 가정
@@ -61,7 +64,14 @@ export default function AddFriendsScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <Text style={styles.title}>친구 추가</Text>
+      {/* 상단 헤더 */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={8}>
+          <Icon name="chevron-back" size={26} color="#000" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>친구 추가</Text>
+        <View style={{ width: 26 }} />{/* right spacer */}
+      </View>
 
       {/* 검색 박스 */}
       <View style={styles.searchBox}>
@@ -312,4 +322,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   sendButtonText: { color: "#fff", fontWeight: "600", fontSize: 15 },
+
+  headerTitle: { fontSize: 18, fontWeight: "700", color: "#111" },
 });
