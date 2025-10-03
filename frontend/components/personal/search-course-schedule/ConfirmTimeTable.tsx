@@ -1,9 +1,9 @@
 // 앞써 선택한 수업 최종 확인 및 삭제 화면 
 import React, { useState } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   Dimensions,
   FlatList,
-  SafeAreaView,  //import { SafeAreaView } from "react-native-safe-area-context"; 이걸로 바꾸라는 말이 있는데 이거 통일 시켜야하니 일단 보류
   StyleSheet,
   Text,
   TouchableOpacity,

@@ -1,10 +1,10 @@
 // ConfirmTimeTableFinsh에서 최종확인 하면 넘어오는 화면 그냥 확정되었다는 화면과 문구 보여주고 fnish
 
 import React from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   Dimensions,
   Image,
-  SafeAreaView,
   StatusBar,
   StyleSheet,
   Text,
