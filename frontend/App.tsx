@@ -22,9 +22,11 @@ import ConfirmTimeTableFinish from './components/personal/search-course-schedule
 import AddScheduleTimeScreen from './components/personal/ScheduleEdit/AddScheduleTimeScreen';
 import EditScheduleTimeScreen from './components/personal/ScheduleEdit/AddScheduleScreen';
 import ModifyScheduleScreen from './components/personal/ScheduleEdit/ModifyScheduleScreen';
+import TimetableScreen from './components/friends/FriendTimetableScreen';
 
 // 친구 시간표 페이지
 import FriendTimetabeleScreen from './components/friends/FriendTimetableScreen';
+import FriendsList from './components/friends/FriendsList';
 
 
 
@@ -37,19 +39,34 @@ export default function App() {
         <SafeAreaProvider>
               <NavigationContainer>
                 <Stack.Navigator initialRouteName="Login">
+                  
                   <Stack.Screen
                     name="Login"
                     component={LoginScreen}
                     options={{ headerShown: false }}
                   />
+
                   <Stack.Screen
                     name="MainPage"
                     component={MainPage}
                     options={{ headerShown: false }}
                   />
+
                   <Stack.Screen
                     name="MainAlert"
                     component={MainAlert}
+                    options={{ headerShown: false }}
+                  />
+
+                  <Stack.Screen
+                    name="TimetableScreen"
+                    component={TimetableScreen}
+                    options={{ headerShown: false }}
+                  />
+
+                  <Stack.Screen
+                    name = "FriendsList"
+                    component={FriendsList}
                     options={{ headerShown: false }}
                   />
                 </Stack.Navigator>

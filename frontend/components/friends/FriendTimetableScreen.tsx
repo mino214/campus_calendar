@@ -25,7 +25,7 @@ const SCREEN_HEIGHT = Dimensions.get('screen').height;
 const DAY_LABELS = ['월', '화', '수', '목', '금', '토', '일'];
 
 // --- 한 주의 날짜와 시간표를 렌더링하는 컴포넌트 ---
-const WeekView = ({ startDate, navigation }: { startDate: Date, navigation:any }) => {
+const WeekView = ({ startDate, navigation }: { startDate: Date, navigation: any }) => {
   const weekDays = eachDayOfInterval({
     start: startDate,
     end: add(startDate, { days: 6 }),
@@ -55,15 +55,15 @@ const WeekView = ({ startDate, navigation }: { startDate: Date, navigation:any }
         ))}
       </View>
 
-{/* 그리드 주간 시간표 */}
-      <GridTimetable startDate={startDate}/>
+      {/* 그리드 주간 시간표 */}
+      <GridTimetable startDate={startDate} />
 
     </View>
   );
 };
 
 // 시간표 메인 페이지
-export default function TimetableScreen({ navigation } : any) {
+export default function TimetableScreen({ navigation }: any) {
   const pagerRef = useRef<PagerView>(null);
   const [weeks, setWeeks] = useState<Date[]>([]);
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -96,7 +96,7 @@ export default function TimetableScreen({ navigation } : any) {
       const firstWeekStartDate = weeks[0];
       const newPrevWeek = sub(firstWeekStartDate, { weeks: 1 });
       setWeeks((prevWeeks) => [newPrevWeek, ...prevWeeks]);
-      
+
       // 중요: 새로운 페이지가 앞에 추가되면 UI가 깜빡이지 않도록
       // 애니메이션 없이 현재 페이지를 새로운 인덱스(1)로 즉시 재설정합니다.
       pagerRef.current?.setPageWithoutAnimation(1);
@@ -154,18 +154,18 @@ export default function TimetableScreen({ navigation } : any) {
 // --- 스타일 시트 ---
 const styles = StyleSheet.create({
   topHeader: {
-    height:SCREEN_HEIGHT/11, 
-    flexDirection: 'row', 
-    justifyContent: 'space-between', 
+    height: SCREEN_HEIGHT / 11,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center'
   },
   nicknameBox: {
-    height:SCREEN_HEIGHT/17, 
-    width:150, 
-    backgroundColor: '#F1F3F5', 
-    justifyContent: 'center', 
-    alignItems: 'center', 
-    marginLeft: 25, 
+    height: SCREEN_HEIGHT / 17,
+    width: 150,
+    backgroundColor: '#F1F3F5',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 25,
     borderRadius: 20,
     shadowOpacity: 0.1, // 그림자 투명도 (0에 가까울수록 연함)
     shadowRadius: 15,
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     elevation: 8, // 안드로이드에서 그림자를 만드는 값 (클수록 진하고 넓어짐)
   },
   plusIcon: {
-    marginRight: 20, 
+    marginRight: 20,
     justifyContent: 'center'
   },
   container: {
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
     paddingLeft: 25
   },
   dayHeader: {
-    width: (SCREEN_WIDTH-25) / 7,
+    width: (SCREEN_WIDTH - 25) / 7,
     alignItems: 'center',
     justifyContent: 'center',
   },

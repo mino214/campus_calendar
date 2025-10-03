@@ -37,12 +37,12 @@ export default function AddFriendsScreen() {
   const searchResults = useMemo(() => {
     const q = searchValue.trim().toLowerCase();
     if (!q) return [];
-      return friends.filter(
+    return friends.filter(
       (f) =>
-      !selectedFriendIds.includes(f.id) && (  // 선택된 사람 제외
-      f.name.toLowerCase().includes(q) ||
-      f.nickname.toLowerCase().includes(q))
-  );
+        !selectedFriendIds.includes(f.id) && (  // 선택된 사람 제외
+          f.name.toLowerCase().includes(q) ||
+          f.nickname.toLowerCase().includes(q))
+    );
   }, [searchValue, friends, selectedFriendIds]); // selectedFriendIds도 deps에 포함
 
   const selectedFriends = useMemo(() => {
@@ -189,6 +189,16 @@ export default function AddFriendsScreen() {
 // 스타일
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "white" },
+
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    borderBottomWidth: 0,
+    borderBottomColor: "#eee",
+  },
 
   title: {
     marginTop: s(40),

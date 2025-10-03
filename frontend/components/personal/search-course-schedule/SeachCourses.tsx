@@ -33,7 +33,7 @@ const SCHOOL_MASTER = [
 
 type PickerItem = { label: string; value: string };
 
-export default function FindCoursesScreen() { 
+export default function FindCoursesScreen() {
 
   // ===== 상태 =====
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -84,36 +84,36 @@ export default function FindCoursesScreen() {
   return (
     <SafeAreaView style={styles.safe}>
 
-        {/* 상단 학교 선택 Pill */}
-        <TouchableOpacity
-          style={styles.schoolPill}
-          onPress={() => setPickerOpen(true)}
-          activeOpacity={0.8}
-        >
-          <View style={styles.pillDot} />
-          <Text style={styles.pillText} numberOfLines={1}>
-            {selectedSchoolLabel || "학교 선택"}
-          </Text>
-        </TouchableOpacity>
+      {/* 상단 학교 선택 Pill */}
+      <TouchableOpacity
+        style={styles.schoolPill}
+        onPress={() => setPickerOpen(true)}
+        activeOpacity={0.8}
+      >
+        <View style={styles.pillDot} />
+        <Text style={styles.pillText} numberOfLines={1}>
+          {selectedSchoolLabel || "학교 선택"}
+        </Text>
+      </TouchableOpacity>
 
-        {/* 검색 박스 */}
-        <View style={styles.searchBox}>
-      
-          <TextInput
-            value={searchValue}
-            onChangeText={setSearchValue}
-            placeholder="수업 이름 검색"
-            placeholderTextColor="rgba(0,0,0,0.35)"
-            style={styles.searchInput}
-            returnKeyType="search"
-          />
-        </View>
+      {/* 검색 박스 */}
+      <View style={styles.searchBox}>
 
-        {/* 리스트 카드 */}
-      <ScrollView 
-      contentContainerStyle={styles.wrap}
-      style={styles.listScroll}
-      showsVerticalScrollIndicator={false}
+        <TextInput
+          value={searchValue}
+          onChangeText={setSearchValue}
+          placeholder="수업 이름 검색"
+          placeholderTextColor="rgba(0,0,0,0.35)"
+          style={styles.searchInput}
+          returnKeyType="search"
+        />
+      </View>
+
+      {/* 리스트 카드 */}
+      <ScrollView
+        contentContainerStyle={styles.wrap}
+        style={styles.listScroll}
+        showsVerticalScrollIndicator={false}
       >
         <View style={styles.card}>
           {filteredCourses.map((course, idx) => {
@@ -139,7 +139,7 @@ export default function FindCoursesScreen() {
 
                 {/* 우측 체크박스 */}
                 <View style={[styles.checkbox, isSelected && styles.checkboxOn]}>
-          
+
                 </View>
               </TouchableOpacity>
             );
@@ -147,30 +147,30 @@ export default function FindCoursesScreen() {
 
           {filteredCourses.length === 0 && (
             <View style={styles.emptyBox}>
-            
+
               <Text style={styles.emptyText}>검색 결과가 없습니다.</Text>
             </View>
           )}
         </View>
-        </ScrollView>
+      </ScrollView>
 
-        {/* 이미지로 찾아보기 버튼 (연한 박스) */}
-        <TouchableOpacity style={styles.softButton} 
+      {/* 이미지로 찾아보기 버튼 (연한 박스) */}
+      <TouchableOpacity style={styles.softButton}
         activeOpacity={0.85}
-        onPress={() => NextOCRButton} 
-        >
-       
-          <Text style={styles.softButtonText}>시간표 이미지 올려서 수업 찾기</Text>
-        </TouchableOpacity>
+        onPress={() => NextOCRButton}
+      >
 
-        {/* Next 버튼 */}
-        <TouchableOpacity
-          style={styles.nextButton}
-          activeOpacity={0.85}
-          onPress={() => NextButton} 
-        >
-          <Text style={styles.nextButtonText}>next</Text>
-        </TouchableOpacity>
+        <Text style={styles.softButtonText}>시간표 이미지 올려서 수업 찾기</Text>
+      </TouchableOpacity>
+
+      {/* Next 버튼 */}
+      <TouchableOpacity
+        style={styles.nextButton}
+        activeOpacity={0.85}
+        onPress={() => NextButton}
+      >
+        <Text style={styles.nextButtonText}>next</Text>
+      </TouchableOpacity>
 
       {/* 학교 선택 휠 */}
       <Modal transparent visible={pickerOpen} animationType="fade">
@@ -179,7 +179,7 @@ export default function FindCoursesScreen() {
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>학교 선택</Text>
               <TouchableOpacity onPress={() => setPickerOpen(false)}>
-         
+
               </TouchableOpacity>
             </View>
 
@@ -187,9 +187,9 @@ export default function FindCoursesScreen() {
               items={SCHOOL_ITEMS}
               initialSelectedIndex={selectedSchoolIndex}
               onChange={({ index }) => setSelectedSchoolIndex(index)}
-              height={s(110)}       
+              height={s(110)}
               width={s(200)}
-             
+
             />
 
             <TouchableOpacity
@@ -209,7 +209,17 @@ export default function FindCoursesScreen() {
 /* ===== styles ===== */
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#F2F2F2" },
-  
+
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    borderBottomWidth: 0,
+    borderBottomColor: "#eee",
+  },
+
   wrap: {
     paddingVertical: s(20),
     paddingHorizontal: s(12),
@@ -218,7 +228,7 @@ const styles = StyleSheet.create({
 
   // 상단 학교 선택 Pill
   schoolPill: {
-    margin : 10,
+    margin: 10,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -227,7 +237,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#ECECEC",
     borderRadius: 999,
     maxWidth: s(260),
-    alignSelf: "center", 
+    alignSelf: "center",
   },
   pillDot: {
     width: 6,
@@ -258,12 +268,12 @@ const styles = StyleSheet.create({
   },
 
   listScroll: {
-    width : "100%" ,
-    maxHeight : s(450),
+    width: "100%",
+    maxHeight: s(450),
     alignSelf: "center"
   },
-  
-  searchInput: { flex: 1, fontSize: 15, color: "#000",  textAlign: "center"},
+
+  searchInput: { flex: 1, fontSize: 15, color: "#000", textAlign: "center" },
 
   // 카드(리스트 박스)
   card: {
@@ -328,7 +338,7 @@ const styles = StyleSheet.create({
     width: "90%",
     borderWidth: 1,
     borderColor: "#E6E8EB",
-    justifyContent: "center", 
+    justifyContent: "center",
     alignSelf: "center",
   },
   softButtonText: { color: "#6C6C6C", fontSize: 14, textAlign: "center" },
@@ -370,7 +380,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: s(6),
   },
-  sheetTitle: { fontSize: 18, fontWeight: "700", color: "#111", textAlign: "center"},
+  sheetTitle: { fontSize: 18, fontWeight: "700", color: "#111", textAlign: "center" },
   sheetConfirm: {
     marginTop: s(8),
     alignSelf: "center",

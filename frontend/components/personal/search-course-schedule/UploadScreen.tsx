@@ -132,6 +132,15 @@ export default function UploadScreen() {
 // 스타일
 
 const styles = StyleSheet.create({
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    borderBottomWidth: 0,
+    borderBottomColor: "#eee",
+  },
   container: { flex: 1, backgroundColor: "#fff", alignItems: "center" },
   title: { marginTop: 160, fontSize: 24, textAlign: "center", opacity: 0.8 },
   uploadBox: {

@@ -15,7 +15,7 @@ const BASE = 393; // 원본 디자인 기준
 const s = (n: number) => (SCREEN_W / BASE) * n;
 
 export default function ConfirmTimetableScreen() {
-  
+
   const onPressNext = () => {
     console.log("next pressed");
     // 여기 네이게이션으로 바꿔야 함
@@ -23,54 +23,54 @@ export default function ConfirmTimetableScreen() {
   };
 
   // 서버에서 받아올 리스트라고 가정
-    const [courses, setCourses] = useState([
+  const [courses, setCourses] = useState([
     { id: 0, name: "선형대수1", schedule: "월, 수", time: "13:00 ~ 15:00" },
     { id: 1, name: "선형대수2", schedule: "화, 목", time: "10:00 ~ 12:00" },
   ]);
 
-    // 특정 수업 제거 함수 (빨간 점 클릭 시 실행)
+  // 특정 수업 제거 함수 (빨간 점 클릭 시 실행)
   const removeOne = (id: number) =>
     setCourses((prev) => prev.filter((c) => c.id !== id));
 
   // FlatList가 각 항목을 어떻게 그릴지 정의
   const renderItem = ({ item }: { item: typeof courses[number] }) => (
-  <View style={styles.row}>
-    {/* 파란 알약 전체 */}
-    <View style={styles.pill}>
-      {/* 과목 텍스트 */}
-      <Text style={styles.pillText} numberOfLines={1}>
-        {item.name} | {item.schedule} | {item.time}
-      </Text>
+    <View style={styles.row}>
+      {/* 파란 알약 전체 */}
+      <View style={styles.pill}>
+        {/* 과목 텍스트 */}
+        <Text style={styles.pillText} numberOfLines={1}>
+          {item.name} | {item.schedule} | {item.time}
+        </Text>
 
-      {/* 알약 내부 오른쪽 끝 빨간 점 */}
-      <TouchableOpacity style={styles.dot} onPress={() => removeOne(item.id)} />
+        {/* 알약 내부 오른쪽 끝 빨간 점 */}
+        <TouchableOpacity style={styles.dot} onPress={() => removeOne(item.id)} />
+      </View>
     </View>
-  </View>
-);
+  );
 
   return (
-    <SafeAreaView style={styles.safe}>        
-        {/* 타이틀 */}
-        <Text style={styles.title}>다음 시간표가 맞나요</Text>
+    <SafeAreaView style={styles.safe}>
+      {/* 타이틀 */}
+      <Text style={styles.title}>다음 시간표가 맞나요</Text>
 
-          <View style={styles.card}>
-               <FlatList
-                 data={courses}                            // 보여줄 데이터
-                 keyExtractor={(c) => String(c.id)}        // 고유 key
-                 renderItem={renderItem}                   // 각 항목 UI
-                 ItemSeparatorComponent={() => <View style={{ height: 10 }} />} // 항목 간격
-                 contentContainerStyle={{ padding: 12 }}   // 내부 여백
-                 showsVerticalScrollIndicator={false}      // 스크롤바 숨김
-               />
-          </View>
-        {/* Next 버튼 */}
-        <TouchableOpacity
-          onPress={onPressNext}
-          style={styles.nextButton}
-          activeOpacity={0.85}
-        >
-          <Text style={styles.nextText}>next</Text>
-        </TouchableOpacity>
+      <View style={styles.card}>
+        <FlatList
+          data={courses}                            // 보여줄 데이터
+          keyExtractor={(c) => String(c.id)}        // 고유 key
+          renderItem={renderItem}                   // 각 항목 UI
+          ItemSeparatorComponent={() => <View style={{ height: 10 }} />} // 항목 간격
+          contentContainerStyle={{ padding: 12 }}   // 내부 여백
+          showsVerticalScrollIndicator={false}      // 스크롤바 숨김
+        />
+      </View>
+      {/* Next 버튼 */}
+      <TouchableOpacity
+        onPress={onPressNext}
+        style={styles.nextButton}
+        activeOpacity={0.85}
+      >
+        <Text style={styles.nextText}>next</Text>
+      </TouchableOpacity>
     </SafeAreaView>
   );
 }
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
 
-    card: {
+  card: {
     width: "90%",
     alignSelf: "center",
     minHeight: 450,
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 14,
   },
-  pillText: { color: "black", fontWeight: "600", flexShrink: 1,},
+  pillText: { color: "black", fontWeight: "600", flexShrink: 1, },
 
   // 빨간 점 (삭제용 버튼)
   dot: {

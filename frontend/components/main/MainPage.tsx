@@ -15,7 +15,7 @@ import { Ionicons as Icon } from '@expo/vector-icons';
 // 더미 프로필 이미지
 const profileImg = { uri: "https://i.pravatar.cc/100" };
 
-export default function MainPage({navigation} : any) {
+export default function MainPage({ navigation }: any) {
   //날짜.
   const today = new Date();
   const yyyy = today.getFullYear();
@@ -25,29 +25,29 @@ export default function MainPage({navigation} : any) {
   const [selected, setSelected] = useState(formattedToday);
   //로그인 성공한 유저의 이름
   const LoginUserName = "홍길동"
-// 현재는 홍길동으로 임시 이름 넣어놓음.
-// 후에 백엔드에서 DB에서 로그인 유저 이름만 가져와서 LoginUserName 변수명에 넣어주면 끝.
+  // 현재는 홍길동으로 임시 이름 넣어놓음.
+  // 후에 백엔드에서 DB에서 로그인 유저 이름만 가져와서 LoginUserName 변수명에 넣어주면 끝.
 
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
         {/* 상단 프로필 & 알림 */}
         <View style={styles.profileWrap}>
-              <Image source={profileImg} style={styles.profileImg} />
-              <Text style={styles.profileText}>{LoginUserName}님의 캘린더</Text>
+          <Image source={profileImg} style={styles.profileImg} />
+          <Text style={styles.profileText}>{LoginUserName}님의 캘린더</Text>
         </View>
         <View style={styles.header}>
-            {/* 상단 프로필  */}
-            <View>
-            </View>
-            {/*<View style={styles.profileWrap}>
+          {/* 상단 프로필  */}
+          <View>
+          </View>
+          {/*<View style={styles.profileWrap}>
                 <Image source={profileImg} style={styles.profileImg} />
                 <Text style={styles.profileText}>{LoginUserName}님의 캘린더</Text>
             </View> */}
-            {/* 알람 페이지 버튼 */}
-            <TouchableOpacity onPress = {() => navigation.navigate("MainAlert")}>
-                <Icon name="notifications-outline" size={26} color="#000" />
-            </TouchableOpacity>
+          {/* 알람 페이지 버튼 */}
+          <TouchableOpacity onPress={() => navigation.navigate("MainAlert")}>
+            <Icon name="notifications-outline" size={26} color="#000" />
+          </TouchableOpacity>
         </View>
 
         {/* 캘린더 */}
@@ -87,26 +87,32 @@ export default function MainPage({navigation} : any) {
 
       {/* 하단 탭바 */}
       <View style={styles.tabBar}>
-        <TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => navigation.navigate("FriendsList")}>
           <Icon name="people-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>친구</Text>
         </TouchableOpacity>
+
         <TouchableOpacity>
           <Icon name="person-add-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}> 그룹</Text>
         </TouchableOpacity>
+
         <TouchableOpacity>
           <Icon name="home-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>   홈</Text>
         </TouchableOpacity>
+
         <TouchableOpacity>
           <Icon name="calendar-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>내시간표</Text>
         </TouchableOpacity>
+
         <TouchableOpacity>
           <Icon name="menu-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>더보기</Text>
         </TouchableOpacity>
+
       </View>
     </SafeAreaView>
   );
@@ -115,7 +121,7 @@ export default function MainPage({navigation} : any) {
 //css
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#fff" },
-  container: { flex: 1, paddingHorizontal: 16, position : "relative"},
+  container: { flex: 1, paddingHorizontal: 16, position: "relative" },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -123,8 +129,8 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   profileWrap: {
-    width: 180, 
-    position : "absolute",
+    width: 180,
+    position: "absolute",
     left: 15,
     flexDirection: "row",
     alignItems: "center",
@@ -180,7 +186,7 @@ const styles = StyleSheet.create({
     borderColor: "#ddd",
     paddingVertical: 10,
   },
-  tabBarText : {
+  tabBarText: {
     fontSize: 12, fontWeight: "500", color: "#000000"
   },
 });

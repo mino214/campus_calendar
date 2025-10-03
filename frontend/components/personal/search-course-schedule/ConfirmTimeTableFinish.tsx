@@ -2,14 +2,14 @@
 
 import React from "react";
 import {
-    Dimensions,
-    Image,
-    SafeAreaView,
-    StatusBar,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View
+  Dimensions,
+  Image,
+  SafeAreaView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from "react-native";
 
 
@@ -26,7 +26,7 @@ const s = (n: number) => (SCREEN_W / BASE) * n;
 
 export default function WelcomeScreen() {
 
-   const onPressFinish = () => {
+  const onPressFinish = () => {
     console.log("Finish pressed");
     // 여기 네이게이션으로 바꿔야 함(개인 시간표 볼 수 있게 하는 곳으로)
   };
@@ -36,7 +36,7 @@ export default function WelcomeScreen() {
       <StatusBar barStyle="dark-content" />
       <View style={styles.container}>
         {/* 상단 상태 영역 */}
-      
+
         {/* 메인 일러스트 */}
         <Image
           source={x222221}
@@ -49,20 +49,20 @@ export default function WelcomeScreen() {
         {/* 확인 문구 */}
         <View style={styles.copyWrap}>
           <Text style={styles.copy}>
-          
+
             <Text style={styles.brand}>일정에 수업을 추가 했어요!</Text>
           </Text>
         </View>
-           {/* Next 버튼 */}
+        {/* Next 버튼 */}
         <TouchableOpacity
-        style={styles.finishButton}
-        activeOpacity={0.85}
-         onPress={onPressFinish}
-         >
-        <Text style={styles.finishButtonText}>Finish</Text>
+          style={styles.finishButton}
+          activeOpacity={0.85}
+          onPress={onPressFinish}
+        >
+          <Text style={styles.finishButtonText}>Finish</Text>
         </TouchableOpacity>
       </View>
-      
+
     </SafeAreaView>
   );
 }
