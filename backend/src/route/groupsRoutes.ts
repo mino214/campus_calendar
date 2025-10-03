@@ -29,4 +29,10 @@ router.put(
   scheduleController.updateGroupSchedule
 );
 
+// DELETE /groups/:groupId/schedules/:scheduleId
+router.delete(
+  '/:groupId/schedules/:scheduleId',
+  scheduleController.deleteGroupSchedule
+);
+
 export {router as groupsRouter};
