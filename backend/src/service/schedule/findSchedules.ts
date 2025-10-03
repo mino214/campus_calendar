@@ -1,10 +1,10 @@
 import { pool } from "../../config/db";
 
-import { Schedule } from "../../type/objectTypes";
+import { Schedule } from "../../type/dataTypes";
 
 /**
  * 특정 사용자의 특정 날짜에 해당하는 모든 스케줄을 DB에서 조회합니다.
- * @param user_id - 스케줄을 조회할 사용자의 ID
+ * @param userId - 스케줄을 조회할 사용자의 ID
  * @param date - 조회할 날짜 (YYYY-MM-DD 형식의 문자열)
  * @returns {Promise<Schedule[]>} 해당 날짜의 스케줄 배열
  */
@@ -13,9 +13,10 @@ export const findSchedulesByDate = async (userId: number, date: string): Promise
     SELECT
       id,
       title,
-      start_time,
-      end_time,
-      day_of_week
+      memo,
+      start_time AS "startTime",
+      end_time AS "endTime",
+      day_of_week AS "dayOfWeek"
     FROM
       personal_schedules
     WHERE
@@ -56,11 +57,12 @@ export const findSchedulesForWeek = async (userId: number, startTime: string): P
     SELECT
       id,
       title,
-      start_time,
-      end_time,
-      day_of_week
+      memo,
+      start_time AS "startTime",
+      end_time AS "endTime",
+      day_of_week AS "dayOfWeek"
     FROM
-      personalSchedule
+      personalSchedules
     WHERE
       user_id = $1
       AND start_time >= $2::timestamptz

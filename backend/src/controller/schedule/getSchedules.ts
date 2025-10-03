@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
-import { findSchedulesByDate, findSchedulesForWeek } from '../../service/schedule/findSchedules';
+
+import * as scheduleService from '../../service/schedule';
 
 import { AuthenticatedRequest } from '../../type/requestTypes';
 
@@ -31,7 +32,7 @@ export const getDaySchedules = async (req: AuthenticatedRequest, res: Response):
     }
 
     // 4. 서비스 호출하여 데이터 조회
-    const schedules = await findSchedulesByDate(userId, startTime);
+    const schedules = await scheduleService.findSchedulesByDate(userId, startTime);
 
     // 5. 조회 결과 응답
     res.status(200).json(schedules);
@@ -72,7 +73,7 @@ export const getWeekSchedules = async (req: AuthenticatedRequest, res: Response)
     }
 
     // 3. 서비스 호출
-    const schedules = await findSchedulesForWeek(userId, startTime);
+    const schedules = await scheduleService.findSchedulesForWeek(userId, startTime);
 
     // 4. 조회 결과 응답
     res.status(200).json(schedules);
