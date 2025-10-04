@@ -16,6 +16,7 @@ import { ko } from 'date-fns/locale';
 import Entypo from '@expo/vector-icons/Entypo';
 
 import GridTimetable from './GridTimetable';
+import { Ionicons as Icon } from '@expo/vector-icons';
 
 // TODO: 코드 분리 및 리팩토링 필요
 // 아래 상단 네비게이션바 추가해줘야함
@@ -147,6 +148,34 @@ export default function TimetableScreen({ navigation } : any) {
           </View>
         ))}
       </PagerView>
+       {/* 하단 탭바 */}
+      <View style={styles.tabBar}>
+        <TouchableOpacity onPress={() => navigation.navigate("FriendsList")}>
+          <Icon name="people-outline" size={28} color="#000" />
+          <Text style={styles.tabBarText}>친구</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity>
+          <Icon name="person-add-outline" size={28} color="#000" />
+          <Text style={styles.tabBarText}> 그룹</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => navigation.replace("MainPage")}>
+          <Icon name="home-outline" size={28} color="#000" />
+          <Text style={styles.tabBarText}>   홈</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => navigation.replace("TimetableContainer")}>
+          <Icon name="calendar-outline" size={28} color="#000" />
+          <Text style={styles.tabBarText}>내시간표</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity>
+          <Icon name="menu-outline" size={28} color="#000" />
+          <Text style={styles.tabBarText}>더보기</Text>
+        </TouchableOpacity>
+
+      </View>
     </SafeAreaView>
   );
 }
@@ -238,5 +267,16 @@ const styles = StyleSheet.create({
   },
   otherMonthText: {
     color: '#aaa', // 현재 월이 아닌 날짜는 연하게 표시
-  }
+  },
+    tabBar: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    alignItems: "center",
+    borderTopWidth: 1,
+    borderColor: "#ddd",
+    paddingVertical: 10,
+  },
+  tabBarText: {
+    fontSize: 12, fontWeight: "500", color: "#000000"
+  },
 });
