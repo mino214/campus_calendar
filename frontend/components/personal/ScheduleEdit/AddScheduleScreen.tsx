@@ -21,16 +21,30 @@ const SCREEN_HEIGHT = Dimensions.get('screen').height;
 
 export default function AddScheduleScreen({ navigation } : any) {
   // 입력 필드의 텍스트를 관리하기 위한 state
-  const [scheduleName, setScheduleName] = useState('');
-  const [scheduleContent, setScheduleContent] = useState('');
+  const [title, setTitle] = useState('');
+  const [memo, setMemo] = useState('');
 
   // '수업시간표 등록할게요' 버튼 클릭 시 실행될 함수
   const handleRegisterPress = () => {
     Alert.alert(
       '등록 확인',
-      `일정 이름: ${scheduleName}\n내용: ${scheduleContent}\n\n등록하시겠습니까?`
+      `일정 이름: ${title}\n내용: ${memo}\n\n등록하시겠습니까?`
     );
   };
+
+  // 일정 시간 선택 페이지에 title, memo 전달
+  const moveNextPage = () => {
+    if(!title) {
+      Alert.alert('일정 이름을 입력해주세요');
+      return;
+    } 
+
+    navigation.navigate(
+      "AddScheduleTime", {
+        title: title,
+        memo: memo
+    })
+  }
 
   return (
     // SafeAreaView는 아이폰의 노치나 하단 바 영역을 피해서 UI를 그려줍니다.
@@ -51,19 +65,19 @@ export default function AddScheduleScreen({ navigation } : any) {
           {/* 일정 이름 입력 필드 */}
           <TextInput
             style={styles.input}
-            placeholder="일정 이름 입력"
+            placeholder="일정 이름을 입력해주세요"
             placeholderTextColor="#C7C7CD"
-            value={scheduleName}
-            onChangeText={setScheduleName}
+            value={title}
+            onChangeText={setTitle}
           />
 
           {/* 일정 내용 입력 필드 (여러 줄 입력 가능) */}
           <TextInput
             style={[styles.input, styles.multilineInput]}
-            placeholder="일정 내용을 알려주세요."
+            placeholder="일정 내용을 입력해주세요."
             placeholderTextColor="#C7C7CD"
-            value={scheduleContent}
-            onChangeText={setScheduleContent}
+            value={memo}
+            onChangeText={setMemo}
             multiline={true} // 여러 줄 입력 활성화
             textAlignVertical="top" // 안드로이드에서 텍스트가 위에서부터 시작하도록 설정
           />
@@ -76,7 +90,7 @@ export default function AddScheduleScreen({ navigation } : any) {
           {/* 'next' 버튼 */}
           <TouchableOpacity
             style={styles.nextButton}
-            onPress = {() => navigation.navigate("AddScheduleTime")}
+            onPress = {moveNextPage}
           >
             <Text style={styles.buttonText}>next</Text>
           </TouchableOpacity>

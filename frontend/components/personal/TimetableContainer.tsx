@@ -21,8 +21,6 @@ const Stack = createNativeStackNavigator<ScheduleParamList>();
 //앱 시작 부분
 export default function TimetableContainer() {
   return (
-    //<SafeAreaProvider style={styles.safe}>
-
     <Stack.Navigator initialRouteName="TimetableMain">
 
       <Stack.Screen
@@ -50,8 +48,6 @@ export default function TimetableContainer() {
       />
 
     </Stack.Navigator>
-
-    //</SafeAreaProvider>
   );
 }
 

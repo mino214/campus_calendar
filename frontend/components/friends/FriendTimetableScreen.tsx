@@ -13,9 +13,9 @@ import {
   isSameMonth,
 } from 'date-fns';
 import { ko } from 'date-fns/locale';
-import Entypo from '@expo/vector-icons/Entypo';
+import { Ionicons as Icon } from '@expo/vector-icons';
 
-import GridTimetable from '../personal/GridTimetable';
+import GridTimetable from './GridTimetable';
 
 // TODO: 코드 분리 및 리팩토링 필요
 // 친구목록 -> 지금페이지, 돌아가기버튼 있는 헤더 만들어야함
@@ -36,6 +36,12 @@ const WeekView = ({ startDate, navigation }: { startDate: Date, navigation: any 
 
   return (
     <View style={styles.weekContainer}>
+
+      <View style={styles.backHeader}>
+        <TouchableOpacity onPress={() => navigation.replace('TimetableMain')}>
+          <Icon name="chevron-back" size={26} color="#000" />
+        </TouchableOpacity>
+      </View>
 
       {/* --- 요일과 날짜 헤더 --- */}
       <View style={styles.header}>
@@ -120,13 +126,6 @@ export default function TimetableScreen({ navigation }: any) {
           <Text>aaa님의 캘린더</Text>
         </View>
 
-        {/* <TouchableOpacity 
-          style={styles.plusIcon} 
-          onPress = {() => navigation.navigate("AddSchedule")}>
-
-          <Entypo name="plus" size={36} color="black" />
-
-        </TouchableOpacity>  */}
       </View>
 
       <View style={styles.titleHeader}>
@@ -153,6 +152,15 @@ export default function TimetableScreen({ navigation }: any) {
 
 // --- 스타일 시트 ---
 const styles = StyleSheet.create({
+  backHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    borderBottomWidth: 0,
+    borderBottomColor: "#eee",
+  },
   topHeader: {
     height: SCREEN_HEIGHT / 11,
     flexDirection: 'row',

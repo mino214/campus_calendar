@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   },
   profileWrap: {
     width: 180,
-    position: "absolute",
+    position : "absolute",
     left: 15,
     flexDirection: "row",
     alignItems: "center",
