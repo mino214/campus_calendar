@@ -19,9 +19,9 @@ import { Ionicons as Icon } from '@expo/vector-icons';
 export default function AddScheduleTimeScreen({ navigation } : any) {
 
   // --- 상태(State) 관리 ---
-  const [date, setDate] = useState(new Date('2025-12-12T00:00:00'));
-  const [startTime, setStartTime] = useState(new Date('2025-12-12T14:10:00'));
-  const [endTime, setEndTime] = useState(new Date('2025-12-12T16:00:00'));
+  const [date, setDate] = useState(new Date());
+  const [startTime, setStartTime] = useState(new Date('2025-01-01T09:00:00'));
+  const [endTime, setEndTime] = useState(new Date('2025-01-01T10:00:00'));
 
   // 어떤 피커(date, startTime, endTime)를 보여줄지 관리하는 상태
   const [showPicker, setShowPicker] = useState<'none' | 'date' | 'startTime' | 'endTime'>('none');

@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   profileWrap: {
-    width: "180",
+    width: 180,
     position : "absolute",
     left: 15,
     flexDirection: "row",

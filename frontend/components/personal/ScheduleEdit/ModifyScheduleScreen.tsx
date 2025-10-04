@@ -26,12 +26,19 @@ export default function ModifyScheduleScreen( { navigation, route } : EditSchedu
   const [content, setContent] = useState('일정 내용을 알려주세요.');
 
   // 날짜 및 시간 선택 상태
-  const [date, setDate] = useState(new Date('2025-12-12T00:00:00'));
-  const [startTime, setStartTime] = useState(new Date('2025-12-12T14:10:00'));
-  const [endTime, setEndTime] = useState(new Date('2025-12-12T16:00:00'));
+  const [date, setDate] = useState(new Date());
+  const [startTime, setStartTime] = useState(new Date('2025-01-01T09:00:00'));
+  const [endTime, setEndTime] = useState(new Date('2025-01-01T10:00:00'));
   
   const [showPicker, setShowPicker] = useState<'none' | 'date' | 'startTime' | 'endTime'>('none');
   const [timeSelectionStep, setTimeSelectionStep] = useState<'start' | 'end'>('start');
+
+   // 1. 사용자가 'DAY'에서 선택한 날짜(date)를 기반으로 새 Date 객체 생성
+                    // const newStartTime = new Date(date);
+                    // // 2. 시간 선택기(selectedValue)에서 '시간' 정보만 가져와서 설정
+                    // newStartTime.setHours(selectedValue.getHours());
+                    // // 3. 시간 선택기(selectedValue)에서 '분' 정보만 가져와서 설정
+                    // newStartTime.setMinutes(selectedValue.getMinutes());
 
   // --- 날짜/시간 선택 로직 (이전 코드와 동일) ---
   const onChange = (event: DateTimePickerEvent, selectedValue?: Date) => {
@@ -85,12 +92,6 @@ export default function ModifyScheduleScreen( { navigation, route } : EditSchedu
 
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={styles.innerContainer}>
-
-          {/* <View style={styles.header}>
-            <TouchableOpacity style={styles.backButton} onPress={handleBackPress}>
-              <Text style={styles.backButtonText}>back</Text>
-            </TouchableOpacity>
-          </View> */}
 
           <Text style={styles.title}>일정을 변경할게요</Text>
 
@@ -165,6 +166,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
     marginVertical: 30,
+    marginBottom: 60
   },
   input: {
     width: '100%',
@@ -178,6 +180,7 @@ const styles = StyleSheet.create({
   multilineInput: {
     height: 120,
     paddingTop: 15,
+    marginBottom: 30
   },
   selectorBox: {
     width: '100%',
