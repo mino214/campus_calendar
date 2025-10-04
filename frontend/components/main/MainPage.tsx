@@ -103,7 +103,7 @@ export default function MainPage({ navigation }: any) {
           <Text style={styles.tabBarText}>   홈</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.replace("TimetableContainer")}>
           <Icon name="calendar-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>내시간표</Text>
         </TouchableOpacity>

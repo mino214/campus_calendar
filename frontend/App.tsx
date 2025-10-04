@@ -22,12 +22,12 @@ import ConfirmTimeTableFinish from './components/personal/search-course-schedule
 import AddScheduleTimeScreen from './components/personal/ScheduleEdit/AddScheduleTimeScreen';
 import EditScheduleTimeScreen from './components/personal/ScheduleEdit/AddScheduleScreen';
 import ModifyScheduleScreen from './components/personal/ScheduleEdit/ModifyScheduleScreen';
-import TimetableScreen from './components/friends/FriendTimetableScreen';
-
+import TimetableContainer from './components/personal/TimetableContainer';
 // 친구 시간표 페이지
 import FriendTimetabeleScreen from './components/friends/FriendTimetableScreen';
 import FriendsList from './components/friends/FriendsList';
 import AddFriend from './components/friends/AddFriends';
+
 
 
 
@@ -60,8 +60,8 @@ export default function App() {
                   />
 
                   <Stack.Screen
-                    name="TimetableScreen"
-                    component={TimetableScreen}
+                    name="TimetableContainer"
+                    component={TimetableContainer}
                     options={{ headerShown: false }}
                   />
 
