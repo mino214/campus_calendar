@@ -13,10 +13,19 @@ import DateTimePicker, {
 } from '@react-native-community/datetimepicker';
 import { Ionicons as Icon } from '@expo/vector-icons';
 
+import { EditScheduleTimeScreenProps } from '../scheduleParamType';
+
+import { createSchedule } from '../scheduleApi/createScheduleApi';
+
 // TODO: 코드 분리 및 리팩토링 필요
 // 이전 페이지에서 받은 일정데이터와 현재 페이지에서 입력받은 시간데이터를 토대로 서버에 api요청 하는 기능 필요함
 
-export default function AddScheduleTimeScreen({ navigation } : any) {
+export default function AddScheduleTimeScreen({ navigation, route } : EditScheduleTimeScreenProps ) {
+
+  const { title: preTitle, memo: preMemo } = route.params;
+
+  const [title, setTitle] = useState(preTitle);
+  const [memo, setMemo] = useState(preMemo);
 
   // --- 상태(State) 관리 ---
   const [date, setDate] = useState(new Date());
@@ -69,11 +78,51 @@ export default function AddScheduleTimeScreen({ navigation } : any) {
 
   // --- 각 버튼을 눌렀을 때 피커를 보여주는 함수 ---
   const showDatePicker = () => setShowPicker('date');
+
   const showTimePicker = () => {
     setTimeSelectionStep('start'); // 항상 시작 시간부터 선택하도록 초기화
     setShowPicker('startTime');
   };
   // ㅡㅡㅡㅡ
+
+  // createSchedule api 요청 핸들러
+  const handleCreateSchedule = async () => {
+    const newStartTime = new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate(),
+      startTime.getHours(),     
+      startTime.getMinutes(),   
+      startTime.getSeconds()     
+    );
+
+    const newEndTime = new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate(),
+      endTime.getHours(),     
+      endTime.getMinutes(),   
+      endTime.getSeconds()     
+    );
+
+    const newSchedule = {
+      title,
+      memo,
+      startTime: newStartTime.toISOString(), // 서버가 이해할 수 있는 ISO 8601 형식으로 변환
+      endTime: newEndTime.toISOString(),
+    };
+
+    try {
+      const result = await createSchedule(newSchedule);
+      // 성공적으로 데이터가 등록된 후의 로직 (예: '등록되었습니다' 알림창)
+      alert('새로운 일정이 등록되었습니다.');
+    } catch (error) {
+      // 실패 시 로직 (예: '등록에 실패했습니다' 알림창)
+      alert('일정 등록에 실패했습니다.');
+    } finally {
+      navigation.navigate("TimetableMain");
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -99,12 +148,12 @@ export default function AddScheduleTimeScreen({ navigation } : any) {
         </TouchableOpacity>
 
         <View style={styles.buttonContainer}>
-            {/* 'next' 버튼 */}
+            {/* 'finish' 버튼 */}
             <TouchableOpacity 
               style={styles.button} 
-              onPress = {() => navigation.navigate("TimetableMain")}>
+              onPress = {handleCreateSchedule}>
 
-              <Text style={styles.buttonText}>next</Text>
+              <Text style={styles.buttonText}>finish</Text>
             </TouchableOpacity>
         </View>
 

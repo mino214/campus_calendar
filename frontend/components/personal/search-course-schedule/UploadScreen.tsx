@@ -1,5 +1,6 @@
 // FIXME : 현재 expo-router를 이용해서 화면 전환을 하고 
 // 있으므로, 다른 팀원들이 사용하는 네이게이터 형태로 바꿔야함
+// 여긴 좀 바꿀게 많아서 router 제거 못함
 // TODO  : 서버 연결 후 테스트 필요
 
 // 사진을 업로드 하는 뷰
@@ -131,6 +132,15 @@ export default function UploadScreen() {
 // 스타일
 
 const styles = StyleSheet.create({
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    borderBottomWidth: 0,
+    borderBottomColor: "#eee",
+  },
   container: { flex: 1, backgroundColor: "#fff", alignItems: "center" },
   title: { marginTop: 160, fontSize: 24, textAlign: "center", opacity: 0.8 },
   uploadBox: {

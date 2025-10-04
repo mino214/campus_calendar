@@ -15,7 +15,7 @@ export default function MainAlert({ navigation }: any) {
   const alerts = [
     { id: "1", label: "R", text: "RUST를 사랑하는 모임에서 약속 투표가 올라왔어요!", color: "#efefef", labelColor: "#4CAF50" },
     { id: "2", label: "A", text: "A프로젝트 팀플에서 공지가 올라왔어요!", color: "#efefef", labelColor: "#F44336" },
-    { id: "3", label: "C",  text: "독서 모임에서 의견이 올라왔어요!", color: "#efefef", labelColor: "#FFB300" },
+    { id: "3", label: "C", text: "독서 모임에서 의견이 올라왔어요!", color: "#efefef", labelColor: "#FFB300" },
     { id: "4", label: "CC", text: "(캠퍼스 캘린더) 이번 달 Recap이 올라왔어요!", color: "#efefef", labelColor: "#009688" },
   ];
 
@@ -34,7 +34,7 @@ export default function MainAlert({ navigation }: any) {
 
   return (
     <SafeAreaView style={styles.safe}>
-      {/* 상단 헤더 */}
+      {/* 상단 헤더 뒤로 가기 */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Icon name="chevron-back" size={26} color="#000" />
