@@ -13,7 +13,7 @@ import {
 } from "react-native";
 
 
-const x222221 = require("../assets/images/main_iamge.png"); // 메인 일러스트
+const LogoImage = require("../../../assets/images/main-icon.png"); // 메인 일러스트
 
 
 // 원본 디자인 기준 393px을 기준으로 스케일
@@ -39,7 +39,7 @@ export default function WelcomeScreen() {
 
         {/* 메인 일러스트 */}
         <Image
-          source={x222221}
+          source={LogoImage}
           style={styles.hero}
           resizeMode="cover"
           accessible

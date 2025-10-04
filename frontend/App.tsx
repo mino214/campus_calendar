@@ -19,10 +19,8 @@ import ConfirmTimetableScreen from './components/personal/search-course-schedule
 import ConfirmTimeTableFinish from './components/personal/search-course-schedule/ConfirmTimeTableFinish';
 
 // 개인 시간표 페이지
-import AddScheduleTimeScreen from './components/personal/ScheduleEdit/AddScheduleTimeScreen';
-import EditScheduleTimeScreen from './components/personal/ScheduleEdit/AddScheduleScreen';
-import ModifyScheduleScreen from './components/personal/ScheduleEdit/ModifyScheduleScreen';
 import TimetableContainer from './components/personal/TimetableContainer';
+
 // 친구 시간표 페이지
 import FriendTimetabeleScreen from './components/friends/FriendTimetableScreen';
 import FriendsList from './components/friends/FriendsList';
@@ -73,6 +71,30 @@ export default function App() {
                   <Stack.Screen
                     name = "AddFriend"
                     component={AddFriend}
+                    options={{ headerShown: false }}
+                  />
+
+                  <Stack.Screen
+                    name ="SeachCourses"
+                    component={SeachCourses}
+                    options={{ headerShown: false }}
+                  />
+
+                  <Stack.Screen
+                    name ="UploadScreen"
+                    component={UploadScreen}
+                    options={{ headerShown: false }}
+                  />
+
+                  <Stack.Screen
+                    name ="ConfirmTimetableScreen"
+                    component={ConfirmTimetableScreen}
+                    options={{ headerShown: false }}
+                  />
+
+                  <Stack.Screen
+                    name ="ConfirmTimeTableFinish"
+                    component={ConfirmTimeTableFinish}
                     options={{ headerShown: false }}
                   />
                   

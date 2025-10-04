@@ -8,7 +8,6 @@ import React, { useMemo, useState } from "react";
 import {
   Dimensions,
   Modal,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,7 +15,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+
+import { SafeAreaView } from 'react-native-safe-area-context';
 import WheelPickerExpo from "react-native-wheel-picker-expo";
+import { Ionicons as Icon } from '@expo/vector-icons';
 
 const { width: SCREEN_W } = Dimensions.get("window");
 const BASE = 393;
@@ -33,7 +35,7 @@ const SCHOOL_MASTER = [
 
 type PickerItem = { label: string; value: string };
 
-export default function FindCoursesScreen() {
+export default function FindCoursesScreen({ navigation }: any) {
 
   // ===== 상태 =====
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -73,16 +75,25 @@ export default function FindCoursesScreen() {
 
   const NextOCRButton = () => {
     console.log("next OCR pressed");
-    // 여기 네이게이션으로 바꿔야 함
+    navigation.navigate("UploadScreen");
+  
   }
 
   const NextButton = () => {
     console.log("next pressed");
-    // 여기 네이게이션으로 바꿔야 함
+    navigation.navigate("ConfirmTimetableScreen");
   }
 
   return (
     <SafeAreaView style={styles.safe}>
+
+
+      {/* 상단 헤더 뒤로 가기 */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Icon name="chevron-back" size={26} color="#000" />
+        </TouchableOpacity>
+      </View>
 
       {/* 상단 학교 선택 Pill */}
       <TouchableOpacity
@@ -157,7 +168,7 @@ export default function FindCoursesScreen() {
       {/* 이미지로 찾아보기 버튼 (연한 박스) */}
       <TouchableOpacity style={styles.softButton}
         activeOpacity={0.85}
-        onPress={() => NextOCRButton}
+        onPress={NextOCRButton}
       >
 
         <Text style={styles.softButtonText}>시간표 이미지 올려서 수업 찾기</Text>
@@ -167,7 +178,7 @@ export default function FindCoursesScreen() {
       <TouchableOpacity
         style={styles.nextButton}
         activeOpacity={0.85}
-        onPress={() => NextButton}
+        onPress={ NextButton}
       >
         <Text style={styles.nextButtonText}>next</Text>
       </TouchableOpacity>
@@ -210,15 +221,15 @@ export default function FindCoursesScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#F2F2F2" },
 
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    borderBottomWidth: 0,
-    borderBottomColor: "#eee",
-  },
+   header: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        paddingHorizontal: 12,
+        paddingVertical: 12,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: "#eee",
+    },
 
   wrap: {
     paddingVertical: s(20),

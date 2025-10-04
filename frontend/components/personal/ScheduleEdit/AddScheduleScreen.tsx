@@ -25,11 +25,11 @@ export default function AddScheduleScreen({ navigation } : any) {
   const [memo, setMemo] = useState('');
 
   // '수업시간표 등록할게요' 버튼 클릭 시 실행될 함수
-  const handleRegisterPress = () => {
-    Alert.alert(
-      '등록 확인',
-      `일정 이름: ${title}\n내용: ${memo}\n\n등록하시겠습니까?`
-    );
+  const handleRegisterPress = () => { navigation.navigate("SeachCourses")
+    //Alert.alert(
+    //  '등록 확인',
+    //  `일정 이름: ${title}\n내용: ${memo}\n\n등록하시겠습니까?`
+    //);
   };
 
   // 일정 시간 선택 페이지에 title, memo 전달
