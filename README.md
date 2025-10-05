@@ -25,12 +25,12 @@
 ### Frontend
 - React Native EXPO
 - TypeScript
-- expo-router
+- axios
 
 ### Backend
-- Firebase
-- Node.js            (추후)
-- MySQL              (추후)
+- supabase
+- Node.js            
+- postagreSQL         
 
 
 
