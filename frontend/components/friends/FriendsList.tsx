@@ -103,7 +103,7 @@ export default function FriendsList({ navigation }: Props) {
                 </View>
 
                 {/* 이름 */}
-                <Text numberOfLines={1} style={styles.name}>{displayName}</Text>
+                <Text numberOfLines={1} style={styles.name}>{displayName + "#" + item.friendId}</Text>
 
                 {/* 삭제 */}
                 <Pressable

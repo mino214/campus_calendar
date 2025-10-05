@@ -26,3 +26,14 @@ export interface Friend {
   nickname: string;
   profileImage?: string; // 프로필 이미지 없을 수도 있음
 }
+
+/** 강의 데이터 구조 **/
+export interface Lecture {
+    UniCode : string;
+    lectureid : number
+    title : string;
+    memo : string; 
+    day_of_week : number;  
+    start_time :  string; 
+    end_time :  string;
+}

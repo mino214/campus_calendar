@@ -6,8 +6,10 @@ import type { Friend } from './types';
 export const fetchFriends = async (): Promise<Friend[]> => {
   const res = await instance.get('/friends'); // ★ /users/me/friends 말고 /friends
   const data = res.data;
+
   // 응답 형태 정규화 (배열 또는 {friends:[...]} 모두 지원)
   const list = Array.isArray(data) ? data : data?.friends ?? [];
+
   // 키 이름이 friendId/nickname이 아닐 수도 있으니 변환(안 맞으면 콘솔 로그로 형태 확인)
   return list.map((it: any) => ({
     friendId: it.friendId ?? it.id ?? it.user_id ?? it.userId,
@@ -16,7 +18,7 @@ export const fetchFriends = async (): Promise<Friend[]> => {
   }));
 };
 
-// 필요하면 삭제/추가도 모킹 경로에 맞춰 수정
+// api/friendsApi.ts
 export const deleteFriend = async (friendId: number) => {
-  await instance.delete(`/friends/${friendId}`);
+  await instance.delete(`/friends/${friendId}`);   
 };
