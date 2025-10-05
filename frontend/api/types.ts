@@ -17,3 +17,12 @@ export interface ScheduleItem {
   startTime: string;
   endTime: string;
 }
+
+// api/types.ts
+
+/** 친구 데이터 구조 */
+export interface Friend {
+  friendId: number;
+  nickname: string;
+  profileImage?: string; // 프로필 이미지 없을 수도 있음
+}
