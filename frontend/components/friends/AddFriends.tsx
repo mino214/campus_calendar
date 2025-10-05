@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import {
   Dimensions,
   ScrollView,
@@ -7,12 +7,16 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  Alert
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons as Icon } from "@expo/vector-icons";
 
-type Friend = { id: number; name: string; nickname: string };
+// API 불러오기
+import type { Friend } from "../../api/types"; // friendId, nickname, profileImage 등
+import { addFriend, fetchAddFriends } from "../../api/friendsApi";  // 친구 추가 API
 
+// 스크린 너비 기준 비율 함수
 const { width: SCREEN_W } = Dimensions.get("window");
 const BASE = 393;
 const s = (n: number) => (SCREEN_W / BASE) * n;
@@ -22,37 +26,52 @@ type Props = { navigation: any }; // navigation prop 타입 (임시로 any 사�
 export default function AddFriendsScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
 
-  // 서버에서 받아올 리스트라고 가정
-  const friends: Friend[] = [
-    { id: 1, name: "강민석", nickname: "가나다" },
-    { id: 2, name: "김희곤", nickname: "마바사" },
-    { id: 3, name: "김다움", nickname: "doremi" },
-  ];
+  // 서버에서 가져온 친구 목록 상태
+  const [candidates, setCandidates] = useState<Friend[]>([]);
+  const [loading, setLoading] = useState(false);
 
+  // 서버에서 검색 가능한 친구 목록 상태
   const [searchValue, setSearchValue] = useState("");
   const [selectedFriendIds, setSelectedFriendIds] = useState<number[]>([]);
 
-  const sendFriendsRequest = () => {
-    console.log("Sending friend requests to IDs:", selectedFriendIds);
-  };
+  const sendFriendsRequest = async () => {
+    console.log("선택된 친구 ID들:", selectedFriendIds);
+  }
+
+  // 처음 한번: 후보 불러오기
+  useEffect(() => {
+    (async () => {
+      try {
+        setLoading(true);
+        const list = await fetchAddFriends(); // GET /addfriendsList (Postman Mock)
+        setCandidates(list);
+      } catch (e) {
+        console.warn("추가 가능한 친구 목록 불러오기 실패:", e);
+        Alert.alert("오류", "친구 후보를 불러올 수 없습니다.");
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
 
   // 검색 결과 (검색어 없으면 섹션 숨김)
   const searchResults = useMemo(() => {
     const q = searchValue.trim().toLowerCase();
     if (!q) return [];
-    return friends.filter(
+    return candidates.filter(
       (f) =>
-        !selectedFriendIds.includes(f.id) && (  // 선택된 사람 제외
-          f.name.toLowerCase().includes(q) ||
+        !selectedFriendIds.includes(f.friendId) && (  // 선택된 사람 제외
+          f.nickname.toLowerCase().includes(q) ||
           f.nickname.toLowerCase().includes(q))
     );
-  }, [searchValue, friends, selectedFriendIds]); // selectedFriendIds도 deps에 포함
+  }, [searchValue, candidates, selectedFriendIds]); // selectedFriendIds도 deps에 포함
 
   const selectedFriends = useMemo(() => {
     if (selectedFriendIds.length === 0) return [];
     const map = new Set(selectedFriendIds);
-    return friends.filter((f) => map.has(f.id));
-  }, [friends, selectedFriendIds]);
+    return candidates.filter((f) => map.has(f.friendId));
+  }, [candidates, selectedFriendIds]);
 
   const toggleFriend = (id: number) => {
     setSelectedFriendIds((prev) =>
@@ -100,20 +119,20 @@ export default function AddFriendsScreen({ navigation }: Props) {
             </Text>
             <View style={styles.card}>
               {searchResults.map((f, idx) => {
-                const isSelected = selectedFriendIds.includes(f.id);
+                const isSelected = selectedFriendIds.includes(f.friendId);
                 return (
                   <TouchableOpacity
-                    key={f.id}
+                    key={f.friendId}
                     style={[
                       styles.row,
                       idx !== searchResults.length - 1 && styles.rowDivider,
                     ]}
-                    onPress={() => toggleFriend(f.id)}
+                    onPress={() => toggleFriend(f.friendId)}
                     activeOpacity={0.85}
                   >
                     <View style={styles.rowLeft}>
                       <Text style={styles.friendName} numberOfLines={1}>
-                        {f.name}
+                        {f.nickname}
                       </Text>
                       <Text style={styles.friendMeta} numberOfLines={1}>
                         @{f.nickname}
@@ -142,20 +161,20 @@ export default function AddFriendsScreen({ navigation }: Props) {
             </View>
             <View style={styles.card}>
               {selectedFriends.map((f, idx) => {
-                const isSelected = selectedFriendIds.includes(f.id);
+                const isSelected = selectedFriendIds.includes(f.friendId);
                 return (
                   <TouchableOpacity
-                    key={f.id}
+                    key={f.friendId}
                     style={[
                       styles.row,
                       idx !== selectedFriends.length - 1 && styles.rowDivider,
                     ]}
-                    onPress={() => toggleFriend(f.id)}
+                    onPress={() => toggleFriend(f.friendId)}
                     activeOpacity={0.85}
                   >
                     <View style={styles.rowLeft}>
                       <Text style={styles.friendName} numberOfLines={1}>
-                        {f.name}
+                        {f.nickname}
                       </Text>
                       <Text style={styles.friendMeta} numberOfLines={1}>
                         @{f.nickname}

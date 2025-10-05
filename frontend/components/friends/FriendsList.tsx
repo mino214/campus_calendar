@@ -6,14 +6,14 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons as Icon } from "@expo/vector-icons";
 
-// API 불러오기 (너가 만든 friendsApi)
-import { fetchFriends, deleteFriend } from "../../api/friendsApi"; // 경로 맞춰줘
+// API 불러오기
+import { fetchFriends, deleteFriend } from "../../api/friendsApi"; 
 import type { Friend } from "../../api/types"; // friendId, nickname, profileImage 등
 
 const { width: SCREEN_W } = Dimensions.get("window");
 const s = (n: number) => (SCREEN_W / 393) * n;
 
-const PALETTE = ["#22c55e","#ef4444","#f59e0b","#a855f7","#3b82f6","#10b981","#f97316"];
+const PALETTE = ["#22c55e", "#ef4444", "#f59e0b", "#a855f7", "#3b82f6", "#10b981", "#f97316"];
 const initialOf = (name: string) => (name?.trim()?.[0] ?? "").toUpperCase();
 
 type Props = { navigation: any };
