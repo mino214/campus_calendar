@@ -34,8 +34,31 @@ export default function AddFriendsScreen({ navigation }: Props) {
   const [searchValue, setSearchValue] = useState("");
   const [selectedFriendIds, setSelectedFriendIds] = useState<number[]>([]);
 
-  const sendFriendsRequest = async () => {
-    console.log("선택된 친구 ID들:", selectedFriendIds);
+
+    const sendFriendsRequest = async () => {
+
+    if (loading) return;                  // 중복 제출 방지
+    if (selectedFriendIds.length === 0) { // 선택 없을 때 가드
+      Alert.alert("알림", "추가할 친구를 선택하세요.");
+      return;
+    } console.log("선택된 친구 ID들:", selectedFriendIds);
+
+    try {
+      setLoading(true);
+
+      for (const id of selectedFriendIds) {
+        const friend = candidates.find((f) => f.friendId === id);
+        if (!friend) continue; // 혹시 리스트에서 못 찾으면 스킵
+        await addFriend(friend.friendId, friend.nickname); 
+      }
+      Alert.alert("성공", "친구가 되었습니다!");
+      navigation.goBack(); // 친구 추가 후 이전 화면으로 돌아감
+    } catch (e) {
+      console.warn("친구 추가 요청 실패:", e);
+      Alert.alert("오류", "친구 추가가 실패했습니다. 다시 시도해주세요.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   // 처음 한번: 후보 불러오기
