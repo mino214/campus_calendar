@@ -3,6 +3,8 @@ import { StyleSheet, View, Text, ScrollView, Dimensions, TouchableOpacity } from
 import { fetchWeeklySchedule, ScheduleItem } from './scheduleApi/getScheduleApi';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { differenceInMinutes } from 'date-fns';
+
 import { ScheduleParamList } from './scheduleParamType';
 
 // TODO: 코드 분리 및 리팩토링 필요
@@ -40,6 +42,7 @@ export default function GridTimetable({startDate} : {startDate:Date}) {
   const [scheduleData, setScheduleData] = useState<ScheduleItem[]>([]); // 데이터 저장
   const [isLoading, setIsLoading] = useState<boolean>(true);            // 로딩 상태
   const [error, setError] = useState<string | null>(null);              // 에러 상태
+  
 
   // useEffect를 사용하여 컴포넌트가 처음 렌더링될 때 데이터를 가져옵니다.
   useEffect(() => {
@@ -70,34 +73,46 @@ export default function GridTimetable({startDate} : {startDate:Date}) {
     const dayColumnWidth = (screenWidth - TIME_LABEL_WIDTH) / DAYS.length;
 
     return scheduleData.map((item) => {
-      const duration = item.endTime - item.startTime;
-      const top = (item.startTime - START_HOUR) * HOUR_HEIGHT;
-      const left = item.day * dayColumnWidth;
-      const height = duration * HOUR_HEIGHT;
+      const { 
+        id, title, memo, day_of_week: dayOfWeek, 
+        start_time: startTime, end_time: endTime
+      } = item;
+
+      const newStartTime = new Date(startTime);
+      const newEndTime = new Date(endTime);
+  
+      // 시간표 시작라인(9시) 부터 일정시작시간 까지의 분 차이 
+      const minDifference = (newStartTime.getHours() - START_HOUR) * 60 + newStartTime.getMinutes();
+
+      const duration = differenceInMinutes(newEndTime, newStartTime);
+      const top = minDifference * (HOUR_HEIGHT/60);
+      const left = dayOfWeek * dayColumnWidth;
+      const height = duration * (HOUR_HEIGHT/60);
 
       return (
-        <View
-          key={item.id}
-          style={[
-            styles.classBlock,
-            {
-              top,
-              left,
-              height,
-              width: dayColumnWidth - 2, // 블록 간 간격을 위해 2px 뺌
-              backgroundColor: item.color,
-            },
-          ]}
-        >
-          <TouchableOpacity onPress={() => navigation.navigate('ModifySchedule', {
-            id: item.id,
-            name: item.name,
-            location: item.location
-          })}>
-            <Text style={styles.classNameText} numberOfLines={3}>{item.name}</Text>
-            <Text style={styles.classLocationText} numberOfLines={3}>{item.location}</Text>
-          </TouchableOpacity>
-        </View>
+        <TouchableOpacity key={id} onPress={() => navigation.navigate('ModifySchedule', {
+            id: id,
+            title: title,
+            memo: memo,
+            startTime : startTime,
+            endTime : endTime
+        })}>
+          <View
+            style={[
+              styles.classBlock, {
+                top,
+                left,
+                height,
+                width: dayColumnWidth - 2, // 블록 간 간격을 위해 2px 뺌
+                backgroundColor: 'lightgrey',
+              }
+            ]}>
+            <View>
+              <Text style={styles.classNameText} numberOfLines={3}>{title}</Text>
+              <Text style={styles.classLocationText} numberOfLines={3}>{memo}</Text>
+            </View>
+          </View>
+        </TouchableOpacity>
       );
     });
   };

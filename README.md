@@ -30,7 +30,7 @@
 ### Backend
 - supabase
 - Node.js            
-- postagreSQL         
+- postagreSQL        
 
 
 
