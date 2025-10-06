@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { getAllSchedules } from "../services/testService";
+import { getAllSchedules } from "../service/testService";
 
 // /test에 대한 get요청 처리  (api응답과 비즈니스 메소드 호출만하고 실제 데이터처리는 service에서함)
 export const testController = async (req: Request, res: Response) => {

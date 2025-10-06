@@ -2,7 +2,7 @@ import express, { Request, Response } from 'express';
 import cors from 'cors';
 import { pool, testConnection } from './config/db';
 
-import mainApiRouter from './routes/mainApiRouter'
+import mainApiRouter from './route/mainApiRouter'
 
 const app = express();
 const port = process.env.PORT || 3000;
