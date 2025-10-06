@@ -30,7 +30,7 @@ export interface Friend {
 /** 강의 데이터 구조 **/
 export interface Lecture {
     UniCode : string;
-    lectureid : number
+    lectureId : number
     title : string;
     memo : string; 
     day_of_week : number;  
