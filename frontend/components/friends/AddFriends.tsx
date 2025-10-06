@@ -135,7 +135,7 @@ export default function AddFriendsScreen({ navigation }: Props) {
                         {f.nickname}
                       </Text>
                       <Text style={styles.friendMeta} numberOfLines={1}>
-                        @{f.nickname}
+                        #{f.friendId}
                       </Text>
                     </View>
                     <View
@@ -177,7 +177,7 @@ export default function AddFriendsScreen({ navigation }: Props) {
                         {f.nickname}
                       </Text>
                       <Text style={styles.friendMeta} numberOfLines={1}>
-                        @{f.nickname}
+                        #{f.friendId}
                       </Text>
                     </View>
                     <View
