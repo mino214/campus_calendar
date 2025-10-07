@@ -16,10 +16,13 @@ import DateTimePicker, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons as Icon } from '@expo/vector-icons';
 
-import { EditScheduleScreenProps } from '../scheduleParamType';
+// 구형 경로
+// import { EditScheduleScreenProps } from '../scheduleParamType';
+// import { updateSchedule } from '../scheduleApi/updateScheduleApi';
+// import { deleteSchedule } from '../scheduleApi/deleteSchedule';
 
-import { updateSchedule } from '../scheduleApi/updateScheduleApi';
-import { deleteSchedule } from '../scheduleApi/deleteSchedule';
+import { EditScheduleScreenProps } from '../../..//navigation/types';
+import { updateSchedule, deleteSchedule } from '../../../api/scheduleApi';
 
 export default function ModifyScheduleScreen( { navigation, route } : EditScheduleScreenProps) {
   const { id, title: preTitle, memo: preMemo, startTime: preStartTime, endTime: preEndTime } = route.params;

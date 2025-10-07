@@ -1,22 +1,5 @@
 // 공통 타입(응답/요청 데이터 등)을 정의
 // api/types.ts
-export interface ScheduleItemDTO {
-  id: number;
-  title: string;
-  memo: string;
-  day_of_week: number;
-  start_time: string; // ISO 8601
-  end_time: string;   // ISO 8601
-}
-
-export interface ScheduleItem {
-  id: number;
-  title: string;
-  memo: string;
-  dayOfWeek: number;
-  startTime: string;
-  endTime: string;
-}
 
 // api/types.ts
 
@@ -37,3 +20,22 @@ export interface Lecture {
     start_time :  string; 
     end_time :  string;
 }
+
+// 일정 데이터 구조 (요청용) 
+export interface PostSchedule {
+  title: string;
+  memo: string;
+  startTime: string;
+  endTime: string;
+};
+
+/** 서버에서 받아온 일정 아이템 (응답용) */
+export interface ScheduleItem {
+  id: number;
+  title: string;
+  memo: string;
+  day_of_week : number;  
+  start_time :  string; 
+  end_time :  string;
+};
+
