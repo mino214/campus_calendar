@@ -39,3 +39,12 @@ export interface ScheduleItem {
   end_time :  string;
 };
 
+/** User 데이터 구조  **/
+export interface User {
+  userId: number;
+  email: string;
+  nickname: string;
+  profileImage?: string;
+  // 토큰 등 기타 정보는 내가 하는게 아니라서 일단 제외
+};
+

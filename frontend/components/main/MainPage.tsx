@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -12,8 +12,11 @@ const Stack = createNativeStackNavigator();
 import { Calendar } from "react-native-calendars";
 import { Ionicons as Icon } from '@expo/vector-icons';
 
-// 더미 프로필 이미지
-const profileImg = { uri: "https://i.pravatar.cc/100" };
+// api 호출
+import type { User } from "../../api/types";
+import { fetchCurrentUser, fetchProfileImageUrl } from "../../api/userApi";
+
+
 
 export default function MainPage({ navigation }: any) {
   //날짜.
@@ -23,10 +26,30 @@ export default function MainPage({ navigation }: any) {
   const dd = String(today.getDate()).padStart(2, "0");
   const formattedToday = `${yyyy}-${mm}-${dd}`;
   const [selected, setSelected] = useState(formattedToday);
-  //로그인 성공한 유저의 이름
-  const LoginUserName = "홍길동"
-  // 현재는 홍길동으로 임시 이름 넣어놓음.
-  // 후에 백엔드에서 DB에서 로그인 유저 이름만 가져와서 LoginUserName 변수명에 넣어주면 끝.
+
+  // 서버에서 유저 정보 받아오기 
+  const [LoginUserName, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [profileImg, setProfileImg] = useState<{ uri: string }>({
+  uri: "https://via.placeholder.com/150",
+});
+
+  useEffect(() => {
+    const loadUserData = async () => {
+      try {
+        const user = await fetchCurrentUser();        // 유저 정보 불러오기
+        setUser(user.nickname);                       // 닉네임 저장
+        const imgUrl = await fetchProfileImageUrl();  // 프로필 이미지 URL 불러오기
+        setProfileImg({ uri: imgUrl });               // 이미지 상태 업데이트
+      } catch (err) {
+        setError("유저 정보를 불러오지 못했습니다.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadUserData();
+  }, []);
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -130,7 +153,7 @@ const styles = StyleSheet.create({
   },
   profileWrap: {
     width: 180,
-    position : "absolute",
+    position: "absolute",
     left: 15,
     flexDirection: "row",
     alignItems: "center",
