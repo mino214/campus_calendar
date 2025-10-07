@@ -1,0 +1,89 @@
+import { useEffect, useState } from 'react';
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+
+// 메인 페이지
+import LoginScreen from "./LoginScreen";
+import MainPage from "../main/MainPage";
+import MainAlert from "../main/MainAlert";
+
+// 수업 검색 및 OCR 페이지
+import UploadScreen from '../personal/search-course-schedule/UploadScreen';
+import SeachCourses from '../personal/search-course-schedule/SeachCourses';
+import ConfirmTimetableScreen from '../personal/search-course-schedule/ConfirmTimeTable';
+import ConfirmTimeTableFinish from '../personal/search-course-schedule/ConfirmTimeTableFinish';
+
+// 개인 시간표 페이지
+import TimetableContainer from '../personal/TimetableContainer';
+
+// 친구 시간표 페이지
+import FriendsList from '../friends/FriendsList';
+import AddFriendsScreen from '../friends/AddFriends';
+
+//페이지 추가는 이곳에.
+//페이지 이동을 위한 것.
+const Stack = createNativeStackNavigator();
+//앱 시작 부분
+export default function MainContainer() {
+
+  return (
+    <SafeAreaProvider>
+        <Stack.Navigator initialRouteName="MainPage">
+          <Stack.Screen
+            name="MainPage"
+            component={MainPage}
+            options={{ headerShown: false }}
+          />
+
+          <Stack.Screen
+            name="MainAlert"
+            component={MainAlert}
+            options={{ headerShown: false }}
+          />
+
+          <Stack.Screen
+            name="TimetableContainer"
+            component={TimetableContainer}
+            options={{ headerShown: false }}
+          />
+
+          <Stack.Screen
+            name = "FriendsList"
+            component={FriendsList}
+            options={{ headerShown: false }}
+          />
+
+          <Stack.Screen
+            name = "AddFriend"
+            component={AddFriendsScreen}
+            options={{ headerShown: false }}
+          />
+
+          <Stack.Screen
+            name ="SeachCourses"
+            component={SeachCourses}
+            options={{ headerShown: false }}
+          />
+
+          <Stack.Screen
+            name ="UploadScreen"
+            component={UploadScreen}
+            options={{ headerShown: false }}
+          />
+
+          <Stack.Screen
+            name ="ConfirmTimetableScreen"
+            component={ConfirmTimetableScreen}
+            options={{ headerShown: false }}
+          />
+
+          <Stack.Screen
+            name ="ConfirmTimeTableFinish"
+            component={ConfirmTimeTableFinish}
+            options={{ headerShown: false }}
+          />
+                  
+        </Stack.Navigator>
+    </SafeAreaProvider>
+  )
+}

@@ -8,9 +8,10 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-const Stack = createNativeStackNavigator();
 import { Calendar } from "react-native-calendars";
 import { Ionicons as Icon } from '@expo/vector-icons';
+
+const Stack = createNativeStackNavigator();
 
 // 더미 프로필 이미지
 const profileImg = { uri: "https://i.pravatar.cc/100" };
