@@ -1,5 +1,5 @@
 //로그인화면
-import React from "react";
+import { useEffect } from "react";
 import {
   Dimensions,
   Image,
@@ -10,9 +10,16 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import {
-  SafeAreaView
-} from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
+import * as Google from 'expo-auth-session/providers/google';
+import * as WebBrowser from 'expo-web-browser';
+import axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { makeRedirectUri } from 'expo-auth-session';
+
+WebBrowser.maybeCompleteAuthSession();
+
+const BACKEND_URL = 'http://172.30.1.45:3000'; // 백엔드 서버 주소
 
 const LogoImage = require("../../assets/images/main-icon.png"); // 메인 일러스트
 const kakaoIcon = require("../../assets/images/kakao.png"); // Kakao 아이콘
@@ -24,6 +31,71 @@ const { width: SCREEN_W } = Dimensions.get("window"); //현재 기기 화면의 
 const scale = (n: number) => (SCREEN_W / 393) * n;
 
 export default function WelcomeScreen({ navigation }: any) {
+  
+  // 구글로그인
+const [request, response, promptAsync] = Google.useAuthRequest({
+    androidClientId: '288613901827-07fd07ou8t97mgtnup4vojnh6qfd4d3p.apps.googleusercontent.com',  
+    iosClientId: '288613901827-6bru4i7jvs0eotgohb210marhiaemul8.apps.googleusercontent.com',
+    extraParams: {
+      access_type: 'offline',
+      // 테스트 시 매번 동의 화면을 보려면 아래 옵션을 추가하세요.
+      // 사용자가 이미 동의한 후에도 갱신 토큰을 다시 받으려면 필요합니다.
+      prompt: 'consent', 
+    }
+  });
+
+useEffect(() => {
+    if (response?.type === 'success') {
+      // const { code } = response.params;
+      // 1. 구글로부터 성공적으로 인가 코드를 받으면
+      // 2. 백엔드로 전송
+      // sendCodeToBackend(code);
+      const { authentication } = response;
+      if (authentication?.idToken) {
+        sendCodeToBackend(authentication.idToken);  // ID Token 직접 전송
+      }
+    }
+  }, [response]);
+
+  const sendCodeToBackend = async (idToken : any) => {
+  try {
+    // const response = await axios.get(`${BACKEND_URL}/auth/google/callback`, {
+    //   params: { code },
+    // });
+
+    const response = await axios.post(`${BACKEND_URL}/auth/google/callback`, { idToken });
+
+    console.log('=== 백엔드 응답 ===');
+    console.log('전체 응답:', response.data);
+    console.log('token 값:', response.data.token);
+    console.log('token 타입:', typeof response.data.token);
+    console.log('token이 truthy인가?:', !!response.data.token);
+
+    const { token } = response.data;
+
+    if (token) {
+      console.log('로그인 성공! JWT:', token);
+
+      // --- 여기가 핵심 ---
+      // 2. 받아온 토큰을 'userToken'이라는 키로 AsyncStorage에 저장합니다.
+      await AsyncStorage.setItem('loginToken', token);
+      // --------------------
+
+      // 3. (다음 단계) 저장 후에 화면을 전환하는 로직을 호출합니다.
+      // 예: onLogin(token);
+      navigation.replace('MainPage');
+    } else {
+      console.log('❌ token이 없음');
+      console.log('response.data 내용:', JSON.stringify(response.data, null, 2));
+    }
+
+  } catch (error) {
+    console.error('백엔드 통신 에러:', error);
+  }
+};
+  //  ㅡㅡㅡ
+  // console.log('실제 redirect URI:', makeRedirectUri());
+
   const handleKakaoLogin = () => {
     //카카오 로그인 로직
     navigation.replace("MainPage");
@@ -81,11 +153,15 @@ export default function WelcomeScreen({ navigation }: any) {
         {/* 구글 버튼 */}
         <View style={[styles.btnWrap, { marginTop: scale(15) }]}>
           <TouchableOpacity
-            onPress={handleGoogleLogin}
+            // onPress={handleGoogleLogin}
             activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel="구글로 로그인하기"
-            style={[styles.btnBase, styles.googleBtn]}
+            style={[styles.btnBase, styles.googleBtn]} 
+            disabled={!request}
+            onPress={() => {
+              promptAsync(); // 3. 이 함수가 구글 로그인 창을 띄움
+            }}
           >
             <Image
               source={googleIcon}
