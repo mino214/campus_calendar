@@ -1,11 +1,5 @@
 import axios from 'axios';
-
-const apiClient = axios.create({
-  baseURL: 'https://your-api-server.com',
-  headers: {
-    'Content-Type': 'application/json',
-  }
-});
+import apiClient from '../../apiClient';
 
 /**
  * 특정 ID의 일정을 삭제하는 함수

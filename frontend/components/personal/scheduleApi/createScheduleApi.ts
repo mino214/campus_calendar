@@ -1,13 +1,5 @@
 import axios from 'axios';
-
-// 서버의 기본 URL 설정 (필요에 따라 수정)
-const apiClient = axios.create({
-  baseURL: 'https://your-api-server.com', // ex) https://api.example.com
-  headers: {
-    'Content-Type': 'application/json',
-    // Authorization: `Bearer ${your_auth_token}` // 로그인이 필요한 경우 주석 해제
-  }
-});
+import apiClient from '../../apiClient';
 
 export interface PostSchedule {
   title: string;

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, View, Text, ScrollView, Dimensions, TouchableOpacity } from 'react-native';
+import { StyleSheet, View, Text, ScrollView, Dimensions, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { fetchWeeklySchedule, ScheduleItem } from './scheduleApi/getScheduleApi';
+
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { differenceInMinutes } from 'date-fns';
@@ -76,10 +78,13 @@ export default function GridTimetable({startDate} : {startDate:Date}) {
     const dayColumnWidth = (screenWidth - TIME_LABEL_WIDTH) / DAYS.length;
 
     return scheduleData.map((item) => {
+      // console.log('item :', item.id, ' ', item);
       const { 
-        id, title, memo, day_of_week: dayOfWeek, 
-        start_time: startTime, end_time: endTime
+        id, title, memo, dayOfWeek, 
+        startTime, endTime
       } = item;
+
+      // console.log('starttime', id, ' ', startTime);
 
       const newStartTime = new Date(startTime);
       const newEndTime = new Date(endTime);
@@ -91,6 +96,14 @@ export default function GridTimetable({startDate} : {startDate:Date}) {
       const top = minDifference * (HOUR_HEIGHT/60);
       const left = dayOfWeek * dayColumnWidth;
       const height = duration * (HOUR_HEIGHT/60);
+
+      if (isLoading) {
+          return (
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+              <ActivityIndicator size="large" />
+            </View>
+          );
+        }
 
       return (
         <TouchableOpacity key={id} onPress={() => navigation.navigate('ModifySchedule', {
@@ -110,7 +123,7 @@ export default function GridTimetable({startDate} : {startDate:Date}) {
                 backgroundColor: 'lightgrey',
               }
             ]}>
-            <View>
+            <View style={{ flex: 1, justifyContent: 'space-between' }}>
               <Text style={styles.classNameText} numberOfLines={3}>{title}</Text>
               <Text style={styles.classLocationText} numberOfLines={3}>{memo}</Text>
             </View>
@@ -176,7 +189,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 6,
     margin: 1,
-    justifyContent: 'space-between',
+    // justifyContent: 'space-between',
+    overflow: 'hidden'
   },
   classNameText: {
     fontSize: 13,

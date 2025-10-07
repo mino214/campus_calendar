@@ -1,5 +1,5 @@
 //로그인화면
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Dimensions,
   Image,
@@ -9,17 +9,21 @@ import {
   Text,
   TouchableOpacity,
   View,
+  ActivityIndicator
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useAuth } from "../AuthContext";
 import { makeRedirectUri } from 'expo-auth-session';
+
+import apiClient from "../apiClient";
 
 WebBrowser.maybeCompleteAuthSession();
 
-const BACKEND_URL = 'http://172.30.1.45:3000'; // 백엔드 서버 주소
+// const BACKEND_URL = 'http://172.30.1.45:3000'; // 백엔드 서버 주소
 
 const LogoImage = require("../../assets/images/main-icon.png"); // 메인 일러스트
 const kakaoIcon = require("../../assets/images/kakao.png"); // Kakao 아이콘
@@ -30,7 +34,10 @@ const { width: SCREEN_W } = Dimensions.get("window"); //현재 기기 화면의 
 //이 중 width 만 꺼내서 SCREEN_W 라는 변수에 저장.
 const scale = (n: number) => (SCREEN_W / 393) * n;
 
-export default function WelcomeScreen({ navigation }: any) {
+export default function WelcomeScreen() {
+
+  const { isLoggedIn, login } = useAuth(); // ✨ 전역 상태 가져오기
+  const [isLoading, setIsLoading] = useState(false);
   
   // 구글로그인
 const [request, response, promptAsync] = Google.useAuthRequest({
@@ -46,12 +53,12 @@ const [request, response, promptAsync] = Google.useAuthRequest({
 
 useEffect(() => {
     if (response?.type === 'success') {
-      // const { code } = response.params;
       // 1. 구글로부터 성공적으로 인가 코드를 받으면
       // 2. 백엔드로 전송
-      // sendCodeToBackend(code);
       const { authentication } = response;
+      
       if (authentication?.idToken) {
+        setIsLoading(true);
         sendCodeToBackend(authentication.idToken);  // ID Token 직접 전송
       }
     }
@@ -59,11 +66,7 @@ useEffect(() => {
 
   const sendCodeToBackend = async (idToken : any) => {
   try {
-    // const response = await axios.get(`${BACKEND_URL}/auth/google/callback`, {
-    //   params: { code },
-    // });
-
-    const response = await axios.post(`${BACKEND_URL}/auth/google/callback`, { idToken });
+    const response = await apiClient.post('/auth/google/callback', { idToken });
 
     console.log('=== 백엔드 응답 ===');
     console.log('전체 응답:', response.data);
@@ -77,13 +80,12 @@ useEffect(() => {
       console.log('로그인 성공! JWT:', token);
 
       // --- 여기가 핵심 ---
-      // 2. 받아온 토큰을 'userToken'이라는 키로 AsyncStorage에 저장합니다.
+      // 2. 받아온 토큰을 'loginToken'이라는 키로 AsyncStorage에 저장합니다.
       await AsyncStorage.setItem('loginToken', token);
-      // --------------------
 
-      // 3. (다음 단계) 저장 후에 화면을 전환하는 로직을 호출합니다.
-      // 예: onLogin(token);
-      navigation.replace('MainPage');
+      // isLoggedIn : true로 변동하여 리렌더링시킴
+      login();
+      
     } else {
       console.log('❌ token이 없음');
       console.log('response.data 내용:', JSON.stringify(response.data, null, 2));
@@ -91,19 +93,19 @@ useEffect(() => {
 
   } catch (error) {
     console.error('백엔드 통신 에러:', error);
+  } finally {
+    setIsLoading(false);
   }
 };
-  //  ㅡㅡㅡ
-  // console.log('실제 redirect URI:', makeRedirectUri());
 
-  const handleKakaoLogin = () => {
-    //카카오 로그인 로직
-    navigation.replace("MainPage");
-  };
-  const handleGoogleLogin = () => {
-    //구글 로그인 로직
-    navigation.replace("MainPage");
-  };
+  if (isLoading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="dark-content" />
@@ -134,7 +136,7 @@ useEffect(() => {
         {/* 카카오 버튼 */}
         <View style={styles.btnWrap}>
           <TouchableOpacity
-            onPress={handleKakaoLogin}
+            onPress={()=>login()}
             activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel="카카오로 로그인하기"
