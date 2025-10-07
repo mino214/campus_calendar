@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -15,6 +15,10 @@ const Stack = createNativeStackNavigator();
 
 // 더미 프로필 이미지
 const profileImg = { uri: "https://i.pravatar.cc/100" };
+// api 호출
+import type { User, DayScheduleItem } from "../../api/types";
+import { fetchCurrentUser, fetchProfileImageUrl } from "../../api/userApi";
+import { fetchDailySchedule } from '../../api/scheduleApi';
 
 export default function MainPage({ navigation }: any) {
   //날짜.
@@ -24,10 +28,64 @@ export default function MainPage({ navigation }: any) {
   const dd = String(today.getDate()).padStart(2, "0");
   const formattedToday = `${yyyy}-${mm}-${dd}`;
   const [selected, setSelected] = useState(formattedToday);
-  //로그인 성공한 유저의 이름
-  const LoginUserName = "홍길동"
-  // 현재는 홍길동으로 임시 이름 넣어놓음.
-  // 후에 백엔드에서 DB에서 로그인 유저 이름만 가져와서 LoginUserName 변수명에 넣어주면 끝.
+
+  // 서버에서 유저 정보 받아오기 
+  const [LoginUserName, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [profileImg, setProfileImg] = useState<{ uri: string }>({
+    uri: "https://via.placeholder.com/150",
+  });
+
+  // day schedule (강민석 임의 작성)
+  const [items, setItems] = useState<DayScheduleItem[]>([]);
+  const [schedLoading, setSchedLoading] = useState(false);
+  const [schedError, setSchedError] = useState<string | null>(null);
+
+  const colorByCategory = (c: DayScheduleItem['category']) => {
+    switch (c) {
+      case 'lecture': return { bg: '#E3F2FD', dot: '#3F51B5', label: '수업' };
+      case 'group': return { bg: '#FFF3E0', dot: '#FB8C00', label: '그룹' };
+      case 'personal': return { bg: '#E8F5E9', dot: '#43A047', label: '개인' };
+      default: return { bg: '#EEEEEE', dot: '#9E9E9E', label: '기타' };
+    }
+  };
+
+  // 유저 정보 불러오기
+  useEffect(() => {
+    const loadUserData = async () => {
+      try {
+        const user = await fetchCurrentUser();        // 유저 정보 불러오기
+        setUser(user.nickname);                       // 닉네임 저장
+        const imgUrl = await fetchProfileImageUrl();  // 프로필 이미지 URL 불러오기
+        setProfileImg({ uri: imgUrl });               // 이미지 상태 업데이트
+      } catch (err) {
+        setError("유저 정보를 불러오지 못했습니다.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadUserData();
+  }, []);
+
+  // 선택된 날짜의 일정 불러오기 (강민석 임의 작성)
+  useEffect(() => {
+    const loadDay = async () => {
+      try {
+        setSchedLoading(true);
+        setSchedError(null);
+        const data = await fetchDailySchedule(selected); // selected: "YYYY-MM-DD"
+        setItems(data);
+      } catch (e) {
+        setSchedError('일정을 불러오지 못했습니다.');
+        setItems([]);
+      } finally {
+        setSchedLoading(false);
+        console.log('GET', `/users/me/schedules/${selected}/day`);
+      }
+    };
+    loadDay();
+  }, [selected]); // 날짜 바뀔 때 재호출
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -68,21 +126,30 @@ export default function MainPage({ navigation }: any) {
           />
         </View>
 
-        {/* 일정 리스트 */}
+        {/* 오늘의 일정 */}
         <View style={styles.eventList}>
-          <View style={[styles.eventItem, { backgroundColor: "#E8F5E9" }]}>
-            <View style={[styles.eventDot, { backgroundColor: "#4CAF50" }]} />
-            <Text style={styles.eventText}>
-              (모임) 러스트 스터디 12:00 ~ 14:00
-            </Text>
-          </View>
+          {schedLoading && <Text>일정 불러오는 중…</Text>}
+          {schedError && <Text style={{ color: 'red' }}>{schedError}</Text>}
+          {!schedLoading && !schedError && items.length === 0 && (
+            <Text>선택한 날짜에 일정이 없습니다.</Text>
+          )}
 
-          <View style={[styles.eventItem, { backgroundColor: "#E3F2FD" }]}>
-            <View style={[styles.eventDot, { backgroundColor: "#3F51B5" }]} />
-            <Text style={styles.eventText}>
-              (수업) 소프트웨어 공학 14:20 ~ 16:00
-            </Text>
-          </View>
+          {!schedLoading && !schedError && items.map((it) => {
+            const pal = colorByCategory(it.category);
+            // 시간 표시 깔끔하게 (선택)
+            const from = new Date(it.start_time);
+            const to = new Date(it.end_time);
+            const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+            return (
+              <View key={it.id} style={[styles.eventItem, { backgroundColor: pal.bg }]}>
+                <View style={[styles.eventDot, { backgroundColor: pal.dot }]} />
+                <Text style={styles.eventText}>
+                  ({pal.label}) {it.title} {hhmm(from)} ~ {hhmm(to)}
+                </Text>
+              </View>
+            );
+          })}
         </View>
       </View>
 
@@ -131,7 +198,7 @@ const styles = StyleSheet.create({
   },
   profileWrap: {
     width: 180,
-    position : "absolute",
+    position: "absolute",
     left: 15,
     flexDirection: "row",
     alignItems: "center",

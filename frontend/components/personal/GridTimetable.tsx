@@ -1,11 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, Text, ScrollView, Dimensions, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { fetchWeeklySchedule, ScheduleItem } from './scheduleApi/getScheduleApi';
+
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { differenceInMinutes } from 'date-fns';
 
-import { ScheduleParamList } from './scheduleParamType';
+// import { fetchWeeklySchedule, ScheduleItem } from './scheduleApi/getScheduleApi';
+// import { ScheduleParamList } from './scheduleParamType';
+import { ScheduleParamList} from '../../navigation/types';
+import { fetchWeeklySchedule} from '../../api/scheduleApi';
+import type { ScheduleItem } from '../../api/types';
 
 // TODO: 코드 분리 및 리팩토링 필요
 
