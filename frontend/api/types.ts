@@ -48,3 +48,14 @@ export interface User {
   // 토큰 등 기타 정보는 내가 하는게 아니라서 일단 제외
 };
 
+// 유저 Day 스케줄(강민석 임의 작성)
+export type ScheduleCategory = 'lecture' | 'group' | 'personal'; 
+export interface DayScheduleItem {
+  id: number;
+  title: string;
+  memo: string;
+  category: ScheduleCategory;
+  day_of_week: number;  
+  start_time: string;  
+  end_time: string;     
+}
