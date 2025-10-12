@@ -1,27 +1,26 @@
-import React, { useState, useEffect } from "react";
+// MainPage.tsx
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   Text,
   StyleSheet,
   Image,
   TouchableOpacity,
+  Animated,
+  Pressable,
+  Easing,
+  ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Calendar } from "react-native-calendars";
-import { Ionicons as Icon } from '@expo/vector-icons';
+import { Ionicons as Icon } from "@expo/vector-icons";
 
-const Stack = createNativeStackNavigator();
-
-// 더미 프로필 이미지
-const profileImg = { uri: "https://i.pravatar.cc/100" };
 // api 호출
-import type { User, DayScheduleItem } from "../../api/types";
+import type { DayScheduleItem } from "../../api/types";
 import { fetchCurrentUser, fetchProfileImageUrl } from "../../api/userApi";
-import { fetchDailySchedule } from '../../api/scheduleApi';
+import { fetchDailySchedule } from "../../api/scheduleApi";
 
 export default function MainPage({ navigation }: any) {
-  //날짜.
   const today = new Date();
   const yyyy = today.getFullYear();
   const mm = String(today.getMonth() + 1).padStart(2, "0");
@@ -29,19 +28,22 @@ export default function MainPage({ navigation }: any) {
   const formattedToday = `${yyyy}-${mm}-${dd}`;
   const [selected, setSelected] = useState(formattedToday);
 
-  // 서버에서 유저 정보 받아오기 
-  const [LoginUserName, setUser] = useState<any>(null);
+  // --- 유저 정보 관련 상태
+  const [LoginUserName, setUser] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [profileImg, setProfileImg] = useState<{ uri: string }>({
+
+  // 프로필 이미지 상태
+  const [profileImage, setProfileImage] = useState<{ uri: string }>({
     uri: "https://via.placeholder.com/150",
   });
 
-  // day schedule (강민석 임의 작성)
+  // --- 일정 관련 상태
   const [items, setItems] = useState<DayScheduleItem[]>([]);
   const [schedLoading, setSchedLoading] = useState(false);
   const [schedError, setSchedError] = useState<string | null>(null);
 
+  // 카테고리 색상 매핑
   const colorByCategory = (c: DayScheduleItem['category']) => {
     switch (c) {
       case 'lecture': return { bg: '#E3F2FD', dot: '#3F51B5', label: '수업' };
@@ -51,14 +53,14 @@ export default function MainPage({ navigation }: any) {
     }
   };
 
-  // 유저 정보 불러오기
+  // --- 데이터 로드
   useEffect(() => {
     const loadUserData = async () => {
       try {
-        const user = await fetchCurrentUser();        // 유저 정보 불러오기
-        setUser(user.nickname);                       // 닉네임 저장
-        const imgUrl = await fetchProfileImageUrl();  // 프로필 이미지 URL 불러오기
-        setProfileImg({ uri: imgUrl });               // 이미지 상태 업데이트
+        const user = await fetchCurrentUser();
+        setUser(user.nickname);
+        const imgUrl = await fetchProfileImageUrl();
+        setProfileImage({ uri: imgUrl });
       } catch (err) {
         setError("유저 정보를 불러오지 못했습니다.");
       } finally {
@@ -68,13 +70,12 @@ export default function MainPage({ navigation }: any) {
     loadUserData();
   }, []);
 
-  // 선택된 날짜의 일정 불러오기 (강민석 임의 작성)
   useEffect(() => {
     const loadDay = async () => {
       try {
         setSchedLoading(true);
         setSchedError(null);
-        const data = await fetchDailySchedule(selected); // selected: "YYYY-MM-DD"
+        const data = await fetchDailySchedule(selected);
         setItems(data);
       } catch (e) {
         setSchedError('일정을 불러오지 못했습니다.');
@@ -85,31 +86,102 @@ export default function MainPage({ navigation }: any) {
       }
     };
     loadDay();
-  }, [selected]); // 날짜 바뀔 때 재호출
+  }, [selected]);
+
+  // 확장 애니메이션 상태
+  const [expanded, setExpanded] = useState(false);
+  const anim = useRef(new Animated.Value(0)).current;
+
+  const collapsed_height = 44;
+  const expanded_extra = 150;
+
+  const toggleExpand = () => {
+    const toValue = expanded ? 0 : 1;
+    Animated.timing(anim, {
+      toValue,
+      duration: 220,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+    setExpanded(!expanded);
+  };
+
+  const animatedHeight = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [collapsed_height, collapsed_height + expanded_extra],
+  });
+
+  const extraOpacity = anim;
+  const extraTranslateY = anim.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] });
+
+  // 예시로 보여줄 다른 캘린더 목록 (더미 데이터)
+  const otherCalendars = [
+    { id: "cal1", title: "동아리 캘린더" },
+    { id: "cal2", title: "동아리 캘린더2" },
+    { id: "cal3", title: "동아리 캘린더3" },
+    { id: "cal4", title: "동아리 캘린더4" },
+    { id: "cal5", title: "동아리 캘린더5" },
+    { id: "cal6", title: "동아리 캘린더6" },
+    { id: "cal7", title: "동아리 캘린더7" },
+  ];
 
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
-        {/* 상단 프로필 & 알림 */}
-        <View style={styles.profileWrap}>
-          <Image source={profileImg} style={styles.profileImg} />
-          <Text style={styles.profileText}>{LoginUserName}님의 캘린더</Text>
-        </View>
+        {/* 오버레이: 확장 시에만 터치로 닫히게 함 */}
+        {expanded && <Pressable style={styles.overlay} onPress={toggleExpand} />}
+
+        {/* 프로필 박스(애니메이션으로 높이 확장) */}
+        <Animated.View style={[styles.profileWrap, { height: animatedHeight }]}>
+          <TouchableOpacity activeOpacity={0.9} onPress={toggleExpand} style={styles.profileInner}>
+            <Image source={profileImage.uri ? profileImage : dummyProfileImg} style={styles.profileImg} />
+            <Text style={styles.profileText}>{LoginUserName ?? "사용자"}님의 캘린더</Text>
+          </TouchableOpacity>
+
+          {/* 확장될 때 보여질 추가 콘텐츠 (스크롤 가능) */}
+          <Animated.View
+            style={{
+              opacity: extraOpacity,
+              transform: [{ translateY: extraTranslateY }],
+              marginTop: 8,
+              paddingHorizontal: 4,
+              width: "100%",
+              maxHeight: expanded_extra,
+              height: animatedHeight,
+            }}
+            pointerEvents={expanded ? "auto" : "none"}
+          >
+            <ScrollView
+              style={{ maxHeight: expanded_extra }}
+              contentContainerStyle={{ paddingVertical: 4 }}
+              showsVerticalScrollIndicator={true}
+            >
+              {otherCalendars.map((cal) => (
+                <TouchableOpacity
+                  key={cal.id}
+                  style={styles.extraItem}
+                  onPress={() => {
+                    console.log("선택:", cal.id);
+                    // 필요 시 캘린더 선택 시 동작 추가 가능
+                  }}
+                >
+                  <Image source={profileImage.uri ? profileImage : dummyProfileImg} style={styles.calendarImg} />
+                  <Text style={styles.extraText}>{cal.title}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </Animated.View>
+        </Animated.View>
+
+        {/* 상단 헤더 (원본 그대로) */}
         <View style={styles.header}>
-          {/* 상단 프로필  */}
-          <View>
-          </View>
-          {/*<View style={styles.profileWrap}>
-                <Image source={profileImg} style={styles.profileImg} />
-                <Text style={styles.profileText}>{LoginUserName}님의 캘린더</Text>
-            </View> */}
-          {/* 알람 페이지 버튼 */}
+          <View />
           <TouchableOpacity onPress={() => navigation.navigate("MainAlert")}>
             <Icon name="notifications-outline" size={26} color="#000" />
           </TouchableOpacity>
         </View>
 
-        {/* 캘린더 */}
+        {/* 캘린더 (원본 그대로) */}
         <View style={styles.calendarWrap}>
           <Calendar
             current={selected}
@@ -126,7 +198,7 @@ export default function MainPage({ navigation }: any) {
           />
         </View>
 
-        {/* 오늘의 일정 */}
+        {/* 일정 리스트 (원본 그대로) */}
         <View style={styles.eventList}>
           {schedLoading && <Text>일정 불러오는 중…</Text>}
           {schedError && <Text style={{ color: 'red' }}>{schedError}</Text>}
@@ -136,7 +208,6 @@ export default function MainPage({ navigation }: any) {
 
           {!schedLoading && !schedError && items.map((it) => {
             const pal = colorByCategory(it.category);
-            // 시간 표시 깔끔하게 (선택)
             const from = new Date(it.start_time);
             const to = new Date(it.end_time);
             const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -153,10 +224,9 @@ export default function MainPage({ navigation }: any) {
         </View>
       </View>
 
-      {/* 하단 탭바 */}
+      {/* 하단 탭바 (원본 그대로) */}
       <View style={styles.tabBar}>
-        <TouchableOpacity
-          onPress={() => navigation.navigate("FriendsList")}>
+        <TouchableOpacity onPress={() => navigation.navigate("FriendsList")}>
           <Icon name="people-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>친구</Text>
         </TouchableOpacity>
@@ -176,17 +246,16 @@ export default function MainPage({ navigation }: any) {
           <Text style={styles.tabBarText}>내시간표</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate("SeeMorePage")}>
           <Icon name="menu-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>더보기</Text>
         </TouchableOpacity>
-
       </View>
     </SafeAreaView>
   );
 }
 
-//css
+// styles (원본 스타일 기반으로 모달 관련 스타일 포함)
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#fff" },
   container: { flex: 1, paddingHorizontal: 16, position: "relative" },
@@ -197,25 +266,34 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   profileWrap: {
-    width: 180,
+    width: 190,
     position: "absolute",
     left: 15,
-    flexDirection: "row",
+    flexDirection: "column",
     alignItems: "center",
     backgroundColor: "#EBEEFA",
-    paddingVertical: 6,
-    paddingHorizontal: 10,
+    paddingVertical: 0,
+    paddingHorizontal: 0,
     borderRadius: 16,
     elevation: 4,
     shadowColor: "#000",
     shadowOpacity: 0.5,
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 6,
+    zIndex: 10,
+    overflow: "hidden",
   },
-  profileImg: { width: 30, height: 30, borderRadius: 15, marginRight: 8 },
+  profileInner: {
+    flexDirection: "row",
+    alignItems: "center",
+    height: 44,
+    paddingHorizontal: 10,
+  },
+  profileImg: { width: 30, height: 30, borderRadius: 15, marginRight: 12 },
+  calendarImg: { width: 30, height: 30, borderRadius: 15, marginRight: 12, marginLeft: 8 },
   profileText: { fontSize: 14, fontWeight: "500" },
   calendarWrap: {
-    marginTop: 12,
+    marginTop: 25,
     borderRadius: 12,
     backgroundColor: "#fff",
     elevation: 2,
@@ -256,5 +334,21 @@ const styles = StyleSheet.create({
   },
   tabBarText: {
     fontSize: 12, fontWeight: "500", color: "#000000"
+  },
+  extraItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 6,
+    paddingHorizontal: 4,
+    borderRadius: 8,
+  },
+  extraText: { fontSize: 13, marginLeft: 8 },
+  overlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 5,
   },
 });
