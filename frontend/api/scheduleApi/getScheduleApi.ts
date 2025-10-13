@@ -1,5 +1,5 @@
 import axios from 'axios';
-import apiClient from '../../apiClient';
+import apiClient from '../../components/apiClient';
 
 // FIXME: 현재 postman api url임. 변경시 실제 서버 api url로 변경
 // 다른 crud api도 만들어야함
@@ -9,9 +9,9 @@ export interface ScheduleItem {
   id: number;
   title: string;
   memo: string;
-  day_of_week: number;
-  start_time: string;
-  end_time: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
 }
 
 // postman mock server api url
@@ -26,7 +26,7 @@ export const fetchWeeklySchedule = async (startDate: Date): Promise<ScheduleItem
   try {
     const formattedDate = startDate.toISOString().split('T')[0];
 
-    const response = await apiClient.get<ScheduleItem[]>(`/users/{userId}/schedules/${formattedDate}`);
+    const response = await apiClient.get<ScheduleItem[]>(`/users/me/schedules/${formattedDate}/weeks`);
 
     // 성공 시, response.data를 그대로 반환
     // 데이터가 있으면 데이터 배열, 없으면 빈 배열([])

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, Text, ScrollView, Dimensions, TouchableOpacity } from 'react-native';
-import { fetchWeeklySchedule, ScheduleItem } from '../personal/scheduleApi/getScheduleApi';
+import { fetchWeeklySchedule, ScheduleItem } from '../../api/scheduleApi/getScheduleApi';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { differenceInMinutes } from 'date-fns';
@@ -74,8 +74,8 @@ export default function GridTimetable({startDate} : {startDate:Date}) {
 
     return scheduleData.map((item) => {
       const { 
-        id, title, memo, day_of_week: dayOfWeek, 
-        start_time: startTime, end_time: endTime
+        id, title, memo, dayOfWeek, 
+        startTime, endTime
       } = item;
 
       const newStartTime = new Date(startTime);

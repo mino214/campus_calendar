@@ -1,5 +1,5 @@
 import axios from 'axios';
-import apiClient from '../../apiClient';
+import apiClient from '../../components/apiClient';
 
 /**
  * 특정 ID의 일정을 삭제하는 함수

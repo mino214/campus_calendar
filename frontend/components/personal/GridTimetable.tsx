@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, Text, ScrollView, Dimensions, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { fetchWeeklySchedule, ScheduleItem } from './scheduleApi/getScheduleApi';
+import { fetchWeeklySchedule, ScheduleItem } from '../../api/scheduleApi/getScheduleApi';
 
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -9,6 +9,10 @@ import { differenceInMinutes } from 'date-fns';
 // import { fetchWeeklySchedule, ScheduleItem } from './scheduleApi/getScheduleApi';
 // import { ScheduleParamList } from './scheduleParamType';
 import { ScheduleParamList} from '../../navigation/types';
+
+// import { fetchWeeklySchedule} from '../../api/scheduleApi';
+// import type { ScheduleItem } from '../../api/types';
+
 //import { fetchWeeklySchedule} from '../../api/scheduleApi';
 //import type { ScheduleItem } from '../../api/types';
 

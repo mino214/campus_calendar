@@ -16,7 +16,7 @@ import { Ionicons as Icon } from '@expo/vector-icons';
 import { EditScheduleTimeScreenProps } from '../scheduleParamType';
 
 // import { createSchedule } from '../scheduleApi/createScheduleApi'; 기존 api 경로
-import { createSchedule } from '../../../api/scheduleApi'; // 새로운 api 경로
+import { createSchedule } from '../../../api/scheduleApi/createScheduleApi'; // 새로운 api 경로
 
 // TODO: 코드 분리 및 리팩토링 필요
 // 이전 페이지에서 받은 일정데이터와 현재 페이지에서 입력받은 시간데이터를 토대로 서버에 api요청 하는 기능 필요함
