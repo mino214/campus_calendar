@@ -1,6 +1,7 @@
 import { Router } from 'express';
 
 import * as scheduleController from '../controller/schedule';
+import * as userController from '../controller/user';
 import validateToken from '../core/middleware/validateToken';
 
 // /users/me 라우터
@@ -39,6 +40,12 @@ router.delete(
   '/schedules/:scheduleId',
   validateToken,
   scheduleController.deleteSchedule
+);
+
+// GET /users/me
+router.get('/', 
+  validateToken,
+  userController.getUserProfile
 );
 
 export { router as usersMeRouter };

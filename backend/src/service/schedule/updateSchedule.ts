@@ -34,7 +34,7 @@ export const updateSchedule = async (
   }
 
   if (updateData.endTime !== undefined) {
-    updateFields.push(`endtime = $${paramIndex++}`);
+    updateFields.push(`end_time = $${paramIndex++}`);
     values.push(updateData.endTime);
   }
 
@@ -62,7 +62,7 @@ export const updateSchedule = async (
   const setClause = updateFields.join(', ');
   
   const query = `
-    UPDATE personalSchedules
+    UPDATE personal_Schedules
     SET ${setClause}
     WHERE id = $${paramIndex++} AND user_id = $${paramIndex++}
     RETURNING

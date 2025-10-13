@@ -10,7 +10,7 @@ import { pool } from "../../config/db";
 export const deleteSchedule = async (scheduleId: number, userId: number): Promise<number | null> => {
   // 1. [핵심] WHERE 절에 scheduleId와 userId를 모두 사용하여 권한을 확인합니다.
   const query = `
-    DELETE FROM personalSchedules
+    DELETE FROM personal_Schedules
     WHERE id = $1 AND user_id = $2;
   `;
 

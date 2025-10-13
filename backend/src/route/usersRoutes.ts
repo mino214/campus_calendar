@@ -15,4 +15,5 @@ router.get(
   scheduleController.getFriendSchedules
 );
 
+
 export {router as usersRouter};
