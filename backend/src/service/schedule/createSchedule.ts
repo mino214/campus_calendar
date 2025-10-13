@@ -24,7 +24,7 @@ export const createSchedule = async (scheduleData: ScheduleCreateInput): Promise
   // 2. DB에 데이터를 추가하는 SQL 쿼리
   // INSERT ... RETURNING * 구문은 새로 추가된 행의 모든 데이터를 반환해줍니다.
   const query = `
-    INSERT INTO personalSchedules (user_id, title, memo, start_time, end_time, day_of_week)
+    INSERT INTO personal_Schedules (user_id, title, memo, start_time, end_time, day_of_week)
     VALUES ($1, $2, $3, $4, $5, $6)
     RETURNING 
       id,

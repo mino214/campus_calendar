@@ -24,3 +24,9 @@ export interface ScheduleUpdateInput {
   title?: string;
   memo?: string;
 }
+
+export interface UserProfile {
+  nickname: string;
+  email: string;
+  profileImage: string | null;
+}

@@ -20,7 +20,7 @@ export const findGroupSchedulesForWeek = async (groupId: number, startTime: stri
       end_time AS "endTime",
       day_of_week AS "dayOfWeek"
     FROM
-      groupSchedules
+      group_Schedules
     WHERE
       group_id = $1 
       AND start_time >= $2::timestamptz

@@ -61,13 +61,13 @@ export const findSchedulesForWeek = async (userId: number, startTime: string): P
       end_time AS "endTime",
       day_of_week AS "dayOfWeek"
     FROM
-      personalSchedules
+      personal_Schedules
     WHERE
       user_id = $1
       AND start_time >= $2::timestamptz
       AND start_time < ($2::timestamptz + interval '7 days')
     ORDER BY
-      startTime ASC;
+      start_time ASC;
   `;
 
   const values = [userId, startTime];
