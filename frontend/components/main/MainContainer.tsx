@@ -20,6 +20,9 @@ import TimetableContainer from '../personal/TimetableContainer';
 import FriendsList from '../friends/FriendsList';
 import AddFriendsScreen from '../friends/AddFriends';
 
+// 더보기 페이지
+import SeeMorePage from '../seemore/SeeMorePage';
+
 //페이지 추가는 이곳에.
 //페이지 이동을 위한 것.
 const Stack = createNativeStackNavigator();
@@ -80,6 +83,12 @@ export default function MainContainer() {
           <Stack.Screen
             name ="ConfirmTimeTableFinish"
             component={ConfirmTimeTableFinish}
+            options={{ headerShown: false }}
+          />
+
+          <Stack.Screen
+            name = "SeeMorePage"
+            component = {SeeMorePage}
             options={{ headerShown: false }}
           />
                   

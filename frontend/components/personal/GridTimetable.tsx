@@ -9,8 +9,12 @@ import { differenceInMinutes } from 'date-fns';
 // import { fetchWeeklySchedule, ScheduleItem } from './scheduleApi/getScheduleApi';
 // import { ScheduleParamList } from './scheduleParamType';
 import { ScheduleParamList} from '../../navigation/types';
+
 // import { fetchWeeklySchedule} from '../../api/scheduleApi';
 // import type { ScheduleItem } from '../../api/types';
+
+//import { fetchWeeklySchedule} from '../../api/scheduleApi';
+//import type { ScheduleItem } from '../../api/types';
 
 // TODO: 코드 분리 및 리팩토링 필요
 
