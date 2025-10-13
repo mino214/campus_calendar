@@ -22,7 +22,8 @@ import { Ionicons as Icon } from '@expo/vector-icons';
 // import { deleteSchedule } from '../scheduleApi/deleteSchedule';
 
 import { EditScheduleScreenProps } from '../../..//navigation/types';
-import { updateSchedule, deleteSchedule } from '../../../api/scheduleApi';
+import { updateSchedule } from '../../../api/scheduleApi/updateScheduleApi';
+import { deleteSchedule } from '../../../api/scheduleApi/deleteSchedule';  
 
 export default function ModifyScheduleScreen( { navigation, route } : EditScheduleScreenProps) {
   const { id, title: preTitle, memo: preMemo, startTime: preStartTime, endTime: preEndTime } = route.params;

@@ -4,7 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // ⚙️ 서버의 기본 URL 주소를 입력합니다.
 // 로컬환경에서 서버 테스트시 자기 로컬주소를 적어야함
 // cmd창에 ipconfig해서 무선wifi의 ipv4 주소를 적으면됨
-const BASE_URL = 'http://172.30.1.45:3000';
+// const BASE_URL = 'http://172.30.1.45:3000';
+const BASE_URL = 'http://192.168.135.192:3000';
 
 // axios 인스턴스를 생성합니다.
 const apiClient = axios.create({
