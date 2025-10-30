@@ -30,3 +30,17 @@ export interface UserProfile {
   email: string;
   profileImage: string | null;
 }
+
+export interface UserFriend {
+  friendId: number;
+  nickname: string;
+  profileImage: string | null;
+}
+
+export interface UserSearchResult {
+  userId: number;
+  userName: string;
+  email: string;
+  profileImage: string | null;
+}
+  

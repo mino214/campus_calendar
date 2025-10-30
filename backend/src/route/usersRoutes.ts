@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { usersMeRouter } from './usersMeRoutes';
 
 import * as scheduleController from '../controller/schedule';
+import * as userController from '../controller/user';
 
 // /users 라우터
 const router = Router();
@@ -15,5 +16,10 @@ router.get(
   scheduleController.getFriendSchedules
 );
 
+// GET /users/search?userName=
+router.get(
+  '/search',
+  userController.searchUsersByName
+);
 
 export {router as usersRouter};

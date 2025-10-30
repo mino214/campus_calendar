@@ -48,4 +48,25 @@ router.get('/',
   userController.getUserProfile
 );
 
+// GET /users/me/friends
+router.get(
+  '/friends',
+  validateToken,
+  userController.getUserFriends
+);
+
+// POST /users/me/friends
+router.post(
+  '/friends',
+  validateToken,
+  userController.addUserFriend
+);
+
+// DELETE /users/me/friends/:friendId
+router.delete(
+  '/friends/:friendId',
+  validateToken,
+  userController.removeUserFriend
+);
+
 export { router as usersMeRouter };
