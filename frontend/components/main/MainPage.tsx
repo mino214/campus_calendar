@@ -231,7 +231,7 @@ export default function MainPage({ navigation }: any) {
           <Text style={styles.tabBarText}>친구</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.replace('GroupMain')}>
           <Icon name="person-add-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}> 그룹</Text>
         </TouchableOpacity>
