@@ -20,6 +20,12 @@ import TimetableContainer from '../personal/TimetableContainer';
 import FriendsList from '../friends/FriendsList';
 import AddFriendsScreen from '../friends/AddFriends';
 
+// 그룹 페이지
+import GroupMain from '../group/GroupMain';
+import GroupDetailPage from '../group/GroupDetailPage';
+import GroupMembersPage from '../group/GroupMembersPage';
+import GroupBoardPage from '../group/GroupBoardPage';
+
 // 더보기 페이지
 import SeeMorePage from '../seemore/SeeMorePage';
 
@@ -90,6 +96,30 @@ export default function MainContainer() {
             name = "SeeMorePage"
             component = {SeeMorePage}
             options={{ headerShown: false }}
+          />
+
+          <Stack.Screen
+            name = "GroupMain"
+            component = {GroupMain}
+            options={{ headerShown: false}}
+          />
+
+          <Stack.Screen
+            name = "GroupDetailPage"
+            component = {GroupDetailPage}
+            options={{headerShown: false}}
+          />
+
+          <Stack.Screen
+            name = "GroupMembersPage"
+            component = {GroupMembersPage}
+            options={{headerShown: false}}
+          />
+
+          <Stack.Screen
+            name = "GroupBoardPage"
+            component= {GroupBoardPage}
+            options={{headerShown:false}}
           />
                   
         </Stack.Navigator>
