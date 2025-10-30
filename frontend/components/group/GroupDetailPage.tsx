@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons as Icon } from "@expo/vector-icons";
 
@@ -29,6 +29,25 @@ export default function GroupDetailPage({ route, navigation }: any) {
     []
   );
 
+  const handleGroupLeave = () => {
+    Alert.alert(
+      "그룹 나가기",
+      "정말로 그룹을 나가시겠습니까?",
+      [
+        { text: "취소", style: "cancel" },
+        {
+          text: "나가기",
+          style: "destructive",
+          onPress: () => {
+            // TODO: 실제 나가기 로직
+            // navigation.replace('GroupMain') 등
+          },
+        },
+      ],
+      { cancelable: true }
+    );
+  };
+
   return (
     <SafeAreaView style={styles.safe}>
       {/* 1) 상단바 */}
@@ -47,7 +66,8 @@ export default function GroupDetailPage({ route, navigation }: any) {
           </View>
 
           <View style={styles.headerActions}>
-            <TouchableOpacity style={styles.headerIconBtn}>
+            <TouchableOpacity style={styles.headerIconBtn}
+            onPress={() => navigation.navigate('GroupAlertPage')}>
               <Icon name="notifications-outline" size={26} color="#000" />
             </TouchableOpacity>
             <TouchableOpacity style={styles.headerIconBtn}>
@@ -108,7 +128,7 @@ export default function GroupDetailPage({ route, navigation }: any) {
 
       {/* 3) 하단 고정 바 (스크롤과 분리) */}
       <View style={styles.bottomFixed}>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={handleGroupLeave}>
           <Text style={styles.leaveLabel}>그룹 나가기</Text>
         </TouchableOpacity>
 

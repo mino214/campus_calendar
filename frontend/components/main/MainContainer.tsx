@@ -25,6 +25,8 @@ import GroupMain from '../group/GroupMain';
 import GroupDetailPage from '../group/GroupDetailPage';
 import GroupMembersPage from '../group/GroupMembersPage';
 import GroupBoardPage from '../group/GroupBoardPage';
+import GroupAlertPage from '../group/GroupAlertPage';
+import GroupAlertMakePage from '../group/GroupAlertMakePage';
 
 // 더보기 페이지
 import SeeMorePage from '../seemore/SeeMorePage';
@@ -119,6 +121,18 @@ export default function MainContainer() {
           <Stack.Screen
             name = "GroupBoardPage"
             component= {GroupBoardPage}
+            options={{headerShown:false}}
+          />
+
+          <Stack.Screen
+             name = "GroupAlertPage"
+             component= {GroupAlertPage}
+             options={{headerShown:false}}
+          />
+
+          <Stack.Screen
+            name = "GroupAlertMakePage"
+            component = {GroupAlertMakePage}
             options={{headerShown:false}}
           />
                   
