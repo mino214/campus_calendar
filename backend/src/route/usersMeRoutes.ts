@@ -69,4 +69,11 @@ router.delete(
   userController.removeUserFriend
 );
 
+// GET /users/me/groups
+router.get(
+  '/groups',
+  validateToken,
+  userController.getUserGroups
+);
+
 export { router as usersMeRouter };

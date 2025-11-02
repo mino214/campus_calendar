@@ -3,6 +3,8 @@ import { usersMeRouter } from './usersMeRoutes';
 
 import * as scheduleController from '../controller/schedule';
 import * as userController from '../controller/user';
+import validateToken from '../core/middleware/validateToken';
+
 
 // /users 라우터
 const router = Router();
@@ -19,6 +21,7 @@ router.get(
 // GET /users/search?userName=
 router.get(
   '/search',
+  validateToken,
   userController.searchUsersByName
 );
 
