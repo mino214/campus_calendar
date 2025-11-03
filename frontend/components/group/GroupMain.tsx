@@ -179,18 +179,14 @@ const styles = StyleSheet.create({
 
   // ✅ 하단 탭바
   tabBar: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    alignItems: "center",
-    margin: 10,
-    paddingVertical: 10,
-    borderRadius: 80,
-    backgroundColor: "#f4f4f6",
-  },
-  tabBarText: {
-    fontSize: 12,
-    fontWeight: "500",
-    color: "#000",
-    marginTop: 2,
-  },
+      flexDirection: "row",
+      justifyContent: "space-around",
+      alignItems: "center",
+      borderTopWidth: 1,
+      borderColor: "#ddd",
+      paddingVertical: 10,
+    },
+    tabBarText: {
+      fontSize: 12, fontWeight: "500", color: "#000000"
+    },
 });

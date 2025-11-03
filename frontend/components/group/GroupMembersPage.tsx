@@ -56,8 +56,9 @@ export default function GroupMembersPage({ route, navigation }: any) {
 
       {/* 하단 고정 */}
       <View style={styles.bottomFixed}>
-        <Text style={styles.inviteText}>친구 초대</Text>
-
+        <TouchableOpacity>
+            <Text style={styles.inviteText}>친구 초대</Text>
+        </TouchableOpacity>
         <View style={styles.segment}>
           <TouchableOpacity
             style={styles.segBtn}
