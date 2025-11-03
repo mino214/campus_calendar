@@ -8,7 +8,7 @@ import * as userService from '../../service/user';
 export const removeUserFriend = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId;
-    const { friendId } = req.body;
+    const { friendId } = req.params;
 
     if (!userId) {
       return res.status(401).json({ message: 'Unauthorized' });
