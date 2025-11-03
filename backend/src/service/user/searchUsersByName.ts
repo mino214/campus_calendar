@@ -20,6 +20,7 @@ export const searchUsersByName = async (userId: number, userName: string): Promi
         
         const users: UserSearchResult[] = [];
         for (const row of result.rows) {
+            // N+1문제, 이 경우 각 행마다 쿼리문을 날리기때문에 굉장히 비효율적일 수 있음 / 추후 수정 할지 결정
             const isFriend = await checkFriendship(userId, row.userId);
             if (!isFriend) {
                 users.push({
