@@ -12,7 +12,7 @@ export const getGroupComments = async (groupId: number): Promise<GroupComment[]>
         FROM group_comments gc
         LEFT JOIN users u ON gc.user_id = u.id
         WHERE gc.group_id = $1
-        ORDER BY gc.created_at ASC
+        ORDER BY gc.created_at DESC
     `;
 
     try {
