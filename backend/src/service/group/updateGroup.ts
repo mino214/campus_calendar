@@ -11,21 +11,21 @@ export const updateGroup = async (
   groupData: {
     name?: string;
     description?: string;
-    profile_image?: string;
+    profileImage?: string;
   }
 ): Promise<void> => {
-  const { name, description, profile_image } = groupData;
+  const { name, description, profileImage } = groupData;
 
   const query = `
     UPDATE groups
     SET
       name = COALESCE($1, name),
       description = COALESCE($2, description),
-      profile_image_url = COALESCE($3, profile_image_url)
+      profile_image = COALESCE($3, profile_image)
     WHERE id = $4
   `;
 
-  const values = [name || null, description || null, profile_image || null, groupId];
+  const values = [name || null, description || null, profileImage || null, groupId];
 
   try {
     await pool.query(query, values);
