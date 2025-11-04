@@ -16,7 +16,7 @@ export const updateGroup = async (req: AuthenticatedRequest, res: Response) => {
       return res.status(401).json({ message: 'Unauthorized' });
     }
 
-    if (!group_id) {
+    if (!groupId) {
       return res.status(400).json({ message: 'groupId is required' });
     }
 
