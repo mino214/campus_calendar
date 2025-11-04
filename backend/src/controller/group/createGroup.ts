@@ -9,7 +9,7 @@ import * as groupService from '../../service/group';
 export const createGroup = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId;
-    const { name, description, profile_image } = req.body;
+    const { name, description, profileImage } = req.body;
 
     if (!userId) {
       return res.status(401).json({ message: 'Unauthorized' });
@@ -23,7 +23,7 @@ export const createGroup = async (req: AuthenticatedRequest, res: Response) => {
     const newGroup = await groupService.createGroup({
       name,
       description,
-      profile_image
+      profileImage
     });
 
     return res.status(201).json(newGroup);
