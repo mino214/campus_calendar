@@ -8,7 +8,7 @@ import { UserProfile } from '../../type/dataTypes';
 */
 export const getUserProfile = async (userId: number): Promise<UserProfile | null> => {
   const query = `
-    SELECT nickname, email, profile_image
+    SELECT nickname, email, profile_image as "profileImage"
     FROM users
     WHERE id = $1
   `;

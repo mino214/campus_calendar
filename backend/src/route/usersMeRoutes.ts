@@ -7,6 +7,7 @@ import validateToken from '../core/middleware/validateToken';
 // /users/me 라우터
 const router = Router();
 
+// ㅡㅡ 일정 ㅡㅡ
 // GET  /users/me/schedules/:startTime/day
 router.get(
     "/schedules/:startTime/day", 
@@ -42,12 +43,29 @@ router.delete(
   scheduleController.deleteSchedule
 );
 
+// ㅡㅡ 유저 ㅡㅡ
 // GET /users/me
-router.get('/', 
+router.get(
+  '/', 
   validateToken,
   userController.getUserProfile
 );
 
+// DELETE /users/me
+router.delete(
+  '/',
+  validateToken, 
+  userController.deleteUser 
+);
+
+// PUT /users/me
+router.put(
+  '/',
+  validateToken, 
+  userController.updateUser  
+);
+
+// ㅡㅡ 친구 ㅡㅡ
 // GET /users/me/friends
 router.get(
   '/friends',
@@ -69,6 +87,7 @@ router.delete(
   userController.removeUserFriend
 );
 
+// ㅡㅡ 그룹 ㅡㅡ
 // GET /users/me/groups
 router.get(
   '/groups',

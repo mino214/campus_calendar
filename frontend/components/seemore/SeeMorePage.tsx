@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 35, fontWeight: "500", color: "#000" },
   contentContainer: {
     flexGrow: 1,
-    justifyContent: "upper",
+    // justifyContent: "upper",
     marginTop: 40,
     paddingHorizontal: 16,
     backgroundColor: "#fff",
