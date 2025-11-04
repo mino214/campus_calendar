@@ -70,7 +70,8 @@ export default function GroupDetailPage({ route, navigation }: any) {
             onPress={() => navigation.navigate('GroupAlertPage')}>
               <Icon name="notifications-outline" size={26} color="#000" />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.headerIconBtn}>
+            <TouchableOpacity style={styles.headerIconBtn} 
+            onPress={() => navigation.navigate('AppointmentCreate')}>
               <Icon name="add-outline" size={28} color="#000" />
             </TouchableOpacity>
           </View>

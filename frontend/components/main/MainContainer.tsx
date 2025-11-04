@@ -27,6 +27,8 @@ import GroupMembersPage from '../group/GroupMembersPage';
 import GroupBoardPage from '../group/GroupBoardPage';
 import GroupAlertPage from '../group/GroupAlertPage';
 import GroupAlertMakePage from '../group/GroupAlertMakePage';
+import AppointmentCreate from '../group/groupAppointment/AppointmentCreate';
+import AppointmentSelectFriends from '../group/groupAppointment/AppointmentSelectFriends';
 
 // 더보기 페이지
 import SeeMorePage from '../seemore/SeeMorePage';
@@ -133,6 +135,17 @@ export default function MainContainer() {
           <Stack.Screen
             name = "GroupAlertMakePage"
             component = {GroupAlertMakePage}
+            options={{headerShown:false}}
+          />
+
+          <Stack.Screen
+            name = "AppointmentCreate"
+            component = {AppointmentCreate}
+            options={{headerShown:false}}
+          />
+          <Stack.Screen
+            name = "AppointmentSelectFriends"
+            component = {AppointmentSelectFriends}
             options={{headerShown:false}}
           />
                   
