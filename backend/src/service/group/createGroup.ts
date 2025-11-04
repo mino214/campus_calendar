@@ -7,17 +7,17 @@ import { pool } from "../../config/db";
 export const createGroup = async (groupData: {
   name: string;
   description?: string;
-  profile_image?: string;
+  profileImage?: string;
 }): Promise<any> => {
-    const { name, description, profile_image } = groupData;
+    const { name, description, profileImage } = groupData;
 
     const query = `
-        INSERT INTO groups (name, description, profile_image_url)
+        INSERT INTO groups (name, description, profile_image)
         VALUES ($1, $2, $3)
         RETURNING id;
     `;
 
-    const values = [name, description || null, profile_image || null];
+    const values = [name, description || null, profileImage || null];
 
     try {
         const result = await pool.query(query, values);
