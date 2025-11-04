@@ -9,24 +9,24 @@ import * as groupService from '../../service/group';
 export const updateGroup = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.userId;
-    const { group_id } = req.params;
-    const { name, description, profile_image } = req.body;
+    const { groupId } = req.params;
+    const { name, description, profileImage } = req.body;
 
     if (!userId) {
       return res.status(401).json({ message: 'Unauthorized' });
     }
 
     if (!group_id) {
-      return res.status(400).json({ message: 'group_id is required' });
+      return res.status(400).json({ message: 'groupId is required' });
     }
 
     // 서비스 함수를 호출하여 그룹을 수정합니다.
     const updatedGroup = await groupService.updateGroup(
-      Number(group_id),
+      Number(groupId),
       {
         name,
         description,
-        profile_image
+        profileImage
       }
     );
 
