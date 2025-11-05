@@ -19,7 +19,7 @@ export const removeUserFriend = async (req: AuthenticatedRequest, res: Response)
     }
 
     // 서비스 함수를 호출하여 친구를 삭제합니다.
-    await userService.removeUserFriend(userId, friendId);
+    await userService.removeUserFriend(userId, Number(friendId));
 
     return res.status(200).json({ message: 'Friend removed successfully' });
     

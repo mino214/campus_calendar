@@ -1,15 +1,14 @@
 import { pool } from "../../config/db";
 
-import { Schedule } from "../../type/dataTypes";
+import { Schedule, DaySchedule } from "../../type/dataTypes";
 
 /**
- * 특정 사용자의 특정 날짜에 해당하는 모든 스케줄을 DB에서 조회합니다.
- * @param userId - 스케줄을 조회할 사용자의 ID
- * @param startTime - 조회할 날짜 (YYYY-MM-DD 형식의 문자열)
- * @returns {Promise<Schedule[]>} 해당 날짜의 스케줄 배열
+ * @description 특정 날짜의 개인 일정과 그룹 일정을 모두 조회
  */
-export const findSchedulesByDate = async (userId: number, startTime: string): Promise<Schedule[]> => {
-  const query = `
+export const findSchedulesByDate = async ( userId:number, date:string): Promise<DaySchedule[]> => {
+
+  // --- 1. 개인 일정 조회 쿼리 (기존 쿼리) ---
+  const personalQuery = `
     SELECT
       id,
       title,
@@ -21,27 +20,69 @@ export const findSchedulesByDate = async (userId: number, startTime: string): Pr
       personal_schedules
     WHERE
       user_id = $1
-      AND start_time::date = $2::date
-    ORDER BY
-      start_time ASC;
+      AND start_time::date = $2::date;
   `;
 
-  // start_time::date = $2::date
-  // -> timestamptz 타입인 start_time을 date 타입으로 변환하여
-  //    시간을 무시하고 날짜 부분만 비교합니다.
+  const personalPromise = pool.query(personalQuery, [userId, date]);
 
-  const values = [userId, startTime];
+
+  // --- 2. 그룹 일정 조회 쿼리 (신규 쿼리) ---
+  const groupQuery = `
+    SELECT
+      gs.id,
+      gs.title,
+      gs.memo,
+      gs.start_time AS "startTime",
+      gs.end_time AS "endTime",
+      gs.day_of_week AS "dayOfWeek",
+      g.name AS "groupName"
+    FROM
+      group_schedules AS gs
+    JOIN
+      group_members AS gm ON gs.group_id = gm.group_id
+    JOIN
+      groups AS g ON gs.group_id = g.id 
+    WHERE
+      gm.user_id = $1  
+      AND gs.start_time::date = $2::date; 
+  `;
+  
+  const groupPromise = pool.query(groupQuery, [userId, date]);
 
   try {
-    const { rows } = await pool.query<Schedule>(query, values);
-    return rows;
-  } catch (error) {
-    console.error('Error fetching schedules by date:', error);
-    throw new Error('데이터베이스에서 스케줄을 조회하는 중 오류가 발생했습니다.');
+    // --- 3. 두 쿼리를 병렬로 실행 ---
+    const [personalResult, groupResult] = await Promise.all([
+      personalPromise,
+      groupPromise
+    ]);
+
+    // --- 4. (서버 로직) 'type' 필드 추가 및 데이터 가공 ---
+    const personalSchedules = personalResult.rows.map(row => ({
+      ...row,
+      type: 'personal', // 'type' 필드 추가
+    }));
+
+    const groupSchedules = groupResult.rows.map(row => ({
+      ...row,
+      type: 'group', // 'type' 필드 추가
+    }));
+
+    // --- 5. 두 배열을 하나로 합치기 ---
+    const allSchedules = [...personalSchedules, ...groupSchedules];
+
+    // --- 6. (중요) 합친 배열을 startTime 기준으로 오름차순 정렬 ---
+    allSchedules.sort((a, b) => {
+      // startTime을 Date 객체로 비교
+      return new Date(a.startTime).getTime() - new Date(b.startTime).getTime();
+    });
+    
+    return allSchedules;
+
+  } catch (error: any) {
+    console.error('Error fetching schedules:', error);
+    throw new Error('Failed to fetch schedules.');
   }
 };
-
-
 
 /**
  * 특정 사용자의 특정 날짜부터 1주일간의 모든 스케줄을 DB에서 조회합니다.
@@ -80,3 +121,4 @@ export const findSchedulesForWeek = async (userId: number, startTime: string): P
     throw new Error('데이터베이스에서 주간 스케줄을 조회하는 중 오류가 발생했습니다.');
   }
 };
+

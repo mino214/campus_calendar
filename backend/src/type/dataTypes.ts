@@ -8,6 +8,17 @@ export interface Schedule {
   dayOfWeek: number;
 }
 
+export interface DaySchedule {
+  type: 'personal' | 'group';
+  id: number;
+  title: string;
+  memo: string | null;
+  startTime: Date;
+  endTime: Date;
+  dayOfWeek: number;
+  groupName?: string; // 그룹 일정일 때만 존재
+}
+
 // DTO(Data Transfer Object)로 데이터 타입을 명확하게 정의하면 좋습니다.
 export interface ScheduleCreateInput {
   userId: number;
