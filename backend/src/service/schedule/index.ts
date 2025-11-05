@@ -2,7 +2,8 @@
 // 이러면 controller 에서 import * as scheduleService from "~~~/service/schedule"  선언후
 // scheduleService.findSchedulesByDate 바로 쓸 수 있음
 
-export * from "./findSchedules";
+export * from "./findSchedulesByDate";
+export * from "./findSchedulesForWeek";
 export * from "./createSchedule";
 export * from "./updateSchedule";
 export * from "./deleteSchedule";
