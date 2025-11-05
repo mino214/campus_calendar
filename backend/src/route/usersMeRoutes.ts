@@ -86,6 +86,13 @@ router.put(
   scheduleController.updateAllLecturesRepeatDate
 );
 
+// POST /users/me/lectures/bulk
+router.post(
+  '/lectures/bulk',
+  validateToken,
+  scheduleController.createLecturesBulk 
+);
+
 // ㅡㅡ 유저 ㅡㅡ
 // GET /users/me
 router.get(

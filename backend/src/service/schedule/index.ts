@@ -20,3 +20,4 @@ export * from "./lecture/updateLecture";
 export * from "./lecture/deleteLecture";
 export * from "./lecture/findLectureRepeatDate";
 export * from "./lecture/updateAllLecturesRepeatDate";
+export * from "./lecture/createLecturesBulk";
