@@ -13,3 +13,10 @@ export * from "./group/findScheduleParticipants";
 export * from "./group/createGroupSchedule";
 export * from "./group/updateGroupSchedule";
 export * from "./group/deleteGroupSchedule";
+
+export * from "./lecture/findLectures";
+export * from "./lecture/createLecture";
+export * from "./lecture/updateLecture";
+export * from "./lecture/deleteLecture";
+export * from "./lecture/findLectureRepeatDate";
+export * from "./lecture/updateAllLecturesRepeatDate";
