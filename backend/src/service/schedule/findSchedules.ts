@@ -22,11 +22,10 @@ export const findSchedulesByDate = async ( userId:number, date:string): Promise<
       user_id = $1
       AND start_time::date = $2::date;
   `;
-
   const personalPromise = pool.query(personalQuery, [userId, date]);
 
 
-  // --- 2. 그룹 일정 조회 쿼리 (신규 쿼리) ---
+  // --- 2. 그룹 일정 조회 쿼리 (기존 쿼리) ---
   const groupQuery = `
     SELECT
       gs.id,
@@ -46,41 +45,70 @@ export const findSchedulesByDate = async ( userId:number, date:string): Promise<
       gm.user_id = $1  
       AND gs.start_time::date = $2::date; 
   `;
-  
   const groupPromise = pool.query(groupQuery, [userId, date]);
 
+  // --- 3. (신규) 수업 일정 조회 쿼리 ---
+  const lectureQuery = `
+    SELECT
+      id,
+      title,
+      memo,
+      ($2::date + start_time) AS "startTime",
+      ($2::date + end_time) AS "endTime",
+      day_of_week AS "dayOfWeek"
+    FROM
+      lectures
+    WHERE
+      user_id = $1
+      AND $2::date BETWEEN repeat_start AND repeat_end
+      AND day_of_week = (EXTRACT(ISODOW FROM $2::date) - 1);
+  `;
+  const lecturePromise = pool.query(lectureQuery, [userId, date]);
+
+
   try {
-    // --- 3. 두 쿼리를 병렬로 실행 ---
-    const [personalResult, groupResult] = await Promise.all([
+    // --- 4. 세 쿼리를 병렬로 실행 ---
+    const [personalResult, groupResult, lectureResult] = await Promise.all([
       personalPromise,
-      groupPromise
+      groupPromise,
+      lecturePromise  // 수업 일정 Promise 추가
     ]);
 
-    // --- 4. (서버 로직) 'type' 필드 추가 및 데이터 가공 ---
+    // --- 5. (서버 로직) 'type' 필드 추가 및 데이터 가공 ---
     const personalSchedules = personalResult.rows.map(row => ({
       ...row,
-      type: 'personal', // 'type' 필드 추가
+      type: 'personal' as const, 
     }));
 
     const groupSchedules = groupResult.rows.map(row => ({
       ...row,
-      type: 'group', // 'type' 필드 추가
+      type: 'group' as const, 
     }));
 
-    // --- 5. 두 배열을 하나로 합치기 ---
-    const allSchedules = [...personalSchedules, ...groupSchedules];
+    // (신규) 수업 일정 가공
+    const lectureSchedules = lectureResult.rows.map(row => ({
+      ...row,
+      type: 'lecture' as const, 
+    }));
 
-    // --- 6. (중요) 합친 배열을 startTime 기준으로 오름차순 정렬 ---
+    // --- 6. 세 배열을 하나로 합치기 ---
+    const allSchedules: DaySchedule[] = [
+      ...personalSchedules, 
+      ...groupSchedules,
+      ...lectureSchedules // 수업 일정 추가
+    ];
+
+    // --- 7. (중요) 합친 배열을 startTime 기준으로 오름차순 정렬 ---
     allSchedules.sort((a, b) => {
-      // startTime을 Date 객체로 비교
+      // startTime은 JS Date 객체로 파싱 가능한 timestamp 문자열
       return new Date(a.startTime).getTime() - new Date(b.startTime).getTime();
     });
     
     return allSchedules;
 
   } catch (error: any) {
-    console.error('Error fetching schedules:', error);
-    throw new Error('Failed to fetch schedules.');
+    console.error('Error fetching all schedules:', error);
+    throw new Error('Failed to fetch all schedules.');
   }
 };
 
