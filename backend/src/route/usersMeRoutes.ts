@@ -43,6 +43,56 @@ router.delete(
   scheduleController.deleteSchedule
 );
 
+// ㅡㅡ 수업 ㅡㅡ
+// GET /users/me/lectures
+router.get(
+  '/lectures',
+  validateToken,   
+  scheduleController.getLectures 
+);
+
+// POST /users/me/lectures
+router.post(
+  '/lectures',
+  validateToken, 
+  scheduleController.createLecture 
+);
+
+// POST /users/me/lectures/:lectureId
+router.put(
+  '/lectures/:lectureId', 
+  validateToken,
+  scheduleController.updateLecture
+);
+
+// DELETE /users/me/lectures/:lectureId
+router.delete(
+  '/lectures/:lectureId',
+  validateToken,
+  scheduleController.deleteLecture
+);
+
+// GET /users/me/lectures/repeatDate
+router.get(
+  '/lectures/repeatDate',
+  validateToken,
+  scheduleController.getLectureRepeatDate
+);
+
+// PUT /users/me/lectures/repeatDate
+router.put(
+  '/lectures/repeatDate',
+  validateToken,
+  scheduleController.updateAllLecturesRepeatDate
+);
+
+// POST /users/me/lectures/bulk
+router.post(
+  '/lectures/bulk',
+  validateToken,
+  scheduleController.createLecturesBulk 
+);
+
 // ㅡㅡ 유저 ㅡㅡ
 // GET /users/me
 router.get(

@@ -1,13 +1,25 @@
 // 응답으로 보낼 스케줄 데이터의 타입 정의
+// export interface Schedule {
+//   id: number;
+//   title: string;
+//   memo: string;
+//   startTime: Date;
+//   endtime: Date;
+//   dayOfWeek: number;
+// }
+
+// 응답으로 보낼 1주일치 일정 데이터
 export interface Schedule {
+  type: 'personal' | 'lecture';
   id: number;
   title: string;
-  memo: string;
-  startTime: Date;
-  endtime: Date;
+  memo: string | null;
+  startTime: string; // 'YYYY-MM-DDTHH:MM:SSZ' 형식의 ISO 문자열
+  endTime: string;   // 'YYYY-MM-DDTHH:MM:SSZ' 형식의 ISO 문자열
   dayOfWeek: number;
 }
 
+// 하루치 일정 데이터
 export interface DaySchedule {
   type: 'personal' | 'group';
   id: number;
