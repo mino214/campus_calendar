@@ -217,10 +217,10 @@ const styles = StyleSheet.create({
   headerIconBtn: { paddingHorizontal: 6 },
 
   /* ---------- 가운데 스크롤 영역 ---------- */
-  scroll: { flex: 1 },                 // 남은 영역 전부 차지
+  scroll: { flex: 1 },
   contentArea: {
     paddingHorizontal: SIDE_PAD,
-    paddingBottom: 16,                 // 살짝만
+    paddingBottom: 16,
   },
 
   calendarCard: {

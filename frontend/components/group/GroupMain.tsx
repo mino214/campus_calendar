@@ -45,7 +45,9 @@ export default function GroupMain({ navigation }: any) {
               </View>
 
               {/* 오른쪽: 수정 버튼 */}
-              <TouchableOpacity onPress={() => {}} style={styles.editButton}>
+              <TouchableOpacity
+              onPress={() => navigation.navigate('GroupFix')}
+              style={styles.editButton}>
                 <Text style={styles.editButtonText}>수정</Text>
               </TouchableOpacity>
             </TouchableOpacity>
@@ -53,7 +55,9 @@ export default function GroupMain({ navigation }: any) {
           </View>
 
           {/* 하단 "그룹 생성" 버튼 */}
-          <TouchableOpacity onPress={() => {}} style={styles.createButton}>
+          <TouchableOpacity
+          onPress={() => navigation.navigate('GroupMakePage1') }
+          style={styles.createButton}>
             <Text style={styles.createButtonText}>그룹 생성</Text>
           </TouchableOpacity>
         </View>
