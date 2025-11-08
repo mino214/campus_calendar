@@ -44,6 +44,18 @@ export default function AppointmentSelectFriends({ route, navigation }: any) {
     );
   };
 
+  const NextButton = () => {
+    if(selectedFriends.length === 0) {
+      alert('친구를 선택해주세요!');
+      return;
+    }
+    navigation.navigate("AppointmentPickPlan", {
+      title,
+      memo,
+      selectedFriends,
+    });
+  }
+
   const toggleSelectAll = () => {
     if (selectedFriends.length === data.length) {
       // 이미 전부 선택된 경우 → 전체 해제
@@ -69,11 +81,7 @@ export default function AppointmentSelectFriends({ route, navigation }: any) {
       <View style={styles.innerContainer}>
         <Text style={styles.title}>누가 함께하나요?</Text>
          <TouchableOpacity style={styles.selectAllContainer} onPress={toggleSelectAll}>
-          <Icon
-            name={allSelected ? "checkbox" : "square-outline"}
-            size={22}
-            color={allSelected ? "#3b82f6" : "#6b7280"}
-          />
+        
           <Text style={[styles.selectAllText, allSelected && { color: "#3b82f6" }]}>
             모든 인원이 참가해요
           </Text>
@@ -134,15 +142,7 @@ export default function AppointmentSelectFriends({ route, navigation }: any) {
 
       <TouchableOpacity
         style={[styles.nextButton, { bottom: insets.bottom + 20 }]}
-        onPress={() =>
-          navigation.navigate("AppointmentCreateTime", {
-            title,
-            memo,
-            selectedFriends,
-          })
-        }
-      >
-
+        onPress={NextButton} >
         <Text style={styles.buttonText}>Next</Text>
       </TouchableOpacity>
     </SafeAreaView>
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   title: {
-    fontSize: 22,
+    fontSize: 30,
     fontWeight: "bold",
     color: "#111827",
     marginBottom: 10,

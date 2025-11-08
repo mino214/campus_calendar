@@ -29,6 +29,17 @@ import GroupAlertPage from '../group/GroupAlertPage';
 import GroupAlertMakePage from '../group/GroupAlertMakePage';
 import AppointmentCreate from '../group/groupAppointment/AppointmentCreate';
 import AppointmentSelectFriends from '../group/groupAppointment/AppointmentSelectFriends';
+import AppointmentPickPlan from '../group/groupAppointment/AppointmentPickPlan';
+import AppointmentRecommendTime from '../group/groupAppointment/AppointmentRecommendTime';
+import AppointmentUserPickTime from '../group/groupAppointment/AppointmentUserPickTime';
+import AppointmentFinish from '../group/groupAppointment/AppointmentFinish';
+import AppointmentSelectDays from '../group/groupAppointment/AppointmentSelectDays';
+
+import AppointmentWatingScreen from '../group/groupAppointment/AppointmentWatingScreen';
+import AppointmentResultFail from '../group/groupAppointment/AppointmentResultFail';
+import AppointmentResultSuccess from '../group/groupAppointment/AppointmentResultListScreen';
+
+import GroupVoteScreen from '../group/groupVote/GroupVoteScreen';
 
 // 더보기 페이지
 import SeeMorePage from '../seemore/SeeMorePage';
@@ -146,6 +157,54 @@ export default function MainContainer() {
           <Stack.Screen
             name = "AppointmentSelectFriends"
             component = {AppointmentSelectFriends}
+            options={{headerShown:false}}
+          />
+          <Stack.Screen
+            name = "AppointmentPickPlan"
+            component = {AppointmentPickPlan}
+            options={{headerShown:false}}
+          />
+          <Stack.Screen
+            name = "AppointmentRecommendTime"
+            component = {AppointmentRecommendTime}
+            options={{headerShown:false}}
+          />
+          <Stack.Screen
+            name = "AppointmentUserPickTime"
+            component = {AppointmentUserPickTime}
+            options={{headerShown:false}}
+          />
+          <Stack.Screen
+            name = "AppointmentFinish"
+            component = {AppointmentFinish}
+            options={{headerShown:false}}
+          />
+          <Stack.Screen
+            name = "AppointmentSelectDays"
+            component = {AppointmentSelectDays}
+            options={{headerShown:false}}
+          />
+          <Stack.Screen
+            name = "AppointmentWatingScreen"
+            component = {AppointmentWatingScreen}
+            options={{headerShown:false}}
+          />
+
+          <Stack.Screen
+            name = "AppointmentResultListScreen"
+            component = {AppointmentResultSuccess}
+            options={{headerShown:false}}
+          />
+          
+          <Stack.Screen
+            name = "AppointmentResultFail"
+            component = {AppointmentResultFail}
+            options={{headerShown:false}}
+          />
+
+          <Stack.Screen
+            name = "GroupVoteScreen"
+            component = {GroupVoteScreen}
             options={{headerShown:false}}
           />
                   
