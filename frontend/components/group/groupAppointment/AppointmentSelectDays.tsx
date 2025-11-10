@@ -1,0 +1,166 @@
+import React, { useState } from "react";
+import {
+    View,
+    Text,
+    StyleSheet,
+    TouchableOpacity,
+    StatusBar,
+    Dimensions,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons as Icon } from "@expo/vector-icons";
+import { Calendar, DateObject } from "react-native-calendars";
+// npm install react-native-calendars 이거 해야함
+
+const { width: SCREEN_W } = Dimensions.get("window");
+const s = (n: number) => (SCREEN_W / 393) * n;
+
+export default function SelectDateRangeScreen({ route, navigation }: any) {
+
+     const {
+    title,
+    memo,
+    selectedFriends,
+    startTime,
+    endTime,
+    anyTimeOk,
+  } = route.params;
+
+    const [startDate, setStartDate] = useState<string | null>(null);
+    const [endDate, setEndDate] = useState<string | null>(null);
+    const [markedDates, setMarkedDates] = useState<any>({});
+
+    // 날짜 클릭 시 처리
+    const onDayPress = (day: DateObject) => {
+        if (!startDate || (startDate && endDate)) {
+            // 새 기간 시작
+            setStartDate(day.dateString);
+            setEndDate(null);
+            setMarkedDates({
+                [day.dateString]: {
+                    startingDay: true,
+                    color: "#007AFF",
+                    textColor: "white",
+                },
+            });
+        } else {
+            // 종료일 선택
+            const newEndDate = day.dateString;
+            setEndDate(newEndDate);
+            const range = getDatesBetween(startDate, newEndDate);
+            const updatedMarks: any = {};
+            range.forEach((date, i) => {
+                if (i === 0)
+                    updatedMarks[date] = {
+                        startingDay: true,
+                        color: "#007AFF",
+                        textColor: "white",
+                    };
+                else if (i === range.length - 1)
+                    updatedMarks[date] = {
+                        endingDay: true,
+                        color: "#007AFF",
+                        textColor: "white",
+                    };
+                else
+                    updatedMarks[date] = {
+                        color: "#9CC9FF",
+                        textColor: "white",
+                    };
+            });
+            setMarkedDates(updatedMarks);
+        }
+    };
+
+    // 두 날짜 사이의 모든 날짜 구하기
+    const getDatesBetween = (start: string, end: string) => {
+        const range: string[] = [];
+        const startObj = new Date(start);
+        const endObj = new Date(end);
+        let cur = new Date(startObj);
+        while (cur <= endObj) {
+            range.push(cur.toISOString().split("T")[0]);
+            cur.setDate(cur.getDate() + 1);
+        }
+        return range;
+    };
+
+    const handleNext = () => {
+        if (!startDate || !endDate) {
+            alert("시작일과 종료일을 모두 선택해주세요!");
+            return;
+        }
+        navigation.navigate("AppointmentWatingScreen", {
+            startDate,
+            endDate,
+        });
+    };
+
+    return (
+        <SafeAreaView style={styles.container}>
+            <StatusBar barStyle="dark-content" />
+
+            {/* 상단 뒤로가기 */}
+            <View style={styles.backHeader}>
+                <TouchableOpacity onPress={() => navigation.goBack()}>
+                    <Icon name="chevron-back" size={26} color="#000" />
+                </TouchableOpacity>
+            </View>
+
+            {/* 제목 */}
+            <Text style={styles.title}>기간을 정해주세요</Text>
+            <Text style={styles.subText}>일주일 이내로 설정하는 것을 추천해요</Text>
+            {/* 달력 */}
+            <Calendar
+                markingType="period"
+                markedDates={markedDates}
+                onDayPress={onDayPress}
+                theme={{
+                    todayTextColor: "#007AFF",
+                    arrowColor: "#007AFF",
+                }}
+            />
+            {/* 다음 버튼 */}
+            <TouchableOpacity style={styles.button} onPress={handleNext}>
+                <Text style={styles.buttonText}>next</Text>
+            </TouchableOpacity>
+        </SafeAreaView>
+    );
+}
+
+const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: "#fff" },
+    backHeader: {
+        flexDirection: "row",
+        alignItems: "center",
+        paddingHorizontal: 10,
+        paddingVertical: 10,
+    },
+    title: {
+        fontSize: 24,
+        fontWeight: "bold",
+        textAlign: "center",
+        marginVertical: 16,
+    },
+    button: {
+        alignSelf: "center",
+        width: "40%",
+        height: 45,
+        backgroundColor: "#007AFF",
+        borderRadius: 12,
+        justifyContent: "center",
+        alignItems: "center",
+        marginVertical: 40,
+    },
+    buttonText: {
+        color: "white",
+        fontSize: 18,
+        fontWeight: "600",
+    },
+    subText: {
+        alignSelf: "center",
+        color: "gray",
+        fontSize: 10,
+        fontWeight: "600",
+    }
+});
