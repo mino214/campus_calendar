@@ -41,6 +41,14 @@ import AppointmentResultSuccess from '../group/groupAppointment/AppointmentResul
 
 import GroupVoteScreen from '../group/groupVote/GroupVoteScreen';
 
+// 그룹 생성 관련
+import GroupMakePage1 from '../group/GroupMakePage1';
+import GroupMakePage2 from '../group/GroupMakePage2';
+import GroupMakePage3 from '../group/GroupMakePage3';
+
+// 그룹 수정 페이지
+import GroupFix from '../group/GroupFix';
+
 // 더보기 페이지
 import SeeMorePage from '../seemore/SeeMorePage';
 
@@ -206,6 +214,27 @@ export default function MainContainer() {
             name = "GroupVoteScreen"
             component = {GroupVoteScreen}
             options={{headerShown:false}}
+            name = "GroupMakePage1"
+            component = {GroupMakePage1}
+            options = {{headerShown: false}}
+          />
+
+          <Stack.Screen
+            name = "GroupMakePage2"
+            component = {GroupMakePage2}
+            options = {{headerShown: false}}
+          />
+
+          <Stack.Screen
+            name = "GroupMakePage3"
+            component = {GroupMakePage3}
+            options= {{headerShown: false}}
+          />
+
+          <Stack.Screen
+            name = "GroupFix"
+            component = {GroupFix}
+            options= {{headerShown: false}}
           />
                   
         </Stack.Navigator>
