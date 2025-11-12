@@ -6,7 +6,7 @@ import { BASE_URL } from '../config/env'; // ../config/env.ts에서 불러오기
 // 로컬환경에서 서버 테스트시 자기 로컬주소를 적어야함
 // cmd창에 ipconfig해서 무선wifi의 ipv4 주소를 적으면됨
 // const BASE_URL = '172.30.1.92:3000';
-
+// 이거 api폴더로 옮길거임
 
 // axios 인스턴스를 생성합니다.
 const apiClient = axios.create({

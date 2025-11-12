@@ -35,7 +35,7 @@ export default function AddFriendsScreen({ navigation }: Props) {
   const [selectedFriendIds, setSelectedFriendIds] = useState<number[]>([]);
 
 
-    const sendFriendsRequest = async () => {
+  const sendFriendsRequest = async () => {
 
     if (loading) return;                  // 중복 제출 방지
     if (selectedFriendIds.length === 0) { // 선택 없을 때 가드
@@ -49,7 +49,7 @@ export default function AddFriendsScreen({ navigation }: Props) {
       for (const id of selectedFriendIds) {
         const friend = candidates.find((f) => f.friendId === id);
         if (!friend) continue; // 혹시 리스트에서 못 찾으면 스킵
-        await addFriend(friend.friendId, friend.nickname); 
+        await addFriend(friend.friendId, friend.nickname);
       }
       Alert.alert("성공", "친구가 되었습니다!");
       navigation.goBack(); // 친구 추가 후 이전 화면으로 돌아감
@@ -61,22 +61,30 @@ export default function AddFriendsScreen({ navigation }: Props) {
     }
   }
 
-  // 처음 한번: 후보 불러오기
+  // 검색어 입력 시 서버에서 검색 실행
   useEffect(() => {
-    (async () => {
+    const q = searchValue.trim();
+    if (q === "") {
+      setCandidates([]);
+      return;
+    }
+
+    const load = async () => {
       try {
         setLoading(true);
-        const list = await fetchAddFriends(); // GET /addfriendsList (Postman Mock)
+        const list = await fetchAddFriends(q);
+        console.log("🔍 검색 결과:", list.map(f => f.nickname));
         setCandidates(list);
       } catch (e) {
-        console.warn("추가 가능한 친구 목록 불러오기 실패:", e);
-        Alert.alert("오류", "친구 후보를 불러올 수 없습니다.");
+        console.warn("유저 검색 실패:", e);
+        Alert.alert("오류", "유저 검색에 실패했습니다.");
       } finally {
         setLoading(false);
       }
-    })();
-  }, []);
+    };
 
+    load();
+  }, [searchValue]);
 
   // 검색 결과 (검색어 없으면 섹션 숨김)
   const searchResults = useMemo(() => {
