@@ -28,7 +28,7 @@ def format_time(hour_float):
         minutes %= 60
     return f"{hours:02d}:{minutes:02d}"
 
-def analyze_timetable_final(image_path, debug_mode=True):
+def analyze_timetable_final(image_path, debug_mode=False):
     """
     가장 안정적인 기준점(9시, 10시)을 기반으로 격자를 계산하는 최종 함수
     """
