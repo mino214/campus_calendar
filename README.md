@@ -25,11 +25,9 @@
 ### Frontend
 - React Native EXPO
 - TypeScript
-- axios
 
 ### Backend
-- supabase
-- Node.js            
+- Node.js (Express)            
 - postagreSQL        
 
 
