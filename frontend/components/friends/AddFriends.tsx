@@ -68,7 +68,6 @@ export default function AddFriendsScreen({ navigation }: Props) {
       setCandidates([]);
       return;
     }
-
     const load = async () => {
       try {
         setLoading(true);

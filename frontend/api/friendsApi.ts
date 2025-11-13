@@ -26,8 +26,8 @@ export const fetchAddFriends = async (keyword: string): Promise<Friend[]> => {
   
   return Array.isArray(data)
     ? data.map((it: any) => ({
-        friendId: it.userId,     // ✅ userId → friendId
-        nickname: it.userName,    // ✅ userName → nickname
+        friendId: it.userId,     // userId → friendId
+        nickname: it.userName,    // userName → nickname
         profileImage: it.profileImage ?? null
       }))
     : [];
