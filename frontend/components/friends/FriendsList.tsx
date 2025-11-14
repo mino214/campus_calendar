@@ -40,8 +40,8 @@ export default function FriendsList({ navigation }: Props) {
     })();
   }, []);
 
-  const onPressItem = (id: number) => {
-    // navigation.navigate("FriendDetail", { id })
+  const onPressItem = (id: number, nickname : String) => {
+    navigation.navigate("FriendTimetableScreen", { id, nickname});
   };
 
   // 삭제 확인 후 삭제
@@ -95,7 +95,7 @@ export default function FriendsList({ navigation }: Props) {
               <Pressable
                 android_ripple={{ color: "#e5e7eb" }}
                 style={styles.card}
-                onPress={() => onPressItem(item.friendId)}
+                onPress={() => onPressItem(item.friendId, item.nickname)}
               >
                 {/* 아바타 */}
                 <View style={[styles.avatar, { backgroundColor: bg }]}>

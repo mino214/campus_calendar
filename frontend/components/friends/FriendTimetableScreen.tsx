@@ -1,250 +1,204 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { StyleSheet, View, Text, Dimensions, TouchableOpacity } from 'react-native';
-import PagerView from 'react-native-pager-view';
-import type { PagerViewOnPageSelectedEvent } from 'react-native-pager-view';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  startOfWeek,
-  add,
-  sub,
-  format,
-  eachDayOfInterval,
-  isToday,
-  isSameMonth,
-} from 'date-fns';
-import { ko } from 'date-fns/locale';
-import { Ionicons as Icon } from '@expo/vector-icons';
+import React, { useEffect, useState } from "react";
+import { View, Text, StyleSheet, ScrollView, Dimensions, TouchableOpacity } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons as Icon } from "@expo/vector-icons";
 
-import GridTimetable from './GridTimetable';
+import { fetchWeeklySchedule } from "../../api/scheduleApi/getFriendSchedule";
+import type { ScheduleItem } from "../../api/scheduleApi/getFriendSchedule";
 
-// TODO: 코드 분리 및 리팩토링 필요
-// 친구목록 -> 지금페이지, 돌아가기버튼 있는 헤더 만들어야함
+const HOUR_START = 9;
+const HOUR_END = 24;
+const HOUR_HEIGHT = 64;
 
-const SCREEN_WIDTH = Dimensions.get('screen').width;
-const SCREEN_HEIGHT = Dimensions.get('screen').height;
-const DAY_LABELS = ['월', '화', '수', '목', '금', '토', '일'];
+const { width } = Dimensions.get("window");
+const SIDE_PAD = 16;
 
-// --- 한 주의 날짜와 시간표를 렌더링하는 컴포넌트 ---
-const WeekView = ({ startDate, navigation }: { startDate: Date, navigation: any }) => {
-  const weekDays = eachDayOfInterval({
-    start: startDate,
-    end: add(startDate, { days: 6 }),
-  });
+const TIME_LABEL_WIDTH = 40;
+const GRID_MARGIN_LEFT = 10;
+const COL_GAP = 6;
 
-  // 24시간 시간표 UI 생성을 위한 더미 배열
-  // const hours = Array.from({ length: 24 }, (_, i) => i);
+const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
+const NUM_COLS = DAYS.length;
 
-  return (
-    <View style={styles.weekContainer}>
+const EFFECTIVE_WIDTH =
+  width - SIDE_PAD * 2 - TIME_LABEL_WIDTH - GRID_MARGIN_LEFT;
 
-      <View style={styles.backHeader}>
-        <TouchableOpacity onPress={() => navigation.replace('TimetableMain')}>
-          <Icon name="chevron-back" size={26} color="#000" />
-        </TouchableOpacity>
-      </View>
+const COL_WIDTH = (EFFECTIVE_WIDTH - COL_GAP * (NUM_COLS - 1)) / NUM_COLS;
 
-      {/* --- 요일과 날짜 헤더 --- */}
-      <View style={styles.header}>
-        {weekDays.map((day, index) => (
-          <View key={index} style={styles.dayHeader}>
-            <Text style={styles.dayLabel}>{DAY_LABELS[index]}</Text>
-            <View style={[styles.dateCircle, isToday(day) && styles.todayCircle]}>
-              <Text style={[
-                styles.dateText,
-                isToday(day) && styles.todayText,
-                !isSameMonth(day, startDate) && styles.otherMonthText
-              ]}>
-                {format(day, 'd')}
-              </Text>
-            </View>
-          </View>
-        ))}
-      </View>
+const COLORS = [
+  "#FF6B6B", "#4DABF7", "#FCC419", "#69DB7C", "#845EF7",
+  "#FFA94D", "#63E6BE", "#74C0FC", "#FF8787", "#FFD43B"
+];
 
-      {/* 그리드 주간 시간표 */}
-      <GridTimetable startDate={startDate} />
-
-    </View>
-  );
+// "09:30" → 9.5
+const parseTime = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  return h + m / 60;
 };
 
-// 시간표 메인 페이지
-export default function TimetableScreen({ navigation }: any) {
-  const pagerRef = useRef<PagerView>(null);
-  const [weeks, setWeeks] = useState<Date[]>([]);
-  const [currentDate, setCurrentDate] = useState(new Date());
+type Props = { navigation: any, route: any };
 
-  // 앱이 처음 로드될 때 이전 주, 현재 주, 다음 주를 설정
+export default function FriendTimetableScreen({ navigation, route }: Props) {
+  const { id, nickname } = route.params;  // 친구 userId + nickname
+
+  const [events, setEvents] = useState<ScheduleItem[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  // 서버에서 시간표 가져오기
   useEffect(() => {
-    const today = new Date();
-    const currentWeekStart = startOfWeek(today, { weekStartsOn: 1 }); // 0: 일요일 시작
-    const prevWeekStart = sub(currentWeekStart, { weeks: 1 });
-    const nextWeekStart = add(currentWeekStart, { weeks: 1 });
-    setWeeks([prevWeekStart, currentWeekStart, nextWeekStart]);
-  }, []);
-
-  // 페이지가 변경될 때 호출되는 함수 (무한 스와이프 로직)
-  const handlePageSelected = (event: PagerViewOnPageSelectedEvent) => {
-    const { position } = event.nativeEvent;
-
-    // 현재 표시된 날짜를 업데이트
-    setCurrentDate(weeks[position]);
-
-    // **오른쪽 스와이프**: 마지막 페이지에 도달하면 다음 주를 배열 끝에 추가
-    if (position === weeks.length - 1) {
-      const lastWeekStartDate = weeks[weeks.length - 1];
-      const newNextWeek = add(lastWeekStartDate, { weeks: 1 });
-      setWeeks((prevWeeks) => [...prevWeeks, newNextWeek]);
-    }
-
-    // **왼쪽 스와이프**: 첫 페이지에 도달하면 이전 주를 배열 앞에 추가
-    if (position === 0) {
-      const firstWeekStartDate = weeks[0];
-      const newPrevWeek = sub(firstWeekStartDate, { weeks: 1 });
-      setWeeks((prevWeeks) => [newPrevWeek, ...prevWeeks]);
-
-      // 중요: 새로운 페이지가 앞에 추가되면 UI가 깜빡이지 않도록
-      // 애니메이션 없이 현재 페이지를 새로운 인덱스(1)로 즉시 재설정합니다.
-      pagerRef.current?.setPageWithoutAnimation(1);
-    }
-  };
-
-  // 초기 주 데이터가 로드되기 전 로딩 화면 표시
-  if (weeks.length === 0) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <Text>로딩 중...</Text>
-      </SafeAreaView>
-    );
-  }
+    const load = async () => {
+      try {
+        const today = new Date();
+        const data = await fetchWeeklySchedule(id, today);  // ← userId 전달 필수
+        setEvents(data);
+        console.log("Friend's Schedule Data:", data);
+      } catch (e) {
+        console.log(e);
+        setError("시간표를 불러오지 못했습니다.");
+      }
+    };
+    load();
+  }, [id]);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.topHeader}>
-
-        <View style={styles.nicknameBox}>
-          <Text>aaa님의 캘린더</Text>
-        </View>
-
+    <SafeAreaView style={styles.safe}>
+      
+      {/* ====== 헤더 ====== */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={8}>
+          <Icon name="chevron-back" size={26} color="#000" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>{nickname}님의 시간표</Text>
+        <View style={{ width: 26 }} />
       </View>
 
-      <View style={styles.titleHeader}>
-        <Text style={styles.titleText}>
-          {format(currentDate, 'yyyy년 M월', { locale: ko })}
-        </Text>
-      </View>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.contentArea}>
+        <View style={styles.calendarCard}>
 
-      <PagerView
-        ref={pagerRef}
-        style={styles.pagerView}
-        initialPage={1} // 시작 페이지: 현재 주(배열의 1번 인덱스)
-        onPageSelected={handlePageSelected}
-      >
-        {weeks.map((weekStartDate) => (
-          <View key={weekStartDate.toISOString()}>
-            <WeekView startDate={weekStartDate} navigation={navigation} />
+          {error && <Text style={{ color: "red" }}>{error}</Text>}
+
+          {/* ====== 요일 헤더 ====== */}
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <View style={{ width: TIME_LABEL_WIDTH }} />
+            <View style={{ flexDirection: "row", width: EFFECTIVE_WIDTH }}>
+              {DAYS.map((d) => (
+                <Text key={d} style={[styles.dayText, { width: COL_WIDTH }]}>
+                  {d}
+                </Text>
+              ))}
+            </View>
           </View>
-        ))}
-      </PagerView>
+
+          {/* ====== 시간 레이블 + 주간 그리드 ====== */}
+          <View style={styles.mainRow}>
+
+            {/* 왼쪽 시간 레이블 */}
+            <View style={styles.timeColumn}>
+              {Array.from({ length: HOUR_END - HOUR_START + 1 }).map((_, i) => (
+                <View key={`t-${i}`} style={styles.timeRow}>
+                  <Text style={styles.timeText}>{HOUR_START + i}</Text>
+                </View>
+              ))}
+            </View>
+
+            {/* 주간 그리드 */}
+            <View style={[styles.grid, { height: (HOUR_END - HOUR_START) * HOUR_HEIGHT }]}>
+              
+              {/* 세로줄 */}
+              {Array.from({ length: NUM_COLS - 1 }).map((_, i) => (
+                <View
+                  key={`v-${i}`}
+                  style={[
+                    styles.vLine,
+                    { left: (i + 1) * (COL_WIDTH + COL_GAP) - COL_GAP / 2 }
+                  ]}
+                />
+              ))}
+
+              {/* 가로줄 */}
+              {Array.from({ length: HOUR_END - HOUR_START + 1 }).map((_, i) => (
+                <View key={`h-${i}`} style={[styles.hLine, { top: i * HOUR_HEIGHT }]} />
+              ))}
+
+              {/* ====== 이벤트 박스 ====== */}
+              {events.map((ev, index) => {
+                const color = COLORS[index % COLORS.length];
+
+                const dayIndex = ev.day_of_week; // 0~6
+                const start = parseTime(ev.start_time);
+                const end = parseTime(ev.end_time);
+
+                const top = (start - HOUR_START) * HOUR_HEIGHT;
+                const height = (end - start) * HOUR_HEIGHT - 6;
+                const left = dayIndex * (COL_WIDTH + COL_GAP);
+
+                return (
+                  <View
+                    key={ev.id}
+                    style={[
+                      styles.eventBox,
+                      { top, left, width: COL_WIDTH, height, backgroundColor: color }
+                    ]}
+                  >
+                    <Text numberOfLines={2} style={styles.eventTitle}>{ev.title}</Text>
+                    {ev.memo && <Text numberOfLines={1} style={styles.eventRoom}>{ev.memo}</Text>}
+                  </View>
+                );
+              })}
+
+            </View>
+          </View>
+
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
-// --- 스타일 시트 ---
+
 const styles = StyleSheet.create({
-  backHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    borderBottomWidth: 0,
-    borderBottomColor: "#eee",
-  },
-  topHeader: {
-    height: SCREEN_HEIGHT / 11,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center'
-  },
-  nicknameBox: {
-    height: SCREEN_HEIGHT / 17,
-    width: 150,
-    backgroundColor: '#F1F3F5',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginLeft: 25,
-    borderRadius: 20,
-    shadowOpacity: 0.1, // 그림자 투명도 (0에 가까울수록 연함)
-    shadowRadius: 15,
-    // --- iOS 전용 그림자 설정 ---
-    shadowColor: "#000", // 그림자 색상 (보통 검은색)
-    shadowOffset: {
-      width: 0,
-      height: 4, // 그림자가 아래쪽으로 얼마나 떨어질지
-    },
-    // --- Android 전용 그림자 설정 ---
-    elevation: 8, // 안드로이드에서 그림자를 만드는 값 (클수록 진하고 넓어짐)
-  },
-  plusIcon: {
-    marginRight: 20,
-    justifyContent: 'center'
-  },
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    width: SCREEN_WIDTH
-  },
-  titleHeader: {
-    padding: 10,
-    alignItems: 'center',
-  },
-  titleText: {
-    fontSize: 15,
-    fontWeight: 'bold',
-  },
-  pagerView: {
-    flex: 1,
-  },
-  weekContainer: {
-    flex: 1,
-  },
+  safe: { flex: 1, backgroundColor: "#fff" },
+
   header: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
-    paddingBottom: 8,
-    paddingLeft: 25
+    flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+    paddingHorizontal: 12, paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "#eee",
   },
-  dayHeader: {
-    width: (SCREEN_WIDTH - 25) / 7,
-    alignItems: 'center',
-    justifyContent: 'center',
+  headerTitle: { fontSize: 18, fontWeight: "700", color: "#111" },
+
+  scroll: { flex: 1 },
+  contentArea: { paddingHorizontal: SIDE_PAD, paddingBottom: 16 },
+
+  calendarCard: {
+    backgroundColor: "#fff",
+    borderRadius: 18,
+    padding: 12,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 2,
   },
-  dayLabel: {
-    fontSize: 12,
-    color: '#888',
-    marginBottom: 4,
+
+  dayText: { fontSize: 12, color: "#777", textAlign: "center" },
+
+  mainRow: { flexDirection: "row", marginTop: 4 },
+
+  timeColumn: { width: TIME_LABEL_WIDTH },
+  timeRow: { height: HOUR_HEIGHT, justifyContent: "center" },
+  timeText: { fontSize: 12, color: "#888", textAlign: "right", paddingRight: 4 },
+
+  grid: {
+    marginLeft: GRID_MARGIN_LEFT,
+    width: EFFECTIVE_WIDTH,
+    borderRadius: 14,
+    backgroundColor: "#fff",
+    overflow: "hidden",
   },
-  dateCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  todayCircle: {
-    backgroundColor: '#1a73e8',
-  },
-  dateText: {
-    fontSize: 16,
-    fontWeight: '500',
-  },
-  todayText: {
-    color: '#fff',
-    fontWeight: 'bold',
-  },
-  otherMonthText: {
-    color: '#aaa', // 현재 월이 아닌 날짜는 연하게 표시
-  }
+
+  vLine: { position: "absolute", top: 0, bottom: 0, width: 1, backgroundColor: "#eee" },
+  hLine: { position: "absolute", left: 0, right: 0, borderTopWidth: 1, borderTopColor: "#eee" },
+
+  eventBox: { position: "absolute", borderRadius: 8, padding: 6 },
+  eventTitle: { fontSize: 11, fontWeight: "700", color: "#fff" },
+  eventRoom: { fontSize: 10, color: "#f7f7f7", marginTop: 2 },
 });

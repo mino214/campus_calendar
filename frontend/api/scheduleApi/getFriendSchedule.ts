@@ -22,6 +22,8 @@ export interface ScheduleItem {
  * @param startDate - 데이터를 조회할 기준이 되는 날짜
  * @returns Promise<ScheduleItem[]> - 해당 주의 모든 일정 데이터 배열을 담은 Promise
  */
+
+/*
 export const fetchWeeklySchedule = async (startDate: Date): Promise<ScheduleItem[]> => {
   try {
     const formattedDate = startDate.toISOString().split('T')[0];
@@ -36,5 +38,22 @@ export const fetchWeeklySchedule = async (startDate: Date): Promise<ScheduleItem
     console.error('주간 시간표 데이터를 가져오는 데 실패했습니다:', error);
     throw error;
   }
-};
+};*/
 
+export const fetchWeeklySchedule = async (
+  userId: number,
+  startDate: Date
+): Promise<ScheduleItem[]> => {
+  try {
+    const formattedDate = startDate.toISOString().split('T')[0];
+
+    const response = await apiClient.get<ScheduleItem[]>(
+      `/users/${userId}/schedules/${formattedDate}`
+    );
+
+    return response.data ?? [];
+  } catch (error) {
+    console.error('주간 시간표 데이터를 가져오는 데 실패했습니다:', error);
+    throw error;
+  }
+};
