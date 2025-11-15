@@ -8,3 +8,5 @@ export * from './addUserFriend';
 export * from './removeUserFriend';
 
 export * from './getUserGroups';
+
+export * from './getUserAlarms';

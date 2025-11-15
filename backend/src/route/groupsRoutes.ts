@@ -100,4 +100,46 @@ router.delete(
   groupController.deleteGroupComment
 );
 
+// GET /groups/:groupId/appointments/:appointmentId/vote/me
+router.get(
+  '/:groupId/appointments/:appointmentId/vote/me',
+  validateToken,
+  groupController.getMyVoteForAppointment
+);
+
+// POST /groups/:groupId/appointments/:appointmentId/vote
+router.post(
+  '/:groupId/appointments/:appointmentId/vote',
+  validateToken,
+  groupController.voteForAppointmentCandidate
+);
+
+// GET /groups/:groupId/appointments/:appointmentId/vote/count
+router.get(
+  '/:groupId/appointments/:appointmentId/vote/count',
+  validateToken,
+  groupController.getAppointmentVoteCounts
+);
+
+// GET /groups/:groupId/alarms
+router.get(
+  '/:groupId/alarms',
+  validateToken,
+  groupController.getGroupAlarms
+);
+
+// GET /groups/:groupId/notice
+router.get(
+  '/:groupId/notice',
+  validateToken,
+  groupController.getGroupNotice
+);
+
+// POST /groups/:groupId/notice
+router.post(
+  '/:groupId/notice',
+  validateToken,
+  groupController.updateGroupNotice
+);
+
 export {router as groupsRouter};
