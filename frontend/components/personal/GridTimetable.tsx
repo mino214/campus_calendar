@@ -124,7 +124,8 @@ export default function GridTimetable({startDate} : {startDate:Date}) {
                 left,
                 height,
                 width: dayColumnWidth - 2, // 블록 간 간격을 위해 2px 뺌
-                backgroundColor: 'lightgrey',
+                // backgroundColor: 'lightgrey',
+                backgroundColor: '#4dabf7', // 파란색 배경
               }
             ]}>
             <View style={{ flex: 1, justifyContent: 'space-between' }}>

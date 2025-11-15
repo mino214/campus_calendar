@@ -17,7 +17,6 @@ const PALETTE = ["#22c55e", "#ef4444", "#f59e0b", "#a855f7", "#3b82f6", "#10b981
 const initialOf = (name: string) => (name?.trim()?.[0] ?? "").toUpperCase();
 
 type Props = { navigation: any };
-
 export default function FriendsList({ navigation }: Props) {
   const insets = useSafeAreaInsets();
 

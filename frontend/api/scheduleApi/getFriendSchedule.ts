@@ -9,9 +9,9 @@ export interface ScheduleItem {
   id: number;
   title: string;
   memo: string;
-  day_of_week: number;
-  start_time: string;
-  end_time: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
 }
 
 // postman mock server api url
