@@ -1,64 +1,114 @@
 // src/group/GroupMembersPage.tsx
-import React, { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from "react-native";
+import React, { useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  Image,
+  Dimensions,
+  ActivityIndicator,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { fetchGroupMembers } from "../../api/groupApi";
 
 const { width } = Dimensions.get("window");
 const SIDE_PAD = 16;
 
-export default function GroupMembersPage({ route, navigation }: any) {
-  const group = route?.params?.group ?? { name: "그룹", initial: "R", color: "#4CC9A6" };
+// 파스텔 컬러 팔레트
+const COLOR_PALETTE = [
+  "#FF4D4D", // vivid red
+  "#FF8A00", // vivid orange
+  "#FFC000", // vivid yellow
+  "#2ECC71", // vivid green
+  "#00C8FF", // vivid sky blue
+  "#007BFF", // vivid blue
+  "#6F00FF", // vivid purple
+  "#FF00D4", // vivid hot pink
+  "#00FFA3", // vivid mint
+  "#FF5E7E", // vivid rose
+  "#4CC9A6", // mint green
+  "#F26B6B", // coral red
+  "#F2C64D", // yellow
+  "#B388FF", // lavender purple
+  "#6DA8FF", // sky blue
+];
+const getColorByIndex = (idx: number) =>
+  COLOR_PALETTE[idx % COLOR_PALETTE.length];
 
-  const members = useMemo(
-    () => [
-      { id: "m1", name: "RRR", initial: "R", color: "#4CC9A6" },
-      { id: "m2", name: "ABC", initial: "A", color: "#F26B6B" },
-      { id: "m3", name: "노랑이", initial: "Y", color: "#F2C64D" },
-      { id: "m4", name: "보라돌이", initial: "V", color: "#B388FF" },
-      { id: "m5", name: "파랑이", initial: "B", color: "#6DA8FF" },
-    ],
-    []
-  );
+export default function GroupMembersPage({ route, navigation }: any) {
+  const group = route?.params?.group;
+
+  const [members, setMembers] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!group) return;
+    loadMembers();
+  }, []);
+
+  const loadMembers = async () => {
+    try {
+      setLoading(true);
+      const result = await fetchGroupMembers(group.groupId);
+      setMembers(result);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getInitial = (name?: string) =>
+    name?.trim()?.charAt(0)?.toUpperCase() ?? "?";
 
   return (
     <SafeAreaView style={styles.safe}>
-      {/* 상단: back 버튼만 */}
-      <View style={styles.headerArea}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.replace('GroupMain')}>
-          <Text style={styles.backText}>back</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* 히어로 영역 (고정) */}
+      {/* 히어로 */}
       <View style={styles.hero}>
-        <View style={[styles.avatarBig, { backgroundColor: group.color }]}>
-          <Text style={styles.avatarBigText}>{group.initial || "R"}</Text>
-        </View>
-        <Text style={styles.heroTitle}>{group.name}</Text>
-        <TouchableOpacity>
-          <Text style={styles.heroLink}>그룹 바꾸기</Text>
-        </TouchableOpacity>
+        {group.profileImage ? (
+          <Image source={{ uri: group.profileImage }} style={styles.avatarImgBig} />
+        ) : (
+          <View style={styles.avatarBig}>
+            <Text style={styles.avatarBigText}>{getInitial(group.groupName)}</Text>
+          </View>
+        )}
+        <Text style={styles.heroTitle}>{group.groupName}</Text>
       </View>
 
-      {/* 스크롤 가능한 멤버 리스트 */}
+      {/* 멤버 리스트 */}
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
         <View style={styles.membersCard}>
-          {members.map((m) => (
+          {loading && <ActivityIndicator size="large" color="#777" style={{ marginTop: 20 }} />}
+
+          {!loading && members.length === 0 && (
+            <Text style={{ textAlign: "center", color: "#777", padding: 20 }}>
+              멤버가 없습니다.
+            </Text>
+          )}
+
+          {members.map((m, idx) => (
             <View key={m.id} style={styles.memberItem}>
-              <View style={[styles.memberIcon, { backgroundColor: m.color }]}>
-                <Text style={styles.memberIconText}>{m.initial}</Text>
-              </View>
-              <Text style={styles.memberName}>{m.name}</Text>
+              {m.profileImage ? (
+                <Image source={{ uri: m.profileImage }} style={styles.memberIconImg} />
+              ) : (
+                <View
+                  style={[
+                    styles.memberIcon,
+                    { backgroundColor: getColorByIndex(idx) }, // 색상 적용!
+                  ]}
+                >
+                  <Text style={styles.memberIconText}>{getInitial(m.nickname)}</Text>
+                </View>
+              )}
+
+              <Text style={styles.memberName}>{m.nickname}</Text>
             </View>
           ))}
         </View>
       </ScrollView>
 
-      {/* 하단 고정 */}
+      {/* 하단탭 */}
       <View style={styles.bottomFixed}>
-        <TouchableOpacity>
-            <Text style={styles.inviteText}>친구 초대</Text>
-        </TouchableOpacity>
         <View style={styles.segment}>
           <TouchableOpacity
             style={styles.segBtn}
@@ -68,47 +118,35 @@ export default function GroupMembersPage({ route, navigation }: any) {
           </TouchableOpacity>
 
           <View style={[styles.segBtn, styles.segBtnActive]}>
-            <Text style={[styles.segText, styles.segTextActive]}>친구</Text>
+            <Text style={[styles.segText, styles.segTextActive]}>멤버</Text>
           </View>
 
-          {/* 게시판 탭  */}
-           <TouchableOpacity
-              onPress={() => navigation.navigate("GroupBoardPage", { group })}
-              style={styles.segBtn}
-           >
-              <Text style={styles.segText}>게시판</Text>
-           </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.segBtn}
+            onPress={() => navigation.navigate("GroupBoardPage", { group })}
+          >
+            <Text style={styles.segText}>게시판</Text>
+          </TouchableOpacity>
         </View>
       </View>
     </SafeAreaView>
   );
 }
 
+/* 스타일 동일 */
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#fff" },
-
-  /* 상단 */
-  headerArea: {
-    paddingHorizontal: SIDE_PAD,
-    paddingTop: 6,
-    paddingBottom: 6,
-  },
-  backBtn: {
-    alignSelf: "flex-start",
-    paddingVertical: 4,
-    paddingHorizontal: 20,
-    borderRadius: 70,
-    backgroundColor: "#adadad",
-  },
-  backText: { color: "#FFF" },
-
-  /* 히어로 (고정) */
   hero: {
     backgroundColor: "#E5FBF3",
     alignItems: "center",
-    paddingTop: 5,
-    paddingBottom: 15,
+    paddingVertical: 20,
     marginTop: 10,
+  },
+  avatarImgBig: {
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    marginBottom: 10,
   },
   avatarBig: {
     width: 112,
@@ -116,90 +154,67 @@ const styles = StyleSheet.create({
     borderRadius: 56,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 8,
+    backgroundColor: "#AAA",
+    marginBottom: 10,
   },
-  avatarBigText: { color: "#000", fontWeight: "800", fontSize: 56 },
-  heroTitle: { fontSize: 18, color: "#111", fontWeight: "600", marginTop: 6 },
-  heroLink: { marginTop: 6, color: "#8A8A8A", fontSize: 13, textDecorationLine: "underline" },
+  avatarBigText: { color: "#fff", fontWeight: "800", fontSize: 46 },
+  heroTitle: { fontSize: 20, color: "#111", fontWeight: "600" },
 
-  /* 스크롤 */
-  scroll: {
-    flex: 1,
-    marginTop: 30,
-  },
-  scrollContent: {
-    paddingHorizontal: SIDE_PAD,
-    flexGrow: 1,
-    paddingBottom: 16,
-  },
+  scroll: { flex: 1, marginTop: 16 },
+  scrollContent: { paddingHorizontal: SIDE_PAD, paddingBottom: 16 },
 
-  /* 멤버 카드 */
   membersCard: {
-      backgroundColor: "#fff",
-      borderRadius: 18,
-      paddingVertical: 8,
-      paddingHorizontal: 12,
-      shadowColor: "#000",
-      shadowOpacity: 0.08,
-      shadowRadius: 8,
-      shadowOffset: { width: 0, height: 4 },
-      elevation: 2,
-      borderWidth: 1,
-      borderColor: "#eee",
-      flexGrow: 1,
-      justifyContent: "flex-start",
+    backgroundColor: "#fff",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "#eee",
   },
 
   memberItem: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#EFEFEF",
-    paddingVertical: 6,
-    paddingHorizontal: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
     borderRadius: 12,
     marginVertical: 6,
-    shadowColor: "#000",
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 1,
   },
+
   memberIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
     marginRight: 12,
   },
-  memberIconText: { color: "#fff", fontWeight: "800" },
-  memberName: { color: "#333", fontSize: 15 },
+  memberIconImg: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    marginRight: 12,
+  },
+  memberIconText: {
+    color: "#fff",
+    fontWeight: "800",
+    fontSize: 16,
+  },
+  memberName: { fontSize: 15, color: "#333" },
 
-  /* 하단 */
   bottomFixed: {
-    backgroundColor: "#fff",
     paddingVertical: 14,
     alignItems: "center",
   },
-  inviteText: {
-    color: "#999",
-    marginBottom: 30,
-    fontSize: 13,
-    textDecorationLine: "underline",
-  },
+
   segment: {
     flexDirection: "row",
     backgroundColor: "#F1F2F5",
     padding: 6,
     borderRadius: 24,
-    alignItems: "center",
   },
-  segBtn: {
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 18,
-    marginHorizontal: 4,
-  },
+  segBtn: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 18 },
   segBtnActive: { backgroundColor: "#3182F6" },
   segText: { color: "#333", fontSize: 13 },
   segTextActive: { color: "#fff", fontWeight: "700" },

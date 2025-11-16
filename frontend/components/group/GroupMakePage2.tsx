@@ -57,6 +57,7 @@ export default function GroupMakePage2({ navigation, route }: any) {
   };
 
   const handleNext = () => {
+    console.log("selectedIds:", selectedIds);
     navigation.navigate("GroupMakePage3", {
       groupName,
       groupDesc,

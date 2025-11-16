@@ -5,14 +5,15 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Image
+  Image,
+  Alert,
 
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons as Icon } from "@expo/vector-icons";
 
 // API 불러오기
-import { fetchGroups } from "../../api/groupApi";
+import { fetchGroups} from "../../api/groupApi";
 import type { UserGroup } from "../../api/types";
 
 export default function GroupMain({ navigation }: any) {
@@ -36,6 +37,7 @@ export default function GroupMain({ navigation }: any) {
       }
     })();
   }, []);
+
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -89,7 +91,7 @@ export default function GroupMain({ navigation }: any) {
 
                 {/* 오른쪽: 수정 버튼 */}
                 <TouchableOpacity
-                  onPress={() => navigation.navigate('GroupFix', {group: g})}
+                  onPress={() => navigation.navigate('GroupFix', { group: g })}
                   style={styles.editButton}>
                   <Text style={styles.editButtonText}>수정</Text>
                 </TouchableOpacity>
@@ -156,7 +158,7 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
     paddingHorizontal: 20,
     backgroundColor: "#fff",
-    marginBottom: 100, 
+    marginBottom: 100,
   },
 
   groupList: {
