@@ -1,5 +1,5 @@
-// GroupMakePage4.tsx
-import React from "react";
+// GroupMakePage3.tsx
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -8,141 +8,153 @@ import {
   Image,
   StatusBar,
   Dimensions,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-// TODO: 실제 이미지 경로에 맞게 수정해줘!
+// API
+import { createGroup } from "../../api/groupApi";
+
+// 일러스트 이미지
 import MainIcon from "../../assets/images/main-icon.png";
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get("window");
 const s = (n: number) => (SCREEN_W / 393) * n;
 
-// 가운데 일러스트 영역 대략 비율
-const HERO_AREA_HEIGHT = SCREEN_H * 0.55;
-
 type Props = {
   navigation: any;
+  route: any;
 };
 
-export default function GroupMakePage3({ navigation }: Props) {
-  const handleFinish = () => {
-    // TODO: 완료 후 이동할 화면으로 변경
-    // 예: navigation.reset({ index: 0, routes: [{ name: "GroupMain" }] });
-    navigation.navigate("GroupMain");
+export default function GroupMakePage3({ navigation, route }: Props) {
+  const { groupName, groupDesc, profileImage, selectedIds } = route.params;
+
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState<boolean | null>(null); // null = 초기, true = 성공, false = 실패
+
+  const handleCreateGroup = async () => {
+    try {
+      setLoading(true);
+
+      const res = await createGroup(groupName, groupDesc, profileImage);
+
+      // TODO: 만약 API에서 groupId 반환하면 여기에 save 가능
+
+      console.log("그룹 생성 성공:", res);
+      setSuccess(true);
+
+    } catch (error) {
+      console.warn("그룹 생성 실패:", error);
+      setSuccess(false);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="dark-content" />
 
-      {/* 상단 back 버튼 */}
-      <View style={styles.backArea}>
-        <TouchableOpacity
-          activeOpacity={0.8}
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <Text style={styles.backText}>back</Text>
-        </TouchableOpacity>
-      </View>
+      {/* 🔥 back 버튼 없음! */}
 
-      {/* 전체 내용 영역 */}
-      <View style={[styles.container, { paddingVertical: s(5) }]}>
-        {/* 일러스트 영역 */}
+      <View style={styles.container}>
+        {/* ------------------- 일러스트 ------------------- */}
         <View style={styles.heroArea}>
           <Image
             source={MainIcon}
-            style={[
-              styles.hero,
-              {
-                width: SCREEN_W * 0.72,
-                height: SCREEN_W * 0.72,
-              },
-            ]}
+            style={styles.hero}
             resizeMode="contain"
-            accessible
-            accessibilityLabel="그룹 생성 완료 일러스트"
           />
         </View>
 
-        {/* 텍스트 */}
+        {/* ------------------- 메시지 ------------------- */}
         <View style={styles.textArea}>
-          <Text style={styles.title}>그룹이 생성되었어요!</Text>
+          {success === null && (
+            <Text style={styles.title}>그룹을 생성하시겠어요?</Text>
+          )}
+          {success === true && (
+            <Text style={styles.title}>그룹이 생성되었어요!</Text>
+          )}
+          {success === false && (
+            <Text style={styles.title}>생성에 실패했습니다 😢</Text>
+          )}
         </View>
 
-        {/* finish 버튼 */}
+        {/* ------------------- 버튼 ------------------- */}
         <View style={styles.bottomArea}>
-          <TouchableOpacity
-            activeOpacity={0.9}
-            style={styles.finishButton}
-            onPress={() => navigation.navigate('GroupMain')}
-          >
-            <Text style={styles.finishText}>finish</Text>
-          </TouchableOpacity>
+          {loading ? (
+            <ActivityIndicator size="large" color="#007AFF" />
+          ) : success === null ? (
+            <TouchableOpacity
+              activeOpacity={0.9}
+              style={styles.finishButton}
+              onPress={handleCreateGroup}
+            >
+              <Text style={styles.finishText}>완료</Text>
+            </TouchableOpacity>
+          ) : success === true ? (
+            <TouchableOpacity
+              activeOpacity={0.9}
+              style={styles.finishButton}
+              onPress={() => navigation.navigate("GroupMain")}
+            >
+              <Text style={styles.finishText}>확인</Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              activeOpacity={0.9}
+              style={[styles.finishButton, { backgroundColor: "#ff3b30" }]}
+              onPress={handleCreateGroup}
+            >
+              <Text style={styles.finishText}>다시 시도</Text>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
     </SafeAreaView>
   );
 }
 
+/* -------------------- 스타일 -------------------- */
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: "#FFFFFF",
   },
-
-  backArea: {
-    paddingTop: 10,
-    paddingHorizontal: 24,
-  },
-  backButton: {
-    paddingHorizontal: s(22),
-    paddingVertical: s(6),
-    borderRadius: 999,
-    backgroundColor: "#E5E5EA",
-    alignSelf: "flex-start",
-  },
-  backText: {
-    fontSize: 13,
-    color: "#FFF",
-  },
-
   container: {
     flex: 1,
     alignItems: "center",
+    paddingVertical: s(10),
   },
-
   heroArea: {
+    marginTop: s(90),
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 100,
   },
   hero: {
-    alignSelf: "center",
+    width: SCREEN_W * 0.72,
+    height: SCREEN_W * 0.72,
   },
-
   textArea: {
-    marginBottom: 0,
-    marginTop: 30,
-    paddingHorizontal: 24,
+    marginTop: s(30),
+    paddingHorizontal: s(20),
   },
   title: {
-    fontSize: 36,
-    fontWeight: "100",
-    color: "#333333",
+    fontSize: s(32),
+    fontWeight: "300",
+    color: "#333",
     textAlign: "center",
   },
   bottomArea: {
-    paddingBottom: 40,
+    marginTop: s(140),
   },
   finishButton: {
-    width: 140,
-    height: 40,
-    borderRadius: 20,
+    width: 150,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: "#007AFF",
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 180,
   },
   finishText: {
     color: "#FFFFFF",

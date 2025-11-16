@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons as Icon } from "@expo/vector-icons";
 
 // API
 import { fetchFriends } from "../../api/friendsApi";
@@ -20,15 +21,16 @@ const s = (n: number) => (SCREEN_W / 393) * n;
 const PALETTE = ["#22c55e", "#ef4444", "#f59e0b", "#a855f7", "#3b82f6", "#10b981", "#f97316"];
 const initialOf = (name: string) => (name?.trim()?.[0] ?? "").toUpperCase();
 
-type Props = {
-  navigation: any;
-};
+export default function GroupMakePage2({ navigation, route }: any) {
+  /** --------------------------
+   *   Page1 → Page2 전달받기
+   *  -------------------------- */
+  const { groupName, groupDesc } = route.params ?? {};
 
-export default function GroupMakePage2({ navigation }: Props) {
   const [friends, setFriends] = useState<Friend[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // 이름 입력 (추가 인원 이름 같은 용도)
+  // 추가 입력
   const [nameInput, setNameInput] = useState("");
 
   // 선택된 친구들
@@ -40,8 +42,6 @@ export default function GroupMakePage2({ navigation }: Props) {
         setLoading(true);
         const list = await fetchFriends();
         setFriends(list);
-        // ✅ 초기에는 아무도 선택하지 않도록 변경
-        // setSelectedIds(list.map((f) => f.friendId));
       } catch (e) {
         console.warn("친구 목록 불러오기 실패", e);
       } finally {
@@ -57,21 +57,22 @@ export default function GroupMakePage2({ navigation }: Props) {
   };
 
   const handleNext = () => {
-    // TODO: 선택된 인원 넘겨서 다음 단계로 이동
-    // navigation.navigate("어떤화면", { selectedIds, nameInput });
-    navigation.goBack();
+    navigation.navigate("GroupMakePage3", {
+      groupName,
+      groupDesc,
+      selectedIds,
+      nameInput,
+    });
   };
 
   return (
     <SafeAreaView style={styles.safe}>
-      {/* 상단 back 버튼 (디자인처럼 pill 모양) */}
-      <View style={styles.headerArea}>
-        <TouchableOpacity
-          style={styles.backBtn}
-          onPress={() => navigation.goBack()}
-        >
-          <Text style={styles.backText}>back</Text>
+      {/* 상단 헤더 - Page1 스타일과 동일 */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={8}>
+          <Icon name="chevron-back" size={26} color="#000" />
         </TouchableOpacity>
+        <View style={{ width: 26 }} /> 
       </View>
 
       {/* 제목 / 입력 / 안내문 */}
@@ -81,7 +82,7 @@ export default function GroupMakePage2({ navigation }: Props) {
         <View style={styles.inputBox}>
           <TextInput
             style={styles.input}
-            placeholder="이름 입력"
+            placeholder="추가 인원 이름 입력"
             placeholderTextColor="#C5C7CC"
             value={nameInput}
             onChangeText={setNameInput}
@@ -144,11 +145,9 @@ export default function GroupMakePage2({ navigation }: Props) {
         </View>
       </View>
 
-      {/* 하단 next 버튼 */}
+      {/* next 버튼 */}
       <View style={styles.bottom}>
-        <TouchableOpacity
-        style={styles.nextBtn}
-        onPress={() => navigation.navigate('GroupMakePage3')}>
+        <TouchableOpacity style={styles.nextBtn} onPress={handleNext}>
           <Text style={styles.nextText}>next</Text>
         </TouchableOpacity>
       </View>
@@ -156,30 +155,24 @@ export default function GroupMakePage2({ navigation }: Props) {
   );
 }
 
+/* ----------------------- 스타일 ------------------------ */
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: "#FFFFFF",
   },
 
-  /* --------- 상단 back --------- */
-  headerArea: {
-    paddingHorizontal: s(16),
-    paddingTop: s(8),
-  },
-  backBtn: {
-    alignSelf: "flex-start",
-    paddingVertical: s(4),
-    paddingHorizontal: s(20),
-    borderRadius: 999,
-    backgroundColor: "#E1E1E5",
-  },
-  backText: {
-    color: "#555",
-    fontSize: 13,
+  /* 상단 헤더(Page1 동일) */
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#eee",
   },
 
-  /* --------- 본문 --------- */
   body: {
     flex: 1,
     paddingHorizontal: s(32),
@@ -205,7 +198,6 @@ const styles = StyleSheet.create({
     color: "#111",
   },
 
-  /* --------- 리스트 카드 --------- */
   listCard: {
     flex: 1,
     backgroundColor: "#FFFFFF",
@@ -218,6 +210,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 3,
   },
+
   friendRowOuter: {
     borderRadius: 14,
     backgroundColor: "#F5F5F7",
@@ -252,12 +245,12 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     flexShrink: 1,
   },
+
   emptyBox: {
     paddingVertical: 20,
     alignItems: "center",
   },
 
-  /* --------- 하단 next --------- */
   bottom: {
     paddingHorizontal: 100,
     paddingVertical: 24,

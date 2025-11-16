@@ -5,19 +5,46 @@ import {
   StyleSheet,
   TouchableOpacity,
   TextInput,
+  ScrollView,
   KeyboardAvoidingView,
   Platform,
+  Image,
 } from "react-native";
+import * as ImagePicker from "expo-image-picker";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons as Icon } from '@expo/vector-icons';
 
 export default function GroupMakePage1({ navigation }: any) {
   const [groupName, setGroupName] = useState("");
   const [groupDesc, setGroupDesc] = useState("");
+  const [profileImage, setProfileImage] = useState<string | null>(null);
+
+
+  const pickImage = async () => {
+    const result: any = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],   
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+    });
+
+    if (!result.canceled) {
+      setProfileImage(result.assets[0].uri);
+    }
+  };
 
   const handleNext = () => {
-    // TODO: 다음 스텝으로 이동
-    // navigation.navigate("GroupCreateStep2", { groupName, groupDesc });
-  };
+    if (groupName.trim() === "") {
+      alert("그룹 이름을 입력해주세요.");
+      return;
+    }
+
+    navigation.navigate("GroupMakePage2", {
+      groupName,
+      groupDesc,
+      profileImage, // 다음 단계에 이미지 전달
+    });
+  }
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -25,23 +52,33 @@ export default function GroupMakePage1({ navigation }: any) {
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        {/* 상단 back 버튼 */}
-        <View style={styles.backArea}>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-          >
-            <Text style={styles.backText}>back</Text>
+        {/* 상단 헤더 */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={8}>
+            <Icon name="chevron-back" size={26} color="#000" />
           </TouchableOpacity>
+          <View style={{ width: 26 }} />
         </View>
 
         {/* 내용 영역 */}
-        <View style={styles.content}>
-          {/* 제목 */}
-          <Text style={styles.title}>그룹 이름을{"\n"}알려주세요.</Text>
+        <ScrollView contentContainerStyle={{ alignItems: "center", paddingBottom: 40 }}>
 
-          {/* 그룹 이름 입력 */}
+          {/* 제목 */}
+          <Text style={styles.title}>그룹 정보를{"\n"}입력해주세요.</Text>
+
+          {/* ☑ 프로필 이미지 */}
+          <TouchableOpacity style={styles.imageWrapper} onPress={pickImage}>
+            {profileImage ? (
+              <Image source={{ uri: profileImage }} style={styles.image} />
+            ) : (
+              <View style={styles.imagePlaceholder}>
+                <Icon name="camera-outline" size={32} color="#999" />
+                <Text style={styles.imageText}>이미지 추가</Text>
+              </View>
+            )}
+          </TouchableOpacity>
+
+          {/* 그룹 이름 */}
           <View style={styles.inputBox}>
             <TextInput
               value={groupName}
@@ -52,7 +89,7 @@ export default function GroupMakePage1({ navigation }: any) {
             />
           </View>
 
-          {/* 그룹 설명 입력 */}
+          {/* 그룹 설명 */}
           <View style={styles.textAreaBox}>
             <TextInput
               value={groupDesc}
@@ -65,62 +102,68 @@ export default function GroupMakePage1({ navigation }: any) {
             />
           </View>
 
-          {/* next 버튼 */}
+          {/* NEXT 버튼 */}
           <TouchableOpacity
             activeOpacity={0.9}
             style={styles.nextButton}
-            onPress={() => navigation.navigate('GroupMakePage2')}
-          >
+            onPress={() =>  handleNext()} >
             <Text style={styles.nextText}>next</Text>
           </TouchableOpacity>
-        </View>
+
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  // 전체 배경은 완전 흰색
-  safe: {
-    flex: 1,
-    backgroundColor: "#FFFFFF",
-  },
+  safe: { flex: 1, backgroundColor: "#FFFFFF" },
 
-  // back 버튼 영역
-  backArea: {
-    paddingTop: 12,      // 상태바 아래 살짝
-    paddingHorizontal: 32,
-  },
-  backButton: {
-    paddingHorizontal: 22,
-    paddingVertical: 8,
-    borderRadius: 999,
-    backgroundColor: "#E5E5EA", // iOS 느낌 나는 연회색
-    alignSelf: "flex-start",
-  },
-  backText: {
-    fontSize: 13,
-    color: "#555555",
-  },
-
-  // 실제 컨텐츠
-  content: {
-    flex: 1,
+  header: {
+    flexDirection: "row",
     alignItems: "center",
-    paddingTop: 80,      // 제목 위치 위로 띄우기
+    justifyContent: "flex-start",
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#eee",
   },
 
   title: {
     fontSize: 28,
     lineHeight: 36,
     fontWeight: "600",
-    color: "#333333",
+    color: "#333",
     textAlign: "center",
-    marginBottom: 80,
-    marginTop: 70,
+    marginTop: 40,
+    marginBottom: 40,
   },
 
-  // 첫 번째 인풋 (한 줄)
+  // 📸 이미지 선택 박스
+  imageWrapper: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: "#F5F5F7",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 40,
+    overflow: "hidden",
+  },
+  image: {
+    width: "100%",
+    height: "100%",
+  },
+  imagePlaceholder: {
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  imageText: {
+    marginTop: 6,
+    fontSize: 12,
+    color: "#777",
+  },
+
   inputBox: {
     width: "80%",
     height: 58,
@@ -132,10 +175,9 @@ const styles = StyleSheet.create({
   },
   inputText: {
     fontSize: 15,
-    color: "#333333",
+    color: "#333",
   },
 
-  // 두 번째 인풋 (TextArea)
   textAreaBox: {
     width: "80%",
     height: 150,
@@ -143,23 +185,23 @@ const styles = StyleSheet.create({
     backgroundColor: "#F5F5F7",
     paddingHorizontal: 20,
     paddingVertical: 16,
-    marginBottom: 70,
+    marginBottom: 40,
     borderWidth: 1,
     borderColor: "#E0E0E0",
   },
   textAreaText: {
     fontSize: 15,
-    color: "#333333",
+    color: "#333",
   },
 
-  // 파란 next 버튼 (아래 중앙)
   nextButton: {
     width: 140,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#007AFF", // iOS 시스템 블루
+    backgroundColor: "#007AFF",
     alignItems: "center",
     justifyContent: "center",
+    marginBottom: 40,
   },
   nextText: {
     fontSize: 15,
