@@ -1,8 +1,10 @@
 import { Router } from 'express';
 
+import validateToken from '../core/middleware/validateToken';
+
 import * as scheduleController from '../controller/schedule';
 import * as groupController from '../controller/group';
-import validateToken from '../core/middleware/validateToken';
+import * as appointmentController from '../controller/appointment';
 
 // /groups 라우터
 const router = Router();
@@ -98,6 +100,14 @@ router.delete(
   '/:groupId/comments/:commentId',
   validateToken,
   groupController.deleteGroupComment
+);
+
+// ㅡㅡ 약속 ㅡㅡ
+// POST /groups/:groupId/appointments
+router.post(
+  '/:groupId/appointments',
+  validateToken,
+  appointmentController.createAppointment
 );
 
 export {router as groupsRouter};
