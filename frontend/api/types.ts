@@ -52,6 +52,7 @@ export interface UserGroup {
   groupId: number;
   groupName: string;
   profileImage: string | null;
+  description: string | null;
 }
 
 export interface GroupMember {
@@ -68,7 +69,7 @@ export interface GroupComment {
   userName: string;
 }
 
-// 유저 Day 스케줄(강민석 임의 작성) -> 사용안함
+// 유저 Day 스케줄(강민석 임의 작성) -> 필요없음
 export type ScheduleCategory = 'lecture' | 'group' | 'personal'; 
 export interface DayScheduleItem {
   id: number;
@@ -79,3 +80,4 @@ export interface DayScheduleItem {
   start_time: string;  
   end_time: string;     
 }
+
