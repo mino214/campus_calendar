@@ -55,8 +55,6 @@ export default function GroupMakePage3({ navigation, route }: Props) {
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="dark-content" />
 
-      {/* 🔥 back 버튼 없음! */}
-
       <View style={styles.container}>
         {/* ------------------- 일러스트 ------------------- */}
         <View style={styles.heroArea}>
