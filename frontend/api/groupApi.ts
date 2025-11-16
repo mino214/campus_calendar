@@ -51,10 +51,36 @@ export const updateGroup = async (
 // 그룹 멤버 관련 
 
 // GET /groups/:groupId/members
+export const fetchGroupMembers = async (groupId: number): Promise<GroupMember[]> => {
+  const res = await apiClient.get(`/groups/${groupId}/members`);
+  const data = res.data;
+
+  const list = Array.isArray(data)
+    ? data
+    : data?.members 
+      ?? data?.groupMembers
+      ?? data?.data
+      ?? [];
+
+  return list.map((it: any) => ({
+    id: it.id,
+    nickname: it.nickname,
+    profileImage: it.profileImage ?? it.profile_image ?? null,
+  }));
+};
+
 
 // POST /groups/:groupId/members
+export const addGroupMembers = async (groupId: number, memberIds: number[]): Promise<void> => {
+  await apiClient.post(`/groups/${Number(groupId)}/members`, {
+    memberIds: memberIds ?? [],
+  });
+};
 
 // DELETE /groups/:groupId/members/me
+export const leaveGroup = async (groupId: number): Promise<void> => {
+  await apiClient.delete(`/groups/${groupId}/members/me`);
+};
 
 // 그룹 일정 관련
 

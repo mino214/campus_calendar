@@ -58,11 +58,11 @@ router.get(
   groupController.getGroupMembers
 );
 
-// POST /groups/:groupId/members
+// POST /groups/:groupId/members 
 router.post(
   '/:groupId/members',
   validateToken,
-  groupController.addGroupMember
+  groupController.addGroupMembers   // ← 복수형 함수로 바꿈
 );
 
 // DELETE /groups/:groupId/members/me
