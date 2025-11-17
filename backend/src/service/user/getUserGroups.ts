@@ -3,10 +3,11 @@ import { UserGroup } from "../../type/dataTypes";
 
 /**
  * 사용자가 속한 그룹 목록을 조회하는 서비스 함수
- */
+ */ 
+// g.profile_image_url -> g.profile_image로 변경
 export const getUserGroups = async (userId: number): Promise<UserGroup[]> => {
     const query = `
-        SELECT g.id AS "groupId", g.name AS "groupName", g.profile_image_url AS "profileImage"
+        SELECT g.id AS "groupId", g.name AS "groupName", g.profile_image AS "profileImage",  g.description AS "description"
         FROM groups g
         JOIN group_members gm ON g.id = gm.group_id
         WHERE gm.user_id = $1

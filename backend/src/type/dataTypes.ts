@@ -71,6 +71,7 @@ export interface UserGroup {
   groupId: number;
   groupName: string;
   profileImage: string | null;
+  description: string | null;
 }
 
 export interface GroupMember {

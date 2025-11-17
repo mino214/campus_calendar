@@ -42,9 +42,7 @@ export default function GroupBoardPage({ route, navigation }: any) {
     <SafeAreaView style={styles.safe}>
       {/* 상단: back 버튼만 */}
       <View style={styles.headerArea}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.replace('GroupMain')}>
-          <Text style={styles.backText}>back</Text>
-        </TouchableOpacity>
+      
       </View>
 
       {/* 히어로(고정) */}
@@ -99,7 +97,7 @@ export default function GroupBoardPage({ route, navigation }: any) {
             style={styles.segBtn}
             onPress={() => navigation.replace("GroupMembersPage", { group })}
           >
-            <Text style={styles.segText}>친구</Text>
+            <Text style={styles.segText}>멤버</Text>
           </TouchableOpacity>
 
           <View style={[styles.segBtn, styles.segBtnActive]}>
