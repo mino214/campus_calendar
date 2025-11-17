@@ -155,7 +155,7 @@ export default function TimetableScreen({ navigation } : any) {
           <Text style={styles.tabBarText}>친구</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate("GroupMain")}>
           <Icon name="person-add-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}> 그룹</Text>
         </TouchableOpacity>
@@ -170,7 +170,7 @@ export default function TimetableScreen({ navigation } : any) {
           <Text style={styles.tabBarText}>내시간표</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate("SeeMorePage")}>
           <Icon name="menu-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>더보기</Text>
         </TouchableOpacity>
