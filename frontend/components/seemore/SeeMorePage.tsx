@@ -45,11 +45,11 @@ export default function SeeMorePage({ navigation }: any) {
 
       {/* 하단 탭바 */}
       <View style={[styles.tabBar, {position: "absolute", bottom: 30, left:0, right: 0} ]}>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate("FriendList")}>
           <Icon name="people-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>친구</Text>
         </TouchableOpacity>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate("GroupMain")}>
           <Icon name="person-add-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}> 그룹</Text>
         </TouchableOpacity>
@@ -57,7 +57,7 @@ export default function SeeMorePage({ navigation }: any) {
           <Icon name="home-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>   홈</Text>
         </TouchableOpacity>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate("TimetableContainer")}>
           <Icon name="calendar-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>내시간표</Text>
         </TouchableOpacity>

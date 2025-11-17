@@ -239,7 +239,7 @@ export default function MainPage({ navigation }: any) {
           <Text style={styles.tabBarText}> 그룹</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity>
+        <TouchableOpacity onPress={()=> navigation.replace('MainPage')}>
           <Icon name="home-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>   홈</Text>
         </TouchableOpacity>
