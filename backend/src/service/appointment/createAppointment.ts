@@ -1,24 +1,18 @@
 import { pool } from "../../config/db";
 
 // [중요] 이전 단계에서 작성한 일정 조회 함수를 import 합니다.
-import { fetchAllSchedulesForUsers, Schedule } from './fetchAllSchedulesForUsers';
+import { fetchAllSchedulesForUsers } from './fetchAllSchedulesForUsers';
+import { calculateFreeSlots } from './calculateFreeSlots';
+import { calculatePreferenceScores } from "./calculatePreferenceScores";
+import { callAiScheduler } from "./callAiScheduler";
 
-interface Appointment {
-  title: string
-  memo: string | null
-  preferStartTime: string // 'hh:mi'
-  preferEndTime: string
-  activityTime: number
-  startSearchDate: string // 'yyyy-mm-dd'
-  endSearchDate: string 
-}
+import { Appointment, Schedule, UserProcessedData, AiCandidate } from "../../type/appointmentTypes";
 
 export const createAppointment = async (
   groupId: number, 
   userId: number, // 이 API를 호출한 유저(creator)의 ID
   appointment: Appointment, 
-  members: number[], // 약속에 참여할 다른 멤버 ID 배열
-  prompt: string
+  members: number[] // 약속에 참여할 다른 멤버 ID 배열
 ) => {
   
   const { 
@@ -58,40 +52,54 @@ export const createAppointment = async (
 
   // b) allSchedules를 순회하며 Map에 일정을 채워넣기
   for (const schedule of allSchedules) {
-    if (schedulesMap.has(schedule.userId)) {
-      schedulesMap.get(schedule.userId)!.push(schedule);
+    // DB에서 온 schedule.userId는 보통 string(bigint)이므로 number로 변환
+    const sUserId = Number(schedule.userId);
+    
+    if (schedulesMap.has(sUserId)) {
+      schedulesMap.get(sUserId)!.push(schedule);
     }
   }
 
-  // 5. [다음 단계] 유저별 빈 시간 및 선호도 계산 로직
-  // 예시:
-  /*
-  const allUsersData = [];
-  for (const [userIdString, userSchedules] of schedulesMap.entries()) {
+  const usersDataForAI: UserProcessedData[] = [];
+
+  for (const [uId, userSchedules] of schedulesMap.entries()) {
     
-    // (1) 빈 시간 계산
+    // (A) 빈 시간대 계산
     const freeSlots = calculateFreeSlots(
-      userSchedules, // 이미 정렬되어 있음 (fetchAllSchedulesForUsers에서)
+      userSchedules,
       searchStart,
-      searchEnd,
-      preferStartTime,
-      preferEndTime
+      searchEnd
     );
 
-    // (2) 선호도 계산 (탐색 범위 데이터 재활용)
+    // (B) 선호도 점수 계산
     const preferenceScores = calculatePreferenceScores(userSchedules);
 
-    allUsersData.push({
-      userId: userIdString,
-      freeSlots,
-      preferenceScores
+    usersDataForAI.push({
+      userId: uId, // number 타입 유지
+      freeSlots: freeSlots,
+      preferenceScores: preferenceScores
     });
   }
-  */
 
   // 6. [다음 단계] AI API 호출...
-  // ...
+  let candidates: AiCandidate[] = [];
+
+  try {
+    candidates = await callAiScheduler(usersDataForAI, {
+      activityTime,
+      preferStartTime,
+      preferEndTime,
+      prompt
+    });
+    // console.log(`Gemini returned ${candidates.length} candidates.`);
+  } catch (err) {
+    console.error("Failed to get AI recommendations:", err);
+    // 실패 시 빈 배열 반환하거나 에러 처리
+    return { message: "AI processing failed", candidates: [] };
+  }
   
+  // 약속 및 약속 후보에 데이터 추가
+  // 알람 데이터 추가
 
   // TODO: 실제 약속 후보 반환
   return { message: "Schedules fetched successfully" }; 

@@ -1,40 +1,6 @@
 import { pool } from "../../config/db";
 
-// --- 1. 타입 정의 ---
-
-/**
- * DB에서 조회한 '수업' 정보 (camelCase)
- * 'time' -> 'hh:mi' (요청사항 반영)
- * 'date' -> 'yyyy-mm-dd' (요청사항 반영)
- */
-interface LectureFromDB {
-  id: number;
-  userId: number;
-  startTime: string;   // 'hh:mi'
-  endTime: string;     // 'hh:mi'
-  dayOfWeek: number;   // 0(월) ~ 6(일) (요청사항 반영)
-  repeatStart: string; // 'yyyy-mm-dd'
-  repeatEnd: string;   // 'yyyy-mm-dd'
-}
-
-/**
- * DB에서 조회한 '개인/그룹 일정' 정보 (camelCase)
- * 'timestamptz' -> Date 객체
- */
-interface BaseScheduleFromDB {
-  userId: number;
-  startTime: Date;
-  endTime: Date;
-}
-
-/**
- * 모든 일정을 통일시킬 표준 형식
- */
-export interface Schedule {
-  userId: number;
-  startTime: Date; // Full ISO Date 객체 (UTC 기준)
-  endTime: Date;   // Full ISO Date 객체 (UTC 기준)
-}
+import { Schedule, BaseScheduleFromDB, LectureFromDB } from "../../type/appointmentTypes";
 
 // --- 2. 메인 로직 함수 (Exported) ---
 

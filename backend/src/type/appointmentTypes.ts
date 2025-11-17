@@ -1,0 +1,62 @@
+export interface Appointment {
+  title: string
+  memo: string | null
+  preferStartTime: string // 'hh:mi'
+  preferEndTime: string
+  activityTime: number
+  startSearchDate: string // 'yyyy-mm-dd'
+  endSearchDate: string 
+}
+
+/**
+ * DB에서 조회한 '수업' 정보 (camelCase)
+ * 'time' -> 'hh:mi' (요청사항 반영)
+ * 'date' -> 'yyyy-mm-dd' (요청사항 반영)
+ */
+export interface LectureFromDB {
+  id: number;
+  userId: number;
+  startTime: string;   // 'hh:mi'
+  endTime: string;     // 'hh:mi'
+  dayOfWeek: number;   // 0(월) ~ 6(일) (요청사항 반영)
+  repeatStart: string; // 'yyyy-mm-dd'
+  repeatEnd: string;   // 'yyyy-mm-dd'
+}
+
+/**
+ * DB에서 조회한 '개인/그룹 일정' 정보 (camelCase)
+ * 'timestamptz' -> Date 객체
+ */
+export interface BaseScheduleFromDB {
+  userId: number;
+  startTime: Date;
+  endTime: Date;
+}
+
+/**
+ * 모든 일정을 통일시킬 표준 형식
+ */
+export interface Schedule {
+  userId: number;
+  startTime: Date; // Full ISO Date 객체 (UTC 기준)
+  endTime: Date;   // Full ISO Date 객체 (UTC 기준)
+}
+
+export interface FreeSlot {
+  start: Date;
+  end: Date;
+}
+
+export interface UserProcessedData {
+  userId: number;
+  freeSlots: { start: Date; end: Date }[];
+  preferenceScores: Record<number, number>;
+}
+
+//  AI가 반환할 데이터 타입
+export interface AiCandidate {
+  startTime: string; // ISO 8601
+  endTime: string;   // ISO 8601
+  reason: string;    // 추천 이유 (한국어)
+}
+
