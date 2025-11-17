@@ -5,6 +5,7 @@ import { fetchAllSchedulesForUsers } from './fetchAllSchedulesForUsers';
 import { calculateFreeSlots } from './calculateFreeSlots';
 import { calculatePreferenceScores } from "./calculatePreferenceScores";
 import { callAiScheduler } from "./callAiScheduler";
+import { saveAppointmentData } from "./saveAppointmentData";
 
 import { Appointment, Schedule, UserProcessedData, AiCandidate } from "../../type/appointmentTypes";
 
@@ -12,7 +13,8 @@ export const createAppointment = async (
   groupId: number, 
   userId: number, // 이 API를 호출한 유저(creator)의 ID
   appointment: Appointment, 
-  members: number[] // 약속에 참여할 다른 멤버 ID 배열
+  members: number[], // 약속에 참여할 다른 멤버 ID 배열
+  prompt: string // 사용자 추가 요청사항
 ) => {
   
   const { 
@@ -98,9 +100,33 @@ export const createAppointment = async (
     return { message: "AI processing failed", candidates: [] };
   }
   
-  // 약속 및 약속 후보에 데이터 추가
-  // 알람 데이터 추가
+  // 6. [DB 저장 - 트랜잭션]
+  const client = await pool.connect();
+  
+  try {
+    await client.query('BEGIN');
 
-  // TODO: 실제 약속 후보 반환
-  return { message: "Schedules fetched successfully" }; 
+    // (수정된 헬퍼 함수 호출) 반환값을 변수에 저장
+    const savedCandidates = await saveAppointmentData(client, {
+      groupId,
+      creatorId: userId,
+      title,
+      memo,
+      candidates // AI가 준 후보들 (reason 포함됨)
+    });
+
+    await client.query('COMMIT');
+    
+    console.log("Appointment and candidates saved successfully.");
+    
+    // 7. 프론트엔드 반환 
+    return savedCandidates; // [ { candidateId, startTime, endTime, dayOfWeek, reason } ]
+
+  } catch (error) {
+    await client.query('ROLLBACK');
+    console.error("Transaction Failed:", error);
+    throw new Error("Failed to save appointment data");
+  } finally {
+    client.release();
+  }
 };

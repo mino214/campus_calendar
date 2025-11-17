@@ -9,7 +9,7 @@ import *  as appointmentService from '../../service/appointment';
 export const createAppointment = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { groupId } = req.params;
-    const { appointment, members } = req.body;
+    const { appointment, members, prompt } = req.body;
     
     const userId = req.userId;
     
@@ -22,7 +22,8 @@ export const createAppointment = async (req: AuthenticatedRequest, res: Response
       parseInt(groupId),
       userId,
       appointment,
-      members
+      members,
+      prompt
     );
 
     res.status(200).json(candidates);

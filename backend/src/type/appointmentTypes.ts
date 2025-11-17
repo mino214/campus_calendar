@@ -60,3 +60,19 @@ export interface AiCandidate {
   reason: string;    // 추천 이유 (한국어)
 }
 
+// 프론트엔드로 반환할 최종 후보 데이터 타입
+export interface SavedCandidate {
+  candidateId: number;
+  startTime: Date | string; // ISO string or Date object
+  endTime: Date | string;   // ISO string or Date object
+  dayOfWeek: number;
+  reason: string;
+}
+
+export interface SaveDataParams {
+  groupId: number;
+  creatorId: number;
+  title: string;
+  memo: string | null;
+  candidates: AiCandidate[]; // AI 서비스에서 정의한 타입 (reason 포함)
+}
