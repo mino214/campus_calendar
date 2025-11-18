@@ -1,11 +1,12 @@
 import { pool } from "../../config/db";
 
 // [중요] 이전 단계에서 작성한 일정 조회 함수를 import 합니다.
-import { fetchAllSchedulesForUsers } from './fetchAllSchedulesForUsers';
-import { calculateFreeSlots } from './calculateFreeSlots';
-import { calculatePreferenceScores } from "./calculatePreferenceScores";
-import { callAiScheduler } from "./callAiScheduler";
-import { saveAppointmentData } from "./saveAppointmentData";
+import { fetchAllSchedulesForUsers } from './recommendTime/fetchAllSchedulesForUsers';
+import { calculateFreeSlots } from './recommendTime/calculateFreeSlots';
+import { calculatePreferenceScores } from "./recommendTime/calculatePreferenceScores";
+import { callAiScheduler } from "./recommendTime/callAiScheduler";
+import { saveAppointmentData } from "./recommendTime/saveAppointmentData";
+
 
 import { Appointment, Schedule, UserProcessedData, AiCandidate } from "../../type/appointmentTypes";
 

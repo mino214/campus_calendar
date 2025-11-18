@@ -1,4 +1,4 @@
-import { Schedule } from "../../type/appointmentTypes";
+import { Schedule } from "../../../type/appointmentTypes";
 
 export const calculatePreferenceScores = (userSchedules: Schedule[]): Record<number, number> => {
   // 0~23시의 점수를 저장할 객체 초기화

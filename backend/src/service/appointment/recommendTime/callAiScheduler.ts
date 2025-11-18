@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI, SchemaType, Schema } from "@google/generative-ai";
 import 'dotenv/config';
 
-import { AiCandidate } from "../../type/appointmentTypes";
+import { AiCandidate } from "../../../type/appointmentTypes";
 
 // 1. Gemini 클라이언트 설정
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");

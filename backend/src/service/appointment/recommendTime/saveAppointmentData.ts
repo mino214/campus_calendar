@@ -1,5 +1,5 @@
 import { PoolClient } from "pg";
-import { SavedCandidate, SaveDataParams } from "../../type/appointmentTypes";
+import { SavedCandidate, SaveDataParams } from "../../../type/appointmentTypes";
 
 export const saveAppointmentData = async (
   client: PoolClient, 

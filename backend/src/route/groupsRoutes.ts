@@ -110,4 +110,17 @@ router.post(
   appointmentController.createAppointment
 );
 
+// 약속 상세 및 후보 조회 라우터
+router.get(
+  '/groups/:groupId/appointments/:appointmentId', 
+  validateToken,
+  appointmentController.getAppointmentDetails);
+
+// 약속 삭제 라우터
+router.delete(
+  '/groups/:groupId/appointments/:appointmentId', 
+  validateToken, 
+  appointmentController.deleteAppointment
+);
+
 export {router as groupsRouter};

@@ -1,6 +1,6 @@
-import { pool } from "../../config/db";
+import { pool } from "../../../config/db";
 
-import { Schedule, BaseScheduleFromDB, LectureFromDB } from "../../type/appointmentTypes";
+import { Schedule, BaseScheduleFromDB, LectureFromDB } from "../../../type/appointmentTypes";
 
 // --- 2. 메인 로직 함수 (Exported) ---
 

@@ -1,4 +1,4 @@
-import { FreeSlot, Schedule } from "../../type/appointmentTypes";
+import { FreeSlot, Schedule } from "../../../type/appointmentTypes";
 
 /**
  * 특정 유저의 일정 배열을 받아, 탐색 기간 내의 빈 시간대(FreeSlot) 목록을 반환합니다.

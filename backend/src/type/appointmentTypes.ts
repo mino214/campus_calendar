@@ -76,3 +76,25 @@ export interface SaveDataParams {
   memo: string | null;
   candidates: AiCandidate[]; // AI 서비스에서 정의한 타입 (reason 포함)
 }
+
+// --- 타입 정의 (응답용) ---
+export interface AppointmentDetailResponse {
+  appointment: {
+    title: string;
+    memo: string | null;
+    creatorId: number;
+    creatorName: string;
+  };
+  candidates: {
+    id: number;
+    startTime: Date; // 또는 string (ISO)
+    endTime: Date;   // 또는 string (ISO)
+    dayOfWeek: number;
+  }[];
+}
+
+// 서비스 반환 타입
+export interface DeleteResult {
+  success: boolean;
+  error?: 'NOT_FOUND' | 'FORBIDDEN' | 'DB_ERROR';
+}
