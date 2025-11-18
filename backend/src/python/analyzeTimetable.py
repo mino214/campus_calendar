@@ -10,7 +10,7 @@ import sys
 # 스크립트 파일(__file__)의 현재 실제 경로를 가져옴
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__)) 
 # 스크립트가 있는 폴더(SCRIPT_DIR)와 .json 파일 이름을 합쳐서 절대 경로 생성
-KEY_PATH = os.path.join(SCRIPT_DIR, "elegant-gearing-386011-58ce4b78b6b8.json")
+KEY_PATH = os.path.join(SCRIPT_DIR, "analysis_key.json")
 
 def get_text_from_cropped_image(image_bytes, client):
     """잘라낸 이미지 조각(bytes)을 받아 텍스트를 반환하는 도우미 함수"""
