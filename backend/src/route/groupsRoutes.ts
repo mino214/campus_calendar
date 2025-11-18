@@ -106,21 +106,21 @@ router.delete(
 router.get(
   '/:groupId/appointments/:appointmentId/vote/me',
   validateToken,
-  groupController.getMyVoteForAppointment
+  appointmentController.getMyVoteForAppointment
 );
 
 // POST /groups/:groupId/appointments/:appointmentId/vote
 router.post(
   '/:groupId/appointments/:appointmentId/vote',
   validateToken,
-  groupController.voteForAppointmentCandidate
+  appointmentController.voteForAppointmentCandidate
 );
 
 // GET /groups/:groupId/appointments/:appointmentId/vote/count
 router.get(
   '/:groupId/appointments/:appointmentId/vote/count',
   validateToken,
-  groupController.getAppointmentVoteCounts
+  appointmentController.getAppointmentVoteCounts
 );
 
 // GET /groups/:groupId/alarms
@@ -142,6 +142,8 @@ router.post(
   '/:groupId/notice',
   validateToken,
   groupController.updateGroupNotice
+);
+
 // ㅡㅡ 약속 ㅡㅡ
 // POST /groups/:groupId/appointments
 router.post(

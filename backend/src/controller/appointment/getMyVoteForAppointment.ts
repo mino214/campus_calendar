@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
-import { AuthenticatedRequest } from '../../../type/requestTypes';
-import * as groupService from '../../../service/group';
+import { AuthenticatedRequest } from '../../type/requestTypes';
+import * as appointmentService from "../../service/appointment";
 
 /**
  * 사용자가 특정 그룹의 특정 약속에 대해 투표한 내용을 조회하는 컨트롤러 함수
@@ -19,7 +19,7 @@ export const getMyVoteForAppointment = async (req: AuthenticatedRequest, res: Re
     }
 
     // 서비스 함수를 호출하여 사용자의 투표 내용을 가져옵니다.
-    const candidateId = await groupService.getMyVoteForAppointment(
+    const candidateId = await appointmentService.getMyVoteForAppointment(
       userId,
       Number(groupId),
       Number(appointmentId)
