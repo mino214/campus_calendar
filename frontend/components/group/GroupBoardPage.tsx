@@ -15,19 +15,42 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons as Icon } from "@expo/vector-icons";
 
-import { fetchComments, createComment } from "../../api/groupApi";
+import {
+  fetchComments,
+  createComment,
+  updateComment,
+  deleteComment,
+} from "../../api/groupApi";
+import { fetchCurrentUser } from "../../api/userApi";
 import type { GroupComment } from "../../api/types";
 
-const { width } = Dimensions.get("window");
 const SIDE_PAD = 16;
 
 export default function GroupBoardPage({ route, navigation }: any) {
-  const group =
-    route?.params?.group;
+  const group = route?.params?.group;
 
   const [comments, setComments] = useState<GroupComment[]>([]);
   const [loading, setLoading] = useState(false);
   const [input, setInput] = useState("");
+
+  // 로그인 유저 ID
+  const [myId, setMyId] = useState<number | null>(null);
+
+  // 수정 상태
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingText, setEditingText] = useState("");
+
+  useEffect(() => {
+    const loadMyInfo = async () => {
+      try {
+        const me = await fetchCurrentUser();
+        setMyId(me.userId);
+      } catch (e) {
+        console.warn("내 정보 불러오기 실패", e);
+      }
+    };
+    loadMyInfo();
+  }, []);
 
   const loadComments = async () => {
     try {
@@ -45,22 +68,43 @@ export default function GroupBoardPage({ route, navigation }: any) {
     loadComments();
   }, []);
 
-
   // 댓글 작성
-
   const handleSend = async () => {
     if (!input.trim()) return;
 
     try {
       await createComment(group.groupId, input.trim());
       setInput("");
-      loadComments(); // 새로고침
+      loadComments();
     } catch (e) {
       console.warn("댓글 작성 실패", e);
     }
   };
 
-  // 첫 글자 색깔칩
+  // 댓글 수정 완료
+  const handleCommentsUpdate = async () => {
+    if (!editingId) return;
+
+    try {
+      await updateComment(group.groupId, editingId, editingText+"\n(수정됨)");
+      setEditingId(null);
+      setEditingText("");
+      loadComments();
+    } catch (e) {
+      console.warn("댓글 수정 실패", e);
+    }
+  };
+
+  // 댓글 삭제
+  const handleCommentsDelete = async (id: number) => {
+    try {
+      await deleteComment(group.groupId, id);
+      loadComments();
+    } catch (e) {
+      console.warn("댓글 삭제 실패", e);
+    }
+  };
+
   const getColor = (name: string) => {
     const colors = ["#4CC9A6", "#F26B6B", "#F2C64D", "#B388FF", "#6DA8FF"];
     let idx = (name.charCodeAt(0) + name.length) % colors.length;
@@ -89,30 +133,79 @@ export default function GroupBoardPage({ route, navigation }: any) {
           <View style={styles.boardCard}>
             {comments.map((c) => (
               <View key={c.id} style={styles.postItem}>
+
+                {/* 아이콘 */}
                 <View
                   style={[styles.postIcon, { backgroundColor: getColor(c.userName) }]}
                 >
                   <Text style={styles.postIconText}>{getInitial(c.userName)}</Text>
                 </View>
 
-                <Text style={styles.postText}>
-                  <Text style={styles.postAuthor}>{c.userName}</Text>
-                  <Text style={styles.postSep}> : </Text>
-                  {c.content}
-                </Text>
+                {/* 댓글 내용 */}
+                <View style={{ flex: 1 }}>
+                  {editingId === c.id ? (
+                    <>
+                      <Text style={styles.postAuthor}>{c.userName}</Text>
+                      <TextInput
+                        value={editingText}
+                        onChangeText={setEditingText}
+                        style={styles.editInput}
+                        multiline
+                      />
+
+                      <View style={styles.editButtons}>
+                        <TouchableOpacity
+                          onPress={handleCommentsUpdate}
+                          style={[styles.btnSmall, { backgroundColor: "#3182F6" }]}
+                        >
+                          <Text style={{ color: "#fff" }}>완료</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                          onPress={() => setEditingId(null)}
+                          style={[styles.btnSmall, { backgroundColor: "#ccc" }]}
+                        >
+                          <Text>취소</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </>
+                  ) : (
+                    <Text style={styles.postText}>
+                      <Text style={styles.postAuthor}>{c.userName}</Text>
+                      <Text style={styles.postSep}> : </Text>
+                      {c.content}
+                    </Text>
+                  )}
+                </View>
+
+                {/* 수정 삭제 버튼 */}
+                {c.userId === myId && editingId !== c.id && (
+                  <View style={styles.actionCol}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setEditingId(c.id);
+                        setEditingText(c.content);
+                      }}
+                      style={styles.actionBtn}
+                    >
+                      <Icon name="pencil" size={18} color="#666" />
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      onPress={() => handleCommentsDelete(c.id)}
+                      style={styles.actionBtn}
+                    >
+                      <Icon name="trash-outline" size={18} color="#ff4444" />
+                    </TouchableOpacity>
+                  </View>
+                )}
               </View>
             ))}
-
-            {comments.length === 0 && !loading && (
-              <Text style={{ textAlign: "center", padding: 20, color: "#777" }}>
-                아직 댓글이 없습니다.
-              </Text>
-            )}
           </View>
         </ScrollView>
       </View>
 
-      {/* 하단 입력창 */}
+      {/* 입력창 */}
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         keyboardVerticalOffset={80}
@@ -126,7 +219,6 @@ export default function GroupBoardPage({ route, navigation }: any) {
               style={styles.input}
               placeholderTextColor="#9A9AA0"
             />
-
             <TouchableOpacity style={styles.sendBtn} onPress={handleSend}>
               <Icon name="paper-plane-outline" size={22} color="#3182F6" />
             </TouchableOpacity>
@@ -159,7 +251,7 @@ export default function GroupBoardPage({ route, navigation }: any) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#fff" },
-  
+
   avatarImgBig: {
     width: 110,
     height: 110,
@@ -183,7 +275,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   avatarBigText: { color: "#000", fontWeight: "800", fontSize: 56 },
-  heroTitle: { fontSize: 18, color: "#111", fontWeight: "600", marginTop: 6 },
+  heroTitle: { fontSize: 18, fontWeight: "600", marginTop: 6 },
 
   centerArea: { flex: 1 },
   scroll: { flex: 1, marginTop: 30 },
@@ -201,13 +293,14 @@ const styles = StyleSheet.create({
 
   postItem: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     backgroundColor: "#F3F3F3",
     paddingVertical: 9,
     paddingHorizontal: 12,
     borderRadius: 12,
     marginVertical: 7,
   },
+
   postIcon: {
     width: 34,
     height: 34,
@@ -218,9 +311,37 @@ const styles = StyleSheet.create({
   },
   postIconText: { color: "#fff", fontWeight: "800" },
 
-  postText: { flex: 1, color: "#333", fontSize: 14 },
+  postText: { flex: 1, fontSize: 14, color: "#333" },
   postAuthor: { fontWeight: "700", color: "#2d2d2d" },
   postSep: { color: "#777" },
+
+  actionCol: {
+    flexDirection: "row",
+    marginLeft: 6,
+  },
+  actionBtn: {
+    padding: 6,
+  },
+
+  editInput: {
+    borderWidth: 1,
+    borderColor: "#ccc",
+    padding: 6,
+    borderRadius: 6,
+    marginTop: 4,
+    marginBottom: 6,
+  },
+
+  editButtons: {
+    flexDirection: "row",
+    gap: 10,
+  },
+
+  btnSmall: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+  },
 
   bottomFixed: {
     backgroundColor: "#fff",
@@ -248,7 +369,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#F1F2F5",
     padding: 6,
     borderRadius: 24,
-    alignItems: "center",
   },
   segBtn: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 18 },
   segBtnActive: { backgroundColor: "#3182F6" },
