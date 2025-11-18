@@ -17,7 +17,6 @@ const PALETTE = ["#22c55e", "#ef4444", "#f59e0b", "#a855f7", "#3b82f6", "#10b981
 const initialOf = (name: string) => (name?.trim()?.[0] ?? "").toUpperCase();
 
 type Props = { navigation: any };
-
 export default function FriendsList({ navigation }: Props) {
   const insets = useSafeAreaInsets();
 
@@ -40,8 +39,8 @@ export default function FriendsList({ navigation }: Props) {
     })();
   }, []);
 
-  const onPressItem = (id: number) => {
-    // navigation.navigate("FriendDetail", { id })
+  const onPressItem = (id: number, nickname : String) => {
+    navigation.navigate("FriendTimetableScreen", { id, nickname});
   };
 
   // 삭제 확인 후 삭제
@@ -95,7 +94,7 @@ export default function FriendsList({ navigation }: Props) {
               <Pressable
                 android_ripple={{ color: "#e5e7eb" }}
                 style={styles.card}
-                onPress={() => onPressItem(item.friendId)}
+                onPress={() => onPressItem(item.friendId, item.nickname)}
               >
                 {/* 아바타 */}
                 <View style={[styles.avatar, { backgroundColor: bg }]}>
@@ -139,7 +138,7 @@ export default function FriendsList({ navigation }: Props) {
           <Icon name="people-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>친구</Text>
         </TouchableOpacity>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate("GroupMain")}>
           <Icon name="person-add-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>그룹</Text>
         </TouchableOpacity>

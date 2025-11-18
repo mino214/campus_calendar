@@ -11,3 +11,6 @@ export const API_BASE_URL =
 
 // frontend/config/env.ts
 export const API_BASE_URL = 'https://e1758350-beda-4978-9397-4a9651e415eb.mock.pstmn.io';
+
+// 앞으로는 apidClient.ts에 직접 넣지 않고 여기서만 건들자
+export const BASE_URL = 'http://172.30.1.92:3000'; // 로컬 서버 주소

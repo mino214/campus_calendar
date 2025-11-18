@@ -1,4 +1,3 @@
-// GroupFix.tsx
 import React, { useState } from "react";
 import {
   View,
@@ -8,15 +7,21 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
+  Image,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import * as ImagePicker from "expo-image-picker";
+import { Ionicons as Icon } from "@expo/vector-icons";
 
+import { updateGroup } from "../../api/groupApi";
+
+// 타입 정의
 type Group = {
-  id?: number;
-  name: string;
-  initial?: string;
-  color?: string;
-  desc?: string;
+  groupId: number;
+  groupName: string;
+  profileImage?: string | null;
+  description?: string | null;
 };
 
 type Props = {
@@ -29,30 +34,59 @@ type Props = {
 };
 
 export default function GroupFix({ navigation, route }: Props) {
-  const group: Group =
-    route?.params?.group ?? ({
-      name: "그룹 이름",
-      initial: "G",
-      color: "#4CC9A6",
-      desc: "",
-    } as Group);
+  const group = route?.params?.group;
 
-  const [groupName, setGroupName] = useState(group.name || "");
-  const [groupDesc, setGroupDesc] = useState(group.desc || "");
+  if (!group) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <Text>잘못된 접근입니다.</Text>
+      </SafeAreaView>
+    );
+  }
 
-  const handleFinish = () => {
-    // TODO: 서버로 수정 내용 전송 후, 이전 화면으로 결과 전달
-    // 예) navigation.navigate("GroupMain", { updatedGroup: { ...group, name: groupName, desc: groupDesc } });
-    navigation.goBack();
+  const [groupName, setGroupName] = useState(group.groupName);
+  const [groupDesc, setGroupDesc] = useState(group.description ?? "");
+  const [profileImage, setProfileImage] = useState<string | null>(
+    group.profileImage ?? null
+  );
+
+  /** 이미지 선택 */
+  const pickImage = async () => {
+    const result: any = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+    });
+
+    if (!result.canceled) {
+      setProfileImage(result.assets[0].uri);
+    }
   };
 
-  const handleChangeProfileImage = () => {
-    // TODO: 이미지 선택 로직
-    // 예) 이미지 피커 열기
-  };
+  /** 그룹 수정 */
+  const handleFinish = async () => {
+    try {
+      await updateGroup(
+        group.groupId,
+        groupName,
+        groupDesc,
+        profileImage ?? null
+      );
 
-  const handleChangeProfileBg = () => {
-    // TODO: 배경색/배경사진 변경 로직
+      Alert.alert("수정 완료", "그룹 정보가 수정되었습니다!", [
+        {
+          text: "확인",
+          onPress: () => navigation.reset({
+            index: 0,
+            routes: [{ name: "GroupMain" }],
+          }),
+        },
+      ]);
+    } catch (e) {
+      console.warn("그룹 수정 실패", e);
+      Alert.alert("오류", "그룹 수정 중 문제가 발생했습니다.");
+    }
   };
 
   return (
@@ -61,51 +95,38 @@ export default function GroupFix({ navigation, route }: Props) {
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        {/* 상단 back 버튼 */}
-        <View style={styles.backArea}>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-          >
-            <Text style={styles.backText}>back</Text>
+        {/* 상단 header */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={8}>
+            <Icon name="chevron-back" size={26} color="#000" />
           </TouchableOpacity>
+          <View style={{ width: 26 }} />
         </View>
 
-        {/* 내용 영역 */}
+        {/* 내용 */}
         <View style={styles.content}>
-          {/* 제목 */}
           <Text style={styles.title}>그룹 수정</Text>
 
-          {/* 프로필 영역 */}
+          {/* 프로필 이미지 */}
           <View style={styles.profileArea}>
-            <View
-              style={[
-                styles.profileCircle,
-                { backgroundColor: group.color || "#D4F5EC" },
-              ]}
-            >
-              <Text style={styles.profileInitial}>
-                {(group.initial && group.initial[0]) || "G"}
-              </Text>
-            </View>
-
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={handleChangeProfileImage}
-            >
-              <Text style={styles.profileActionText}>프로필 사진 변경</Text>
+            <TouchableOpacity onPress={pickImage} activeOpacity={0.8}>
+              {profileImage ? (
+                <Image source={{ uri: profileImage }} style={styles.profileImg} />
+              ) : (
+                <View style={styles.profileCircle}>
+                  <Text style={styles.profileInitial}>
+                    {groupName.trim()[0]?.toUpperCase() ?? "G"}
+                  </Text>
+                </View>
+              )}
             </TouchableOpacity>
 
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={handleChangeProfileBg}
-            >
-              <Text style={styles.profileActionText}>프로필 배경 변경</Text>
+            <TouchableOpacity onPress={pickImage} activeOpacity={0.8}>
+              <Text style={styles.profileActionText}>프로필 사진 변경</Text>
             </TouchableOpacity>
           </View>
 
-          {/* 그룹 이름 입력 */}
+          {/* 그룹 이름 */}
           <View style={styles.inputBox}>
             <TextInput
               value={groupName}
@@ -116,12 +137,12 @@ export default function GroupFix({ navigation, route }: Props) {
             />
           </View>
 
-          {/* 그룹 설명 입력 */}
+          {/* 그룹 설명 */}
           <View style={styles.textAreaBox}>
             <TextInput
               value={groupDesc}
               onChangeText={setGroupDesc}
-              placeholder="그룹에 대해 알려주세요."
+              placeholder="그룹 설명 입력"
               placeholderTextColor="#C9C9CC"
               style={styles.textAreaText}
               multiline
@@ -149,24 +170,14 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
   },
 
-  /* 상단 back 영역 */
-  backArea: {
-    paddingTop: 12,
-    paddingHorizontal: 32,
-  },
-  backButton: {
-    paddingHorizontal: 22,
-    paddingVertical: 8,
-    borderRadius: 999,
-    backgroundColor: "#E5E5EA",
-    alignSelf: "flex-start",
-  },
-  backText: {
-    fontSize: 13,
-    color: "#555555",
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    paddingVertical: 12,
   },
 
-  /* 컨텐츠 영역 */
   content: {
     flex: 1,
     alignItems: "center",
@@ -174,43 +185,47 @@ const styles = StyleSheet.create({
 
   title: {
     fontSize: 28,
-    lineHeight: 36,
-    fontWeight: "500",
-    color: "#333333",
-    textAlign: "center",
     marginTop: 40,
     marginBottom: 24,
+    color: "#333333",
+    fontWeight: "500",
   },
 
-  /* 프로필 카드 영역 */
   profileArea: {
     width: "100%",
-    paddingVertical: 40,
-    marginBottom: 32,
-    backgroundColor: "#E9FCF7", // 연한 청록 배경
+    paddingVertical: 35,
     alignItems: "center",
   },
+
+  profileImg: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    marginBottom: 8,
+  },
+
   profileCircle: {
     width: 96,
     height: 96,
     borderRadius: 48,
+    backgroundColor: "#a855f7",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 16,
+    marginBottom: 8,
   },
+
   profileInitial: {
-    fontSize: 28,
+    color: "#fff",
+    fontSize: 32,
     fontWeight: "700",
-    color: "#ffffff",
   },
+
   profileActionText: {
     fontSize: 13,
-    color: "#666666",
-    marginTop: 4,
+    color: "#666",
     textDecorationLine: "underline",
   },
 
-  /* 그룹 이름 인풋 */
   inputBox: {
     width: "80%",
     height: 58,
@@ -225,7 +240,6 @@ const styles = StyleSheet.create({
     color: "#333333",
   },
 
-  /* 그룹 설명 인풋 */
   textAreaBox: {
     width: "80%",
     height: 150,
@@ -242,7 +256,6 @@ const styles = StyleSheet.create({
     color: "#333333",
   },
 
-  /* finish 버튼 */
   finishButton: {
     width: 140,
     height: 40,
@@ -253,8 +266,8 @@ const styles = StyleSheet.create({
     marginBottom: 40,
   },
   finishText: {
+    color: "#FFFFFF",
     fontSize: 15,
     fontWeight: "600",
-    color: "#FFFFFF",
   },
 });

@@ -1,22 +1,43 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  Image,
+  Alert,
+
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons as Icon } from "@expo/vector-icons";
 
+// API 불러오기
+import { fetchGroups} from "../../api/groupApi";
+import type { UserGroup } from "../../api/types";
+
 export default function GroupMain({ navigation }: any) {
-  const groups = [
-    { id: 1, name: "RUST를 사랑하는 모임", initial: "R", color: "#4CC9A6" },
-    { id: 2, name: "A 프로젝트 팀플", initial: "A", color: "#F26B6B" },
-    { id: 3, name: "독서 모임", initial: " ", color: "#F2C64D" },
-    { id: 4, name: "C언어 조별과제", initial: "C", color: "#B388FF" },
-    { id: 5, name: "캡스톤 프로젝트", initial: " ", color: "#6DA8FF" },
-  ];
+
+  // 서버에서 가져온 그룹 목록 상태
+  const [data, setData] = useState<UserGroup[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  // 처음 마운트될 때 그룹 목록 불러오기
+  useEffect(() => {
+    (async () => {
+      try {
+        setLoading(true);
+        const groups = await fetchGroups();
+        setData(groups);
+        console.log("그룹 목록 불러오기 성공", groups);
+      } catch (e) {
+        console.warn("그룹 목록 불러오기 실패", e);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -30,34 +51,58 @@ export default function GroupMain({ navigation }: any) {
       {/* 화면 가운데 콘텐츠 */}
       <ScrollView contentContainerStyle={styles.contentContainer}>
         <View style={styles.groupContainer}>
-            <View style={styles.groupList}>
-          {groups.map((g) => (
-            <TouchableOpacity
-            key={g.id} activeOpacity={0.85} style={styles.groupItem}
-            onPress={() => navigation.navigate("GroupDetailPage", {group: g})}
-            >
-              {/* 왼쪽: 아이콘 + 이름 */}
-              <View style={styles.groupLeft}>
-                <View style={[styles.groupIcon, { backgroundColor: g.color }]}>
-                  <Text style={styles.groupIconText}>{g.initial || "·"}</Text>
-                </View>
-                <Text style={styles.groupName}>{g.name}</Text>
-              </View>
+          <View style={styles.groupList}>
 
-              {/* 오른쪽: 수정 버튼 */}
+            {data.length === 0 && (
+              <View style={{ alignItems: "center", paddingVertical: 40 }}>
+                <Text style={{ fontSize: 16, color: "#555", fontWeight: "600" }}>
+                  속한 그룹이 없어요
+                </Text>
+                <Text style={{ fontSize: 13, color: "#888", marginTop: 4 }}>
+                  새로운 그룹을 만들거나 참여해보세요!
+                </Text>
+              </View>
+            )}
+
+            {data.map((g) => (
               <TouchableOpacity
-              onPress={() => navigation.navigate('GroupFix')}
-              style={styles.editButton}>
-                <Text style={styles.editButtonText}>수정</Text>
+                key={g.groupId} activeOpacity={0.85} style={styles.groupItem}
+                onPress={() => navigation.navigate("GroupDetailPage", { group: g })}
+              >
+                {/* 왼쪽: 아이콘 + 이름 */}
+                <View style={styles.groupLeft}>
+
+                  {g.profileImage ? (
+                    // 버에서 받은 이미지가 있는 경우 (우선 표시)
+                    <Image
+                      source={{ uri: g.profileImage }}
+                      style={styles.groupIconImage}
+                    />
+                  ) : (
+                    // 이미지 없으면 기존 더미 이미지 표시
+                    <Image
+                      source={require("../../assets/images/dummy_profile.png")}
+                      style={styles.groupIconImage}
+                    />
+                  )}
+
+                  <Text style={styles.groupName}>{g.groupName}</Text>
+                </View>
+
+                {/* 오른쪽: 수정 버튼 */}
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('GroupFix', { group: g })}
+                  style={styles.editButton}>
+                  <Text style={styles.editButtonText}>수정</Text>
+                </TouchableOpacity>
               </TouchableOpacity>
-            </TouchableOpacity>
-          ))}
+            ))}
           </View>
 
           {/* 하단 "그룹 생성" 버튼 */}
           <TouchableOpacity
-          onPress={() => navigation.navigate('GroupMakePage1') }
-          style={styles.createButton}>
+            onPress={() => navigation.navigate('GroupMakePage1')}
+            style={styles.createButton}>
             <Text style={styles.createButtonText}>그룹 생성</Text>
           </TouchableOpacity>
         </View>
@@ -65,11 +110,11 @@ export default function GroupMain({ navigation }: any) {
 
       {/* 하단 탭바 */}
       <View style={[styles.tabBar, { position: "absolute", bottom: 30, left: 0, right: 0 }]}>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate("FriendList")}>
           <Icon name="people-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>친구</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={()=> navigation.navigate("GroupMain")}>
+        <TouchableOpacity onPress={() => navigation.navigate("GroupMain")}>
           <Icon name="person-add-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}> 그룹</Text>
         </TouchableOpacity>
@@ -77,7 +122,7 @@ export default function GroupMain({ navigation }: any) {
           <Icon name="home-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>   홈</Text>
         </TouchableOpacity>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate("TimetableContainer")}>
           <Icon name="calendar-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>내시간표</Text>
         </TouchableOpacity>
@@ -99,7 +144,6 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: 35, fontWeight: "500", color: "#000" },
 
-  // ✅ 콘텐츠 영역
   contentContainer: {
     flexGrow: 1,
     justifyContent: "flex-start",
@@ -114,7 +158,7 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
     paddingHorizontal: 20,
     backgroundColor: "#fff",
-    marginBottom: 100, // ✅ 탭바 공간 확보
+    marginBottom: 100,
   },
 
   groupList: {
@@ -183,14 +227,20 @@ const styles = StyleSheet.create({
 
   // ✅ 하단 탭바
   tabBar: {
-      flexDirection: "row",
-      justifyContent: "space-around",
-      alignItems: "center",
-      borderTopWidth: 1,
-      borderColor: "#ddd",
-      paddingVertical: 10,
-    },
-    tabBarText: {
-      fontSize: 12, fontWeight: "500", color: "#000000"
-    },
+    flexDirection: "row",
+    justifyContent: "space-around",
+    alignItems: "center",
+    borderTopWidth: 1,
+    borderColor: "#ddd",
+    paddingVertical: 10,
+  },
+  tabBarText: {
+    fontSize: 12, fontWeight: "500", color: "#000000"
+  },
+
+  groupIconImage: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+  },
 });

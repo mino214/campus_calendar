@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons as Icon } from "@expo/vector-icons";
+import { fetchGroups, leaveGroup } from "../../api/groupApi";
 
 const HOUR_START = 9;
 const HOUR_END = 18;
@@ -16,8 +17,8 @@ const GRID_WIDTH = width - SIDE_PAD * 2;
 const COL_WIDTH = (GRID_WIDTH - COL_GAP * (NUM_COLS - 1)) / NUM_COLS;
 
 export default function GroupDetailPage({ route, navigation }: any) {
-  const group = route?.params?.group ?? { name: "그룹", initial: "R", color: "#4CC9A6" };
-  const [tab, setTab] = useState<"시간표" | "친구" | "게시판">("시간표");
+  const group = route?.params?.group;
+  const [tab, setTab] = useState<"시간표" | "멤버" | "게시판">("시간표");
 
   const events = useMemo(
     () => [
@@ -29,7 +30,7 @@ export default function GroupDetailPage({ route, navigation }: any) {
     []
   );
 
-  const handleGroupLeave = () => {
+  const handleGroupLeave = (groupId: number) => {
     Alert.alert(
       "그룹 나가기",
       "정말로 그룹을 나가시겠습니까?",
@@ -38,9 +39,19 @@ export default function GroupDetailPage({ route, navigation }: any) {
         {
           text: "나가기",
           style: "destructive",
-          onPress: () => {
-            // TODO: 실제 나가기 로직
-            // navigation.replace('GroupMain') 등
+          onPress: async () => {
+            try {
+              await leaveGroup(groupId);
+
+              Alert.alert("완료", "그룹에서 나갔습니다.");
+
+              // 그룹 상세 → 그룹 메인으로 이동
+              navigation.replace("GroupMain");
+
+            } catch (e) {
+              console.warn("탈퇴 실패", e);
+              Alert.alert("오류", "그룹에서 나가는데 실패했습니다.");
+            }
           },
         },
       ],
@@ -67,11 +78,11 @@ export default function GroupDetailPage({ route, navigation }: any) {
 
           <View style={styles.headerActions}>
             <TouchableOpacity style={styles.headerIconBtn}
-            onPress={() => navigation.navigate('GroupAlertPage')}>
+              onPress={() => navigation.navigate('GroupAlertPage')}>
               <Icon name="notifications-outline" size={26} color="#000" />
             </TouchableOpacity>
-            <TouchableOpacity style={styles.headerIconBtn} 
-            onPress={() => navigation.navigate('AppointmentCreate')}>
+            <TouchableOpacity style={styles.headerIconBtn}
+              onPress={() => navigation.navigate('AppointmentCreate')}>
               <Icon name="add-outline" size={28} color="#000" />
             </TouchableOpacity>
           </View>
@@ -114,7 +125,7 @@ export default function GroupDetailPage({ route, navigation }: any) {
               })}
             </View>
           </View>
-        ) : tab === "친구" ? (
+        ) : tab === "멤버" ? (
           <View style={styles.placeholderCard}>
             <Text style={styles.placeholderTitle}>그룹 친구</Text>
             <Text style={styles.placeholderSub}>여기에 그룹원 목록이 표시됩니다. (더미)</Text>
@@ -129,7 +140,7 @@ export default function GroupDetailPage({ route, navigation }: any) {
 
       {/* 3) 하단 고정 바 (스크롤과 분리) */}
       <View style={styles.bottomFixed}>
-        <TouchableOpacity onPress={handleGroupLeave}>
+        <TouchableOpacity onPress={() => handleGroupLeave(group.groupId)}>
           <Text style={styles.leaveLabel}>그룹 나가기</Text>
         </TouchableOpacity>
 
@@ -147,16 +158,16 @@ export default function GroupDetailPage({ route, navigation }: any) {
             onPress={() => navigation.navigate("GroupMembersPage", { group })}
             style={styles.segBtn}
           >
-            <Text style={styles.segText}>친구</Text>
+            <Text style={styles.segText}>멤버</Text>
           </TouchableOpacity>
 
           {/* 게시판 탭  */}
           <TouchableOpacity
-             onPress={() => navigation.navigate("GroupBoardPage", { group })}
-             style={styles.segBtn}
+            onPress={() => navigation.navigate("GroupBoardPage", { group })}
+            style={styles.segBtn}
           >
-             <Text style={styles.segText}>게시판</Text>
-        </TouchableOpacity>
+            <Text style={styles.segText}>게시판</Text>
+          </TouchableOpacity>
         </View>
 
       </View>

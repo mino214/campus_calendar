@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { StyleSheet, View, Text, Dimensions, TouchableOpacity } from 'react-native';
+import { StyleSheet, View, Text, Dimensions, TouchableOpacity, Image } from 'react-native';
 import PagerView from 'react-native-pager-view';
 import type { PagerViewOnPageSelectedEvent } from 'react-native-pager-view';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,6 +17,7 @@ import Entypo from '@expo/vector-icons/Entypo';
 
 import GridTimetable from './GridTimetable';
 import { Ionicons as Icon } from '@expo/vector-icons';
+import { fetchCurrentUser, fetchProfileImageUrl } from "../../api/userApi";
 
 // TODO: 코드 분리 및 리팩토링 필요
 // 아래 상단 네비게이션바 추가해줘야함
@@ -56,18 +57,38 @@ const WeekView = ({ startDate }: { startDate: Date }) => {
         ))}
       </View>
 
-{/* 그리드 주간 시간표 */}
-      <GridTimetable startDate={startDate}/>
+      {/* 그리드 주간 시간표 */}
+      <GridTimetable startDate={startDate} />
 
     </View>
   );
 };
 
 // 시간표 메인 페이지
-export default function TimetableScreen({ navigation } : any) {
+export default function TimetableScreen({ navigation }: any) {
   const pagerRef = useRef<PagerView>(null);
   const [weeks, setWeeks] = useState<Date[]>([]);
   const [currentDate, setCurrentDate] = useState(new Date());
+
+  // --- 유저 정보 관련 상태 (여기로 이동) ---
+  const [loginUserName, setLoginUserName] = useState<string | null>(null);
+  const [profileImage, setProfileImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const loadUserData = async () => {
+      try {
+        const user = await fetchCurrentUser();
+        setLoginUserName(user.nickname);
+
+        const imgUrl = await fetchProfileImageUrl();
+        setProfileImage(imgUrl);
+      } catch (e) {
+        console.log("유저 정보 로드 실패:", e);
+      }
+    };
+
+    loadUserData();
+  }, []);
 
   // 앱이 처음 로드될 때 이전 주, 현재 주, 다음 주를 설정
   useEffect(() => {
@@ -97,7 +118,7 @@ export default function TimetableScreen({ navigation } : any) {
       const firstWeekStartDate = weeks[0];
       const newPrevWeek = sub(firstWeekStartDate, { weeks: 1 });
       setWeeks((prevWeeks) => [newPrevWeek, ...prevWeeks]);
-      
+
       // 중요: 새로운 페이지가 앞에 추가되면 UI가 깜빡이지 않도록
       // 애니메이션 없이 현재 페이지를 새로운 인덱스(1)로 즉시 재설정합니다.
       pagerRef.current?.setPageWithoutAnimation(1);
@@ -117,17 +138,24 @@ export default function TimetableScreen({ navigation } : any) {
     <SafeAreaView style={styles.container}>
       <View style={styles.topHeader}>
 
-        <View style={styles.nicknameBox}>
-          <Text>aaa님의 캘린더</Text>
+        <View style={styles.userBox}>
+          <Image
+            source={{ uri: profileImage ?? "https://via.placeholder.com/150" }}
+            style={styles.userImg}
+          />
+
+          <Text style={styles.userNameText}>
+            {loginUserName ?? "사용자"}님의 캘린더
+          </Text>
         </View>
 
-        <TouchableOpacity 
-          style={styles.plusIcon} 
-          onPress = {() => navigation.navigate("AddSchedule")}>
+        <TouchableOpacity
+          style={styles.plusIcon}
+          onPress={() => navigation.navigate("AddSchedule")}>
 
           <Entypo name="plus" size={36} color="black" />
 
-        </TouchableOpacity> 
+        </TouchableOpacity>
       </View>
 
       <View style={styles.titleHeader}>
@@ -148,14 +176,14 @@ export default function TimetableScreen({ navigation } : any) {
           </View>
         ))}
       </PagerView>
-       {/* 하단 탭바 */}
+      {/* 하단 탭바 */}
       <View style={styles.tabBar}>
         <TouchableOpacity onPress={() => navigation.navigate("FriendsList")}>
           <Icon name="people-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>친구</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate("GroupMain")}>
           <Icon name="person-add-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}> 그룹</Text>
         </TouchableOpacity>
@@ -170,7 +198,7 @@ export default function TimetableScreen({ navigation } : any) {
           <Text style={styles.tabBarText}>내시간표</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate("SeeMorePage")}>
           <Icon name="menu-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>더보기</Text>
         </TouchableOpacity>
@@ -183,18 +211,18 @@ export default function TimetableScreen({ navigation } : any) {
 // --- 스타일 시트 ---
 const styles = StyleSheet.create({
   topHeader: {
-    height:SCREEN_HEIGHT/11, 
-    flexDirection: 'row', 
-    justifyContent: 'space-between', 
+    height: SCREEN_HEIGHT / 11,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center'
   },
   nicknameBox: {
-    height:SCREEN_HEIGHT/17, 
-    width:150, 
-    backgroundColor: '#F1F3F5', 
-    justifyContent: 'center', 
-    alignItems: 'center', 
-    marginLeft: 25, 
+    height: SCREEN_HEIGHT / 17,
+    width: 150,
+    backgroundColor: '#F1F3F5',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 25,
     borderRadius: 20,
     shadowOpacity: 0.1, // 그림자 투명도 (0에 가까울수록 연함)
     shadowRadius: 15,
@@ -208,7 +236,7 @@ const styles = StyleSheet.create({
     elevation: 8, // 안드로이드에서 그림자를 만드는 값 (클수록 진하고 넓어짐)
   },
   plusIcon: {
-    marginRight: 20, 
+    marginRight: 20,
     justifyContent: 'center'
   },
   container: {
@@ -238,7 +266,7 @@ const styles = StyleSheet.create({
     paddingLeft: 25
   },
   dayHeader: {
-    width: (SCREEN_WIDTH-25) / 7,
+    width: (SCREEN_WIDTH - 25) / 7,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -268,7 +296,7 @@ const styles = StyleSheet.create({
   otherMonthText: {
     color: '#aaa', // 현재 월이 아닌 날짜는 연하게 표시
   },
-    tabBar: {
+  tabBar: {
     flexDirection: "row",
     justifyContent: "space-around",
     alignItems: "center",
@@ -279,4 +307,30 @@ const styles = StyleSheet.create({
   tabBarText: {
     fontSize: 12, fontWeight: "500", color: "#000000"
   },
+  userBox: {
+  flexDirection: "row",
+  alignItems: "center",
+  marginLeft: 20,
+  backgroundColor: "#F1F3F5",
+  paddingHorizontal: 12,
+  paddingVertical: 6,
+  borderRadius: 20,
+  elevation: 4,
+  shadowColor: "#000",
+  shadowOpacity: 0.1,
+  shadowOffset: { width: 0, height: 3 },
+  shadowRadius: 6,
+},
+
+userImg: {
+  width: 32,
+  height: 32,
+  borderRadius: 16,
+  marginRight: 10,
+},
+
+userNameText: {
+  fontSize: 14,
+  fontWeight: "600",
+},
 });

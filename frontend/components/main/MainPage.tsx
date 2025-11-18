@@ -15,10 +15,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Calendar } from "react-native-calendars";
 import { Ionicons as Icon } from "@expo/vector-icons";
 
-// api 호출
-import type { DayScheduleItem } from "../../api/types";
 import { fetchCurrentUser, fetchProfileImageUrl } from "../../api/userApi";
-import { fetchDailySchedule } from "../../api/scheduleApi";
+
+import { fetchDailySchedule } from "../../api/scheduleApi/getScheduleApi"; 
+import type { DaySchedule } from "../../api/scheduleApi/getScheduleApi";;
 
 export default function MainPage({ navigation }: any) {
   const today = new Date();
@@ -32,26 +32,28 @@ export default function MainPage({ navigation }: any) {
   const [LoginUserName, setUser] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // 프로필 이미지 상태
+  
+  // 프로필 이미지 상태 (바꿔야함)
   const [profileImage, setProfileImage] = useState<{ uri: string }>({
     uri: "https://via.placeholder.com/150",
   });
 
   // --- 일정 관련 상태
-  const [items, setItems] = useState<DayScheduleItem[]>([]);
+  const [items, setItems] = useState<DaySchedule[]>([]);
   const [schedLoading, setSchedLoading] = useState(false);
   const [schedError, setSchedError] = useState<string | null>(null);
 
   // 카테고리 색상 매핑
-  const colorByCategory = (c: DayScheduleItem['category']) => {
-    switch (c) {
-      case 'lecture': return { bg: '#E3F2FD', dot: '#3F51B5', label: '수업' };
-      case 'group': return { bg: '#FFF3E0', dot: '#FB8C00', label: '그룹' };
-      case 'personal': return { bg: '#E8F5E9', dot: '#43A047', label: '개인' };
-      default: return { bg: '#EEEEEE', dot: '#9E9E9E', label: '기타' };
-    }
-  };
+  const colorByCategory = (c: DaySchedule['type']) => {
+  switch (c) {
+    case 'group':
+      return { bg: '#FFF3E0', dot: '#FB8C00', label: '그룹' };
+    case 'personal':
+      return { bg: '#E8F5E9', dot: '#43A047', label: '개인' };
+    default:
+      return { bg: '#EEEEEE', dot: '#9E9E9E', label: '기타' };
+  }
+};
 
   // --- 데이터 로드
   useEffect(() => {
@@ -113,6 +115,7 @@ export default function MainPage({ navigation }: any) {
 
   const extraOpacity = anim;
   const extraTranslateY = anim.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] });
+  const dummyProfileImg = require("../../assets/images/dummy_profile.png");
 
   // 예시로 보여줄 다른 캘린더 목록 (더미 데이터)
   const otherCalendars = [
@@ -207,9 +210,9 @@ export default function MainPage({ navigation }: any) {
           )}
 
           {!schedLoading && !schedError && items.map((it) => {
-            const pal = colorByCategory(it.category);
-            const from = new Date(it.start_time);
-            const to = new Date(it.end_time);
+            const pal = colorByCategory(it.type);
+            const from = new Date(it.startTime);
+            const to = new Date(it.endTime);
             const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
             return (
@@ -236,7 +239,7 @@ export default function MainPage({ navigation }: any) {
           <Text style={styles.tabBarText}> 그룹</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity>
+        <TouchableOpacity onPress={()=> navigation.replace('MainPage')}>
           <Icon name="home-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>   홈</Text>
         </TouchableOpacity>

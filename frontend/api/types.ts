@@ -10,6 +10,14 @@ export interface Friend {
   profileImage?: string; // 프로필 이미지 없을 수도 있음
 }
 
+// 현재 로그인한 유저 정보 
+export interface MeUser{
+  nickname: string;
+  userId: number;
+  email: string;
+  profileImage: string | null;
+}
+
 /** 강의 데이터 구조 **/
 export interface Lecture {
     UniCode : string;
@@ -39,16 +47,29 @@ export interface ScheduleItem {
   end_time :  string;
 };
 
-/** User 데이터 구조  **/
-export interface User {
-  userId: number;
-  email: string;
-  nickname: string;
-  profileImage?: string;
-  // 토큰 등 기타 정보는 내가 하는게 아니라서 일단 제외
-};
+// 그룹 관련 타입들
+export interface UserGroup {
+  groupId: number;
+  groupName: string;
+  profileImage: string | null;
+  description: string | null;
+}
 
-// 유저 Day 스케줄(강민석 임의 작성)
+export interface GroupMember {
+  id: number;
+  profileImage: string | null;
+  nickname: string;
+}
+
+export interface GroupComment {
+  id: number;
+  groupId: number;
+  userId: number;
+  content: string;
+  userName: string;
+}
+
+// 유저 Day 스케줄(강민석 임의 작성) -> 필요없음
 export type ScheduleCategory = 'lecture' | 'group' | 'personal'; 
 export interface DayScheduleItem {
   id: number;
@@ -59,3 +80,4 @@ export interface DayScheduleItem {
   start_time: string;  
   end_time: string;     
 }
+

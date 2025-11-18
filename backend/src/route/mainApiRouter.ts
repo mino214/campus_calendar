@@ -4,6 +4,7 @@ import { testRouter } from './testRoutes';
 import { usersRouter } from './usersRoutes';
 import { groupsRouter } from './groupsRoutes';
 import { authRouter } from './authRoutes';
+import { timetableRouter } from './timetableRoutes';
 
 // 모든 라우터 연결해주는 메인 라우터
 const router = Router();
@@ -19,5 +20,8 @@ router.use('/groups', groupsRouter);
 
 // /auth
 router.use('/auth', authRouter);
+
+// /analyzeTimetable
+router.use('/analyzeTimetable', timetableRouter);
 
 export default router;
