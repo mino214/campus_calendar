@@ -72,7 +72,7 @@ export default function AddFriendsScreen({ navigation }: Props) {
       try {
         setLoading(true);
         const list = await fetchAddFriends(q);
-        console.log("🔍 검색 결과:", list.map(f => f.nickname));
+        console.log(" 검색 결과:", list.map(f => f.nickname));
         setCandidates(list);
       } catch (e) {
         console.warn("유저 검색 실패:", e);
@@ -228,7 +228,7 @@ export default function AddFriendsScreen({ navigation }: Props) {
         )}
       </ScrollView>
 
-      {/* ✅ 하단 고정 버튼 */}
+      {/* 하단 고정 버튼 */}
       {selectedFriends.length > 0 && (
         <TouchableOpacity
           style={[
@@ -359,7 +359,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
-  // ✅ 고정 버튼
   sendButton: {
     position: "absolute",
     left: "20%",
