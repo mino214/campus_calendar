@@ -98,3 +98,9 @@ export interface DeleteResult {
   success: boolean;
   error?: 'NOT_FOUND' | 'FORBIDDEN' | 'DB_ERROR';
 }
+
+export interface ConfirmResult {
+  success: boolean;
+  error?: 'NOT_FOUND' | 'FORBIDDEN' | 'DB_ERROR';
+  scheduleId?: string;
+}

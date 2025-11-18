@@ -1,22 +1,21 @@
 import { Request, Response } from 'express';
-import { 
-  // ... 기존 import
-  removeAppointment // [NEW] 서비스 함수
-} from '../services/appointment.service';
+import { AuthenticatedRequest } from '../../type/requestTypes';
+
+import * as appointmentService from "../../service/appointment";
 
 // ... (기존 컨트롤러들)
 
 /**
  * [DELETE] 약속 삭제
  */
-export const deleteAppointment = async (req: Request, res: Response) => {
+export const deleteAppointment = async (req: AuthenticatedRequest, res: Response) => {
   try {
     // 1. 파라미터 및 유저 ID 추출
     const groupId = Number(req.params.groupId);
     const appointmentId = Number(req.params.appointmentId);
     
     // validateToken 미들웨어가 넣어준 userId (number라고 가정)
-    const userId = (req as any).userId; 
+    const userId = req.userId; 
 
     if (!userId) {
       return res.status(401).json({ message: 'Unauthorized' });
@@ -27,7 +26,7 @@ export const deleteAppointment = async (req: Request, res: Response) => {
     }
 
     // 2. 서비스 로직 호출
-    const result = await removeAppointment(groupId, appointmentId, userId);
+    const result = await appointmentService.removeAppointment(groupId, appointmentId, userId);
 
     // 3. 결과 처리
     if (!result.success) {

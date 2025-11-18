@@ -123,4 +123,11 @@ router.delete(
   appointmentController.deleteAppointment
 );
 
+//  약속 확정 및 그룹 일정으로 변환
+router.post(
+  '/groups/:groupId/appointments/:appointmentId/confirm',
+  validateToken,
+  appointmentController.confirmAppointment
+);
+
 export {router as groupsRouter};
