@@ -23,7 +23,7 @@ const s = (n: number) => (SCREEN_W / BASE) * n;
 
 type Props = { navigation: any }; // navigation prop 타입 (임시로 any 사용)
 
-export default function AddFriendsScreen({ navigation }: Props) {
+export default function AddFriendsScreen({ navigation, route }: any) {
   const insets = useSafeAreaInsets();
 
   // 서버에서 가져온 친구 목록 상태
@@ -52,6 +52,7 @@ export default function AddFriendsScreen({ navigation }: Props) {
         await addFriend(friend.friendId, friend.nickname);
       }
       Alert.alert("성공", "친구가 되었습니다!");
+      route?.params?.onRefresh?.();
       navigation.goBack(); // 친구 추가 후 이전 화면으로 돌아감
     } catch (e) {
       console.warn("친구 추가 요청 실패:", e);
