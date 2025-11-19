@@ -16,7 +16,7 @@ import { ko } from 'date-fns/locale';
 import Entypo from '@expo/vector-icons/Entypo';
 
 import GridTimetable from './GridTimetable';
-import { Ionicons as Icon } from '@expo/vector-icons';
+import { Ionicons as Icon, Ionicons } from '@expo/vector-icons';
 import { fetchCurrentUser, fetchProfileImageUrl } from "../../api/userApi";
 
 // TODO: 코드 분리 및 리팩토링 필요
@@ -149,13 +149,20 @@ export default function TimetableScreen({ navigation }: any) {
           </Text>
         </View>
 
-        <TouchableOpacity
-          style={styles.plusIcon}
-          onPress={() => navigation.navigate("AddSchedule")}>
+        <View style={styles.actionIcons}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Lecture')}
+            style={[styles.iconButton, { paddingRight: 0 }]}
+          >
+            <Ionicons name="calendar" size={28} color="black" />
+          </TouchableOpacity>
 
-          <Entypo name="plus" size={36} color="black" />
-
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.iconButton, styles.plusIcon]}
+            onPress={() => navigation.navigate("AddSchedule")}>
+            <Entypo name="plus" size={32} color="black" />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={styles.titleHeader}>
@@ -216,6 +223,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center'
   },
+  actionIcons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: 20,
+  },
+  iconButton: {
+    padding: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   nicknameBox: {
     height: SCREEN_HEIGHT / 17,
     width: 150,
@@ -236,8 +253,7 @@ const styles = StyleSheet.create({
     elevation: 8, // 안드로이드에서 그림자를 만드는 값 (클수록 진하고 넓어짐)
   },
   plusIcon: {
-    marginRight: 20,
-    justifyContent: 'center'
+    marginLeft: 4,
   },
   container: {
     flex: 1,

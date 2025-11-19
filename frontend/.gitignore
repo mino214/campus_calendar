@@ -40,3 +40,5 @@ yarn-error.*
 /ios
 /android
 .DS_Store
+
+frontend/config/env.ts

@@ -11,8 +11,8 @@ const { width: screenWidth } = Dimensions.get('screen');
 const HOUR_HEIGHT = 60;
 const TIME_LABEL_WIDTH = 25;
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
-const START_HOUR = 9;
-const END_HOUR = 21;
+const START_HOUR = 8;
+const END_HOUR = 22;
 
 // 좌측 시간(9~21) 렌더링
 const renderTimeLabels = () => {
@@ -95,16 +95,16 @@ export default function FriendGridTimetable({ startDate, friendId }: Props) {
                             backgroundColor: '#4dabf7', // 파란색 배경
                         },
                     ]}>
-                    <View style={{ flex: 1, justifyContent: 'space-between' }}>
-                        <Text style={styles.classNameText} numberOfLines={2} ellipsizeMode='tail'>
-                            {title}
-                        </Text>
-                        {!!memo && (
-                            <Text style={styles.classLocationText} numberOfLines={1} ellipsizeMode='tail'>
-                                {memo}
-                            </Text>
-                        )}
-                    </View>
+					<View style={styles.classTextContainer}>
+						<Text style={styles.classNameText} numberOfLines={3} ellipsizeMode='tail'>
+							{title}
+						</Text>
+						{!!memo && (
+							<Text style={styles.classLocationText} numberOfLines={3} ellipsizeMode='tail'>
+								{memo}
+							</Text>
+						)}
+					</View>
                 </TouchableOpacity>
             );
         });
@@ -229,6 +229,10 @@ const styles = StyleSheet.create({
         margin: 1,
         overflow: 'hidden',
     },
+    classTextContainer: {
+        flex: 1,
+        justifyContent: 'flex-start',
+    },
     classNameText: {
         fontSize: 13,
         fontWeight: 'bold',
@@ -237,6 +241,7 @@ const styles = StyleSheet.create({
     classLocationText: {
         fontSize: 11,
         color: '#fff',
+        marginTop: 4,
     },
     horizontalLine: {
         position: 'absolute',
