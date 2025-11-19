@@ -66,7 +66,8 @@ export default function GroupMembersPage({ route, navigation }: any) {
   const handleGroupAddFriends = async () => {
     navigation.navigate("GroupAddFriends",{
         groupId: group.groupId,
-        GroupFriends : members,
+        groupMembers : members,
+        onRefresh: loadMembers,
     })
   }
 
