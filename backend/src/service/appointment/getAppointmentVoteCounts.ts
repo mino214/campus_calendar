@@ -1,4 +1,4 @@
-import { pool } from "../../../config/db";
+import { pool } from "../../config/db";
 
 /**
  * 특정 그룹의 특정 약속에 대한 후보별 투표 수를 조회합니다.
