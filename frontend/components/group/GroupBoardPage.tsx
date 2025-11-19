@@ -11,6 +11,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Image,
+  Alert
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons as Icon } from "@expo/vector-icons";
@@ -86,7 +87,7 @@ export default function GroupBoardPage({ route, navigation }: any) {
     if (!editingId) return;
 
     try {
-      await updateComment(group.groupId, editingId, editingText+"\n(수정됨)");
+      await updateComment(group.groupId, editingId, editingText);
       setEditingId(null);
       setEditingText("");
       loadComments();
@@ -96,13 +97,26 @@ export default function GroupBoardPage({ route, navigation }: any) {
   };
 
   // 댓글 삭제
-  const handleCommentsDelete = async (id: number) => {
-    try {
-      await deleteComment(group.groupId, id);
-      loadComments();
-    } catch (e) {
-      console.warn("댓글 삭제 실패", e);
-    }
+  const handleCommentsDelete = (id: number) => {
+    Alert.alert(
+      "댓글 삭제",
+      "정말 삭제하시겠습니까?",
+      [
+        { text: "취소", style: "cancel" },
+        {
+          text: "삭제",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteComment(group.groupId, id);
+              loadComments();
+            } catch (e) {
+              console.warn("댓글 삭제 실패", e);
+            }
+          },
+        },
+      ]
+    );
   };
 
   const getColor = (name: string) => {
