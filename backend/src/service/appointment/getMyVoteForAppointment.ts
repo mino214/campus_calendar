@@ -1,4 +1,4 @@
-import { pool } from "../../../config/db";
+import { pool } from "../../config/db";
 
 /**
  * 특정 그룹의 특정 약속에 대해 사용자가 투표한 후보 ID를 조회합니다.
