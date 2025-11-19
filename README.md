@@ -28,7 +28,8 @@
 
 ### Backend
 - Node.js (Express)            
-- postagreSQL        
+- postagreSQL
+- supabase       
 
 
 
@@ -50,5 +51,6 @@ git clone https://github.com/Campus-Calender-CC/campus_calendar.git
 - PM&Team Leader : kangmino(mino214)
 - Frontend : kangmino, heegon, rlaekdna7050-dev
 - Fullstack : hyeonil2001-hue
+- Supporter : thseontw(seomkim)
 
 
