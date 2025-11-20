@@ -38,13 +38,25 @@ export default function GroupMakePage3({ navigation, route }: any) {
       console.log("✔ 그룹 생성됨, groupId:", groupId);
 
       // 2) 선택된 멤버들 string → number 변환
-      const memberIds = (selectedIds ?? []).map((id: any) => Number(id));
+      //const memberIds = (selectedIds ?? []).map((id: any) => Number(id));
 
-      console.log("✔ 추가할 멤버(숫자 변환됨):", memberIds);
-
-      // 문자열 포함되어 있으면 400 오류 발생하므로 방지
-      if (memberIds.some((n) => isNaN(n))) {
+      //console.log("✔ 추가할 멤버(숫자 변환됨):", memberIds);
+      // selectedIds: (string[] | number[]) 라고 가정
+      /*
+       if (memberIds.some((n) => isNaN(n))) {
         console.warn("🚨 memberIds 숫자 변환 실패");
+        } else if (memberIds.length > 0) {
+        await addGroupMembers(groupId, memberIds);
+        console.log("✔ 멤버 추가 완료");
+        } 
+      */
+
+      const memberIds: number[] = (selectedIds ?? []).map((id: string | number) =>
+        Number(id)
+      );
+
+      if (memberIds.some((n: number) => Number.isNaN(n))) {
+        console.warn("🚨 memberIds 숫자 변환 실패", memberIds);
       } else if (memberIds.length > 0) {
         await addGroupMembers(groupId, memberIds);
         console.log("✔ 멤버 추가 완료");

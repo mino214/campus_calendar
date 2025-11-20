@@ -62,10 +62,12 @@ export default function FriendGridTimetable({ startDate, friendId }: Props) {
             const {
                 id,
                 title,
-                memo,
+                memo, 
+                type,
                 dayOfWeek: day_of_week,
                 startTime: start_time,
                 endTime: end_time,
+               
             } = item;
 
             const newStartTime = new Date(start_time);
@@ -82,7 +84,7 @@ export default function FriendGridTimetable({ startDate, friendId }: Props) {
 
             return (
                 <TouchableOpacity
-                    key={id}
+                    key={`${id}-${day_of_week}-${start_time}-${end_time}`}
                     activeOpacity={0.8}
                     onPress={() => setSelectedItem(item)}
                     style={[
@@ -92,7 +94,7 @@ export default function FriendGridTimetable({ startDate, friendId }: Props) {
                             left,
                             height,
                             width: dayColumnWidth - 2,
-                            backgroundColor: '#4dabf7', // 파란색 배경
+                            backgroundColor: type ==='lecture' ? '#90EE90' : '#4dabf7', // 파란색 배경
                         },
                     ]}>
 					<View style={styles.classTextContainer}>

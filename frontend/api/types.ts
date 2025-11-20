@@ -81,3 +81,17 @@ export interface DayScheduleItem {
   end_time: string;     
 }
 
+// 그룹 타입
+export interface GroupMember {
+  id: number;
+  profileImage: string | null;
+  nickname: string;
+}
+
+export interface GroupComment {
+  id: number;
+  groupId: number;
+  userId: number;
+  content: string;
+  userName: string;
+}

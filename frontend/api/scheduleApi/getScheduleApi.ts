@@ -14,6 +14,7 @@ export interface ScheduleItem {
   dayOfWeek: number;
   startTime: string;
   endTime: string; 
+  type: 'lecture' | 'personal'; 
 }
 
 export interface DaySchedule {

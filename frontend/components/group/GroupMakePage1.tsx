@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     marginBottom: 40,
   },
 
-  // 📸 이미지 선택 박스
+  // 이미지 선택 박스
   imageWrapper: {
     width: 120,
     height: 120,

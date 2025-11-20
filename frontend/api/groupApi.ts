@@ -96,10 +96,40 @@ export const leaveGroup = async (groupId: number): Promise<void> => {
 
 // 그룹 게시판 관련 
 
-// GET /groups/:groupId/comments
+// 댓글 목록 조회 : GET /groups/:groupId/comments
+export async function fetchComments(groupId: number): Promise<GroupComment[]> {
+  const res = await apiClient.get(`/groups/${groupId}/comments`);
+  return res.data;
+}
 
-// POST /groups/:groupId/comments
+// 댓글 작성 : POST /groups/:groupId/comments
+export async function createComment(groupId: number, content: string) {
+  const res = await apiClient.post(`/groups/${groupId}/comments`, {
+    content
+  });
+  return res.data;
+}
 
-// PUT /groups/:groupId/comments/:commentId
+// 댓글 수정 : PUT /groups/:groupId/comments/:commentId
+export async function updateComment(
+  groupId: number,
+  commentId: number,
+  content: string
+) {
+  const res = await apiClient.put(
+    `/groups/${groupId}/comments/${commentId}`,
+    { content }
+  );
+  return res.data;
+}
 
-// DELETE /groups/:groupId/comments/:commentId
+// 댓글 삭제 DELETE /groups/:groupId/comments/:commentId
+export async function deleteComment(
+  groupId: number,
+  commentId: number
+) {
+  const res = await apiClient.delete(
+    `/groups/${groupId}/comments/${commentId}`
+  );
+  return res.data;
+}
