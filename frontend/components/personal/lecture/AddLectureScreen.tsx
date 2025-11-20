@@ -155,7 +155,7 @@ export default function AddLectureScreen({ navigation } : AddLectureScreenProp )
           <Text style={styles.selectorValue}>{displayTime}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.uploadHint}>
+        <TouchableOpacity style={styles.uploadHint} onPress={()=> navigation.navigate('UploadLectureImg')}>
           <Text style={styles.uploadHintText}>시간표 이미지를 올려서 수업 찾기</Text>
         </TouchableOpacity>
 

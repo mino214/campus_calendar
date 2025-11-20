@@ -9,6 +9,8 @@ export type ScheduleParamList = {
   Lecture: undefined;
   AddLecture: undefined;
   ModifyLecture: {id: number, title: string, memo: string, startTime: string, endTime: string, dayOfWeek: number};
+  UploadLectureImg: undefined;
+  AddLectureBulk: { timetableData: { [key: string]: Array<{ start_time: string; duration_hours: number; info: string }> } };
 };
 
 export type EditScheduleScreenProps = NativeStackScreenProps<ScheduleParamList, 'ModifySchedule'>;
@@ -18,3 +20,4 @@ export type TimetableScreenProp = NativeStackScreenProps<ScheduleParamList, 'Tim
 export type LectureScreenProp = NativeStackScreenProps<ScheduleParamList, 'Lecture'>;
 export type EditLectureScreenProp = NativeStackScreenProps<ScheduleParamList, 'ModifyLecture'>;
 export type AddLectureScreenProp = NativeStackScreenProps<ScheduleParamList, 'AddLecture'>;
+export type AddLectureBulkScreenProp = NativeStackScreenProps<ScheduleParamList, 'AddLectureBulk'>;

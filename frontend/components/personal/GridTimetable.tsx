@@ -110,7 +110,7 @@ export default function GridTimetable({startDate} : {startDate:Date}) {
         }
 
       return (
-        <TouchableOpacity key={id} 
+        <TouchableOpacity key={type === 'personal' ? id : id+Date.now()} 
           onPress={type === 'personal' ? () => navigation.navigate('ModifySchedule', {
             id: id,
             title: title,

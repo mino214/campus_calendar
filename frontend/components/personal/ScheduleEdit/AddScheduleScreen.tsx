@@ -83,9 +83,9 @@ export default function AddScheduleScreen({ navigation } : any) {
           />
 
           {/* '수업시간표 등록할게요' 버튼 */}
-          <TouchableOpacity style={styles.classButton} onPress={handleRegisterPress}>
+          {/* <TouchableOpacity style={styles.classButton} onPress={handleRegisterPress}>
             <Text style={styles.buttonText}>수업시간표 등록할게요</Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
 
           {/* 'next' 버튼 */}
           <TouchableOpacity
