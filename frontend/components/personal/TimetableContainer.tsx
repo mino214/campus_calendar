@@ -14,6 +14,7 @@ import ModifyScheduleScreen from './ScheduleEdit/ModifyScheduleScreen';
 
 import LectureTimetableScreen from './lecture/LectureTimetableScreen';
 import AddLectureScreen from './lecture/AddLectureScreen';
+import ModifyLectureScreen from './lecture/ModifyLectureScreen';
 
 // TODO: 코드 분리 및 리팩토링 필요, 지금 뒤로가기가 안되서 일단 네비게이션 바 빨리 만들겠음
 // 초기 시간표 불러올때 0.1초 틈이 있기에 캐시로 사용자 기기에 저장하는 기능이 필요함
@@ -57,11 +58,11 @@ export default function TimetableContainer() {
         options={{ headerShown: false }}
       />
       
-      {/* <Stack.Screen
+      <Stack.Screen
         name="ModifyLecture"
-        component={ModifyScheduleScreen}
+        component={ModifyLectureScreen}
         options={{ headerShown: false }}
-      /> */}
+      />
 
       <Stack.Screen
         name="AddLecture"

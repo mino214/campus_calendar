@@ -16,7 +16,7 @@ import DateTimePicker, {
 import { Ionicons as Icon } from '@expo/vector-icons';
 
 import { AddLectureScreenProp } from '../scheduleParamType';
-import { createLecture } from '../../../api/scheduleApi/lecture/createScheduleApi';
+import { createLecture } from '../../../api/scheduleApi/lecture/createLectureApi';
 
 // TODO: 코드 분리 및 리팩토링 필요
 // 이전 페이지에서 받은 일정데이터와 현재 페이지에서 입력받은 시간데이터를 토대로 서버에 api요청 하는 기능 필요함
@@ -87,7 +87,7 @@ export default function AddLectureScreen({ navigation } : AddLectureScreenProp )
   };
 
   // createSchedule api 요청 핸들러
-  const handleCreateSchedule = async () => {
+  const handleCreateLecture = async () => {
     if (!title.trim()) {
       Alert.alert('알림', '수업 이름을 입력해주세요.');
       return;
@@ -109,7 +109,7 @@ export default function AddLectureScreen({ navigation } : AddLectureScreenProp )
     try {
       await createLecture(payload);
       Alert.alert('완료', '새로운 수업이 등록되었습니다.');
-      navigation.navigate("Lecture");
+      navigation.replace("Lecture");
     } catch (error) {
       Alert.alert('에러', '수업 등록에 실패했습니다.');
     }
@@ -163,9 +163,9 @@ export default function AddLectureScreen({ navigation } : AddLectureScreenProp )
             {/* 'finish' 버튼 */}
             <TouchableOpacity 
               style={styles.button} 
-              onPress = {handleCreateSchedule}>
+              onPress = {handleCreateLecture}>
 
-              <Text style={styles.buttonText}>next</Text>
+              <Text style={styles.buttonText}>finish</Text>
             </TouchableOpacity>
         </View>
 
