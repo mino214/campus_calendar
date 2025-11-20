@@ -110,7 +110,7 @@ export default function GroupMain({ navigation }: any) {
 
       {/* 하단 탭바 */}
       <View style={[styles.tabBar, { position: "absolute", bottom: 30, left: 0, right: 0 }]}>
-        <TouchableOpacity onPress={() => navigation.navigate("FriendList")}>
+        <TouchableOpacity onPress={() => navigation.navigate("FriendsList")}>
           <Icon name="people-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>친구</Text>
         </TouchableOpacity>

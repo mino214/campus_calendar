@@ -50,8 +50,12 @@ import GroupMakePage3 from '../group/GroupMakePage3';
 // 그룹 수정 페이지
 import GroupFix from '../group/GroupFix';
 
+// 그룹 친구 추가
+import GroupAddFreinds from '../group/GroupAddFriends';
+
 // 더보기 페이지
 import SeeMorePage from '../seemore/SeeMorePage';
+import GroupAddFriends from '../group/GroupAddFriends';
 
 //페이지 추가는 이곳에.
 //페이지 이동을 위한 것.
@@ -245,6 +249,12 @@ export default function MainContainer() {
         <Stack.Screen
           name="GroupFix"
           component={GroupFix}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+           name="GroupAddFriends"
+           component={GroupAddFriends}
           options={{ headerShown: false }}
         />
 

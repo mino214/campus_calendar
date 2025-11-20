@@ -23,7 +23,7 @@ const s = (n: number) => (SCREEN_W / BASE) * n;
 
 type Props = { navigation: any }; // navigation prop 타입 (임시로 any 사용)
 
-export default function AddFriendsScreen({ navigation }: Props) {
+export default function AddFriendsScreen({ navigation, route }: any) {
   const insets = useSafeAreaInsets();
 
   // 서버에서 가져온 친구 목록 상태
@@ -52,6 +52,7 @@ export default function AddFriendsScreen({ navigation }: Props) {
         await addFriend(friend.friendId, friend.nickname);
       }
       Alert.alert("성공", "친구가 되었습니다!");
+      route?.params?.onRefresh?.();
       navigation.goBack(); // 친구 추가 후 이전 화면으로 돌아감
     } catch (e) {
       console.warn("친구 추가 요청 실패:", e);
@@ -72,7 +73,7 @@ export default function AddFriendsScreen({ navigation }: Props) {
       try {
         setLoading(true);
         const list = await fetchAddFriends(q);
-        console.log("🔍 검색 결과:", list.map(f => f.nickname));
+        console.log(" 검색 결과:", list.map(f => f.nickname));
         setCandidates(list);
       } catch (e) {
         console.warn("유저 검색 실패:", e);
@@ -228,7 +229,7 @@ export default function AddFriendsScreen({ navigation }: Props) {
         )}
       </ScrollView>
 
-      {/* ✅ 하단 고정 버튼 */}
+      {/* 하단 고정 버튼 */}
       {selectedFriends.length > 0 && (
         <TouchableOpacity
           style={[
@@ -359,7 +360,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
-  // ✅ 고정 버튼
   sendButton: {
     position: "absolute",
     left: "20%",

@@ -19,25 +19,27 @@ const initialOf = (name: string) => (name?.trim()?.[0] ?? "").toUpperCase();
 type Props = { navigation: any };
 export default function FriendsList({ navigation }: Props) {
   const insets = useSafeAreaInsets();
-
   // 서버에서 가져온 친구 목록 상태
   const [data, setData] = useState<Friend[]>([]);
   const [loading, setLoading] = useState(false);
 
+   const loadFriends = async () => {
+    try {
+      setLoading(true);
+      const friends = await fetchFriends();
+      setData(friends);
+    } catch (e) {
+      console.warn("친구 목록 불러오기 실패", e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // 처음 마운트될 때 친구 목록 불러오기
-  useEffect(() => {
-    (async () => {
-      try {
-        setLoading(true);
-        const friends = await fetchFriends();
-        setData(friends);
-      } catch (e) {
-        console.warn("친구 목록 불러오기 실패", e);
-      } finally {
-        setLoading(false);
-      }
-    })();
+   useEffect(() => {
+    loadFriends();
   }, []);
+
 
   const onPressItem = (id: number, nickname : String) => {
     navigation.navigate("FriendTimetableScreen", { id, nickname});
@@ -127,7 +129,7 @@ export default function FriendsList({ navigation }: Props) {
       <TouchableOpacity
         style={styles.AddFriendButton}
         activeOpacity={0.85}
-        onPress={() => navigation.navigate("AddFriend")}
+        onPress={() => navigation.navigate("AddFriend", { onRefresh: loadFriends,})}
       >
         <Text style={styles.AddFriendsButtonText}>친구 추가</Text>
       </TouchableOpacity>

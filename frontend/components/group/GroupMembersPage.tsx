@@ -58,6 +58,21 @@ export default function GroupMembersPage({ route, navigation }: any) {
     }
   };
 
+  const onPressItem = (id: number, nickname: String) => {
+    navigation.navigate("FriendTimetableScreen", { id, nickname });
+  };
+
+
+  const handleGroupAddFriends = async () => {
+    navigation.navigate("GroupAddFriends",{
+        groupId: group.groupId,
+        groupMembers : members,
+        onRefresh: loadMembers,
+    })
+  }
+
+
+
   const getInitial = (name?: string) =>
     name?.trim()?.charAt(0)?.toUpperCase() ?? "?";
 
@@ -85,30 +100,39 @@ export default function GroupMembersPage({ route, navigation }: any) {
               멤버가 없습니다.
             </Text>
           )}
-
           {members.map((m, idx) => (
-            <View key={m.id} style={styles.memberItem}>
+            <TouchableOpacity key={m.id}
+             style={styles.memberItem}
+             onPress={() => onPressItem(m.id, m.nickname)} 
+            >
               {m.profileImage ? (
                 <Image source={{ uri: m.profileImage }} style={styles.memberIconImg} />
               ) : (
                 <View
                   style={[
                     styles.memberIcon,
-                    { backgroundColor: getColorByIndex(idx) }, // 색상 적용!
+                    { backgroundColor: getColorByIndex(idx) }, // 색상 적용
                   ]}
                 >
-                  <Text style={styles.memberIconText}>{getInitial(m.nickname)}</Text>
+                  <Text style={styles.memberIconText}> {getInitial(m.nickname)}</Text>
                 </View>
               )}
 
               <Text style={styles.memberName}>{m.nickname}</Text>
-            </View>
+            </TouchableOpacity>
           ))}
         </View>
       </ScrollView>
 
+
+
       {/* 하단탭 */}
       <View style={styles.bottomFixed}>
+
+        <TouchableOpacity onPress={handleGroupAddFriends}>
+          <Text style={styles.leaveLabel}>친구 초대</Text>
+        </TouchableOpacity>
+
         <View style={styles.segment}>
           <TouchableOpacity
             style={styles.segBtn}
@@ -206,6 +230,13 @@ const styles = StyleSheet.create({
   bottomFixed: {
     paddingVertical: 14,
     alignItems: "center",
+  },
+
+  leaveLabel: {
+    color: "#999",
+    marginBottom: 30,
+    fontSize: 13,
+    textDecorationLine: "underline",
   },
 
   segment: {
