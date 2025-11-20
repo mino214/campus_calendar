@@ -9,6 +9,13 @@ import validateToken from '../core/middleware/validateToken';
 // /users 라우터
 const router = Router();
 
+// GET /users/me/alarms
+router.get(
+  '/me/alarms',
+  validateToken,
+  userController.getUserAlarms
+);
+
 // /users/me 
 router.use("/me", usersMeRouter);
 
@@ -25,11 +32,6 @@ router.get(
   userController.searchUsersByName
 );
 
-// GET /users/me/alarms
-router.get(
-  '/me/alarms',
-  validateToken,
-  userController.getUserAlarms
-);
+
 
 export {router as usersRouter};

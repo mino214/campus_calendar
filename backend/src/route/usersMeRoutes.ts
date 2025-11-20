@@ -58,6 +58,20 @@ router.post(
   scheduleController.createLecture 
 );
 
+// GET /users/me/lectures/repeatDate
+router.get(
+  '/lectures/repeatDate',
+  validateToken,
+  scheduleController.getLectureRepeatDate
+);
+
+// PUT /users/me/lectures/repeatDate
+router.put(
+  '/lectures/repeatDate', 
+  validateToken,
+  scheduleController.updateAllLecturesRepeatDate
+);
+
 // POST /users/me/lectures/:lectureId
 router.put(
   '/lectures/:lectureId', 
@@ -70,20 +84,6 @@ router.delete(
   '/lectures/:lectureId',
   validateToken,
   scheduleController.deleteLecture
-);
-
-// GET /users/me/lectures/repeatDate
-router.get(
-  '/lectures/repeatDate',
-  validateToken,
-  scheduleController.getLectureRepeatDate
-);
-
-// PUT /users/me/lectures/repeatDate
-router.put(
-  '/lectures/repeatDate',
-  validateToken,
-  scheduleController.updateAllLecturesRepeatDate
 );
 
 // POST /users/me/lectures/bulk

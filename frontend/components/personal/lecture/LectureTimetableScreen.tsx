@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { StyleSheet, View, Text, Dimensions, TouchableOpacity, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Entypo from '@expo/vector-icons/Entypo';
@@ -219,6 +219,22 @@ const styles = StyleSheet.create({
   elevation: 4,
   shadowColor: "#000",
   shadowOpacity: 0.1,
+  shadowOffset: { width: 0, height: 3 },
+  shadowRadius: 6,
+},
+
+userImg: {
+  width: 32,
+  height: 32,
+  borderRadius: 16,
+  marginRight: 10,
+},
+
+userNameText: {
+  fontSize: 14,
+  fontWeight: "600",
+},
+});
   shadowOffset: { width: 0, height: 3 },
   shadowRadius: 6,
 },
