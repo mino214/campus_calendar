@@ -102,7 +102,7 @@ export default function GridTimetable({startDate} : {startDate:Date}) {
         }
 
       return (
-        <TouchableOpacity key={id} onPress={() => navigation.navigate('ModifySchedule', {
+        <TouchableOpacity key={`${id}-${dayOfWeek}-${startTime}-${endTime}`} onPress={() => navigation.navigate('ModifySchedule', {
             id: id,
             title: title,
             memo: memo,

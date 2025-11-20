@@ -82,7 +82,7 @@ export default function FriendGridTimetable({ startDate, friendId }: Props) {
 
             return (
                 <TouchableOpacity
-                    key={id}
+                    key={`${id}-${day_of_week}-${start_time}-${end_time}`}
                     activeOpacity={0.8}
                     onPress={() => setSelectedItem(item)}
                     style={[
