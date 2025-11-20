@@ -77,7 +77,7 @@ export default function GridTimetable({startDate} : {startDate:Date}) {
       // console.log('item :', item.id, ' ', item);
       const { 
         id, title, memo, dayOfWeek, 
-        startTime, endTime
+        startTime, endTime, type,
       } = item;
 
       // console.log('starttime', id, ' ', startTime);
@@ -117,7 +117,7 @@ export default function GridTimetable({startDate} : {startDate:Date}) {
                 height,
                 width: dayColumnWidth - 2, // 블록 간 간격을 위해 2px 뺌
                 // backgroundColor: 'lightgrey',
-                backgroundColor: '#4dabf7', // 파란색 배경
+                 backgroundColor: type ==='lecture' ? '#90EE90' : '#4dabf7', // 파란색 : 개인스케줄 / 초록색 : 강의 
               }
             ]}>
             <View style={{ flex: 1, justifyContent: 'space-between' }}>
