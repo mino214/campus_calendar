@@ -40,3 +40,6 @@ yarn-error.*
 /ios
 /android
 .DS_Store
+
+# 각자 서버주소라 계속 변경되면 안되므로 일단 제외시킴
+frontend/config/env.ts

@@ -7,8 +7,13 @@ export type ScheduleParamList = {
   AddSchedule: undefined;
   AddScheduleTime: { title: string; memo: string };
   ModifySchedule: { id: number; title: string; memo: string; startTime: string; endTime: string };
+  Lecture: undefined;
+  AddLecture: {title: string, memo: string, startTime: string, endTime: string, dayOfWeek: number};
+  ModifyLecture: {id: number, title: string, memo: string, startTime: string, endTime: string, dayOfWeek: number};
 };
 
 export type EditScheduleScreenProps = NativeStackScreenProps<ScheduleParamList, 'ModifySchedule'>;
 export type EditScheduleTimeScreenProps = NativeStackScreenProps<ScheduleParamList, 'AddScheduleTime'>;
 export type TimetableScreenProp = NativeStackScreenProps<ScheduleParamList, 'Timetable'>;
+
+export type LectureScreenProp = NativeStackScreenProps<ScheduleParamList, 'Lecture'>;

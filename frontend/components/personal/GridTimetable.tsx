@@ -17,8 +17,8 @@ const { width: screenWidth } = Dimensions.get('screen');
 const HOUR_HEIGHT = 60; // 1시간의 높이
 const TIME_LABEL_WIDTH = 25; // 좌측 시간 표시 영역의 너비
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
-const START_HOUR = 9; // 시간표 시작 시간
-const END_HOUR = 21; // 시간표 종료 시간
+const START_HOUR = 8; // 시간표 시작 시간
+const END_HOUR = 22; // 시간표 종료 시간
 
 
 // 좌측에 시간(9시 ~ 21시)을 렌더링하는 함수
@@ -76,8 +76,8 @@ export default function GridTimetable({startDate} : {startDate:Date}) {
     return scheduleData.map((item) => {
       // console.log('item :', item.id, ' ', item);
       const { 
-        id, title, memo, dayOfWeek, 
-        startTime, endTime, type,
+        type, id, title, memo, dayOfWeek, 
+        startTime, endTime
       } = item;
 
       // console.log('starttime', id, ' ', startTime);
@@ -102,13 +102,16 @@ export default function GridTimetable({startDate} : {startDate:Date}) {
         }
 
       return (
-        <TouchableOpacity key={`${id}-${dayOfWeek}-${startTime}-${endTime}`} onPress={() => navigation.navigate('ModifySchedule', {
+        <TouchableOpacity key={type === 'personal' ? id : id+Date.now()} 
+          onPress={type === 'personal' ? () => navigation.navigate('ModifySchedule', {
             id: id,
             title: title,
             memo: memo,
             startTime : startTime,
             endTime : endTime
-        })}>
+          }) : undefined}
+          activeOpacity={type === 'personal' ? 0.2 : 1}
+        >
           <View
             style={[
               styles.classBlock, {
@@ -120,13 +123,25 @@ export default function GridTimetable({startDate} : {startDate:Date}) {
                  backgroundColor: type ==='lecture' ? '#90EE90' : '#4dabf7', // 파란색 : 개인스케줄 / 초록색 : 강의 
               }
             ]}>
-            <View style={{ flex: 1, justifyContent: 'space-between' }}>
-              <Text style={styles.classNameText} numberOfLines={3}>{title}</Text>
-              <Text style={styles.classLocationText} numberOfLines={3}>{memo}</Text>
+            <View style={styles.classTextContainer}>
+              <Text
+                style={styles.classNameText}
+                numberOfLines={3}
+                ellipsizeMode="tail"
+              >
+                {title}
+              </Text>
+              <Text
+                style={styles.classLocationText}
+                numberOfLines={3}
+                ellipsizeMode="tail"
+              >
+                {memo}
+              </Text>
             </View>
           </View>
         </TouchableOpacity>
-      );
+      )
     });
   };
 
@@ -189,6 +204,10 @@ const styles = StyleSheet.create({
     // justifyContent: 'space-between',
     overflow: 'hidden'
   },
+  classTextContainer: {
+    flex: 1,
+    justifyContent: 'flex-start',
+  },
   classNameText: {
     fontSize: 13,
     fontWeight: 'bold',
@@ -197,6 +216,7 @@ const styles = StyleSheet.create({
   classLocationText: {
     fontSize: 11,
     color: '#fff',
+    marginTop: 4,
   },
   horizontalLine: {
     position: 'absolute',

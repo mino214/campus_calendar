@@ -6,6 +6,7 @@ import apiClient from '../../components/apiClient';
 
 // ... ScheduleItem 인터페이스 정의는 동일 ...
 export interface ScheduleItem {
+  type: 'personal' | 'lecture'
   id: number;
   title: string;
   memo: string;

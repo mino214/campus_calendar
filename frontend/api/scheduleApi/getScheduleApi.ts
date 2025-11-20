@@ -7,6 +7,7 @@ import { fi } from 'date-fns/locale';
 
 // ... ScheduleItem 인터페이스 정의는 동일 ...
 export interface ScheduleItem {
+  type: 'personal' | 'lecture'
   id: number;
   title: string;
   memo: string;
@@ -17,7 +18,7 @@ export interface ScheduleItem {
 }
 
 export interface DaySchedule {
-  type: 'personal' | 'group';
+  type: 'personal' | 'group'| 'lecture';
   id: number;
   title: string;
   memo: string | null;
