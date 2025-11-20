@@ -87,3 +87,10 @@ export interface GroupComment {
   content: string;
   userName: string;
 }
+
+export interface Alarm {
+  id: number;
+  type: 'notice_changed' | 'appointment_created' | 'appointment_confirmed';
+  groupId: number;
+  appointmentId: number | null;
+}

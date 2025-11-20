@@ -25,4 +25,11 @@ router.get(
   userController.searchUsersByName
 );
 
+// GET /users/me/alarms
+router.get(
+  '/me/alarms',
+  validateToken,
+  userController.getUserAlarms
+);
+
 export {router as usersRouter};

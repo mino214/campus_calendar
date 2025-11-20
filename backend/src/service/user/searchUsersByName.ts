@@ -10,10 +10,10 @@ export const searchUsersByName = async (userId: number, userName: string): Promi
     const query = `
         SELECT id AS "userId", nickname, email, profile_image AS "profileImage"
         FROM users
-        WHERE nickname ILIKE $1
+        WHERE nickname ILIKE $1 AND id != $2
     `;
 
-    const values = [`%${userName}%`];
+    const values = [`%${userName}%`, userId];
 
     try {
         const result = await pool.query(query, values);

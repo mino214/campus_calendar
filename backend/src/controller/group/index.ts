@@ -7,3 +7,7 @@ export * from "./getGroupComments";
 export * from "./addGroupComment";
 export * from "./updateGroupComment";
 export * from "./deleteGroupComment";
+
+export * from "./getGroupAlarms";
+export * from "./getGroupNotice";
+export * from "./updateGroupNotice";
