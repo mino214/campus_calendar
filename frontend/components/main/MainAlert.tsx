@@ -1,5 +1,5 @@
 // MainAlert.tsx
-import React from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import {
   View,
   Text,
@@ -8,33 +8,91 @@ import {
   FlatList,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Ionicons as Icon } from '@expo/vector-icons';
+import { Ionicons as Icon } from "@expo/vector-icons";
+
+import type { Alarm, UserGroup } from "../../api/types";
+import { fetchUserAlarms } from "../../api/AlarmApi";
+import { fetchGroups } from "../../api/groupApi";
 
 export default function MainAlert({ navigation }: any) {
-  // 더미 알림 데이터
-  const alerts = [
-    { id: "1", label: "R", text: "RUST를 사랑하는 모임에서 약속 투표가 올라왔어요!", color: "#efefef", labelColor: "#4CAF50" },
-    { id: "2", label: "A", text: "A프로젝트 팀플에서 공지가 올라왔어요!", color: "#efefef", labelColor: "#F44336" },
-    { id: "3", label: "C", text: "독서 모임에서 의견이 올라왔어요!", color: "#efefef", labelColor: "#FFB300" },
-    { id: "4", label: "CC", text: "(캠퍼스 캘린더) 이번 달 Recap이 올라왔어요!", color: "#efefef", labelColor: "#009688" },
-  ];
+  const [alarmData, setAlarmData] = useState<Alarm[]>([]);
+  const [UserGroupsData, setGroupsData] = useState<UserGroup[]>([]);
+  const [loading, setLoading] = useState(true);
+  /** 로딩 */
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const alarms = await fetchUserAlarms();
+        const groups = await fetchGroups();
 
+        // 숫자로 변환
+        setAlarmData(alarms.map(a => ({ ...a, groupId: Number(a.groupId) })));
+        setGroupsData(groups.map(g => ({ ...g, groupId: Number(g.groupId) })));
+      } catch (e) {
+        console.log("알람/그룹 로딩 오류:", e);
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, []);
+
+  /** 그룹 매핑 */
+  const groupsMap = useMemo(
+
+    () => new Map(UserGroupsData.map(g => [g.groupId, g])),
+    [UserGroupsData]
+  );
+
+  const onPressItem = (groupId: number, type: String) => {
+    console.log("눌린 그룹 ID:", groupId);
+    console.log("알람 타입:", type);
+
+    if (type === "notice_changed") {
+      navigation.navigate("GroupAlertPage", { groupId });
+    } else if (type === "appointment_created") {
+      navigation.navigate("AppointmentDetailPage", { groupId });
+    }
+  };
+
+  const mergedAlarms = useMemo(() => {
+    // 그룹 목록 또는 알람 목록이 아직 로딩 안 되었으면 빈 배열
+    if (alarmData.length === 0 || UserGroupsData.length === 0) return [];
+
+    return alarmData.map((alarm) => {
+      const group = groupsMap.get(alarm.groupId);
+
+      return {
+        id: alarm.id,
+        groupId: alarm.groupId,
+        type: alarm.type,
+        label: group?.groupName?.[0] ?? "?",
+        text:
+          alarm.type === "appointment_created"
+            ? `${group?.groupName ?? "알 수 없는 그룹"}에서 약속이 생성되었습니다.`
+            : alarm.type === "notice_changed"
+              ? `${group?.groupName ?? "알 수 없는 그룹"}의 공지가 업데이트되었습니다.`
+              : `${group?.groupName ?? "알 수 없는 그룹"} 알림`,
+        color: "#efefef",
+        labelColor: "#4CAF50",
+      };
+    });
+  }, [alarmData, UserGroupsData, groupsMap]);
+
+  /** 렌더 */
   const renderItem = ({ item }: any) => (
-    <View style={[styles.alertItem, { backgroundColor: item.color }]}>
-      {item.label ? (
-        <View style={[styles.labelCircle, { backgroundColor: item.labelColor }]}>
-          <Text style={styles.labelText}>{item.label}</Text>
-        </View>
-      ) : (
-        <View style={[styles.labelCircle, { backgroundColor: item.labelColor }]} />
-      )}
+    <TouchableOpacity style={[styles.alertItem, { backgroundColor: item.color }]}
+      onPress={() => onPressItem(item.groupId, item.type)}>
+      <View style={[styles.labelCircle, { backgroundColor: item.labelColor }]}>
+        <Text style={styles.labelText}>{item.label}</Text>
+      </View>
       <Text style={styles.alertText}>{item.text}</Text>
-    </View>
+    </TouchableOpacity>
   );
 
   return (
     <SafeAreaView style={styles.safe}>
-      {/* 상단 헤더 뒤로 가기 */}
+      {/* 뒤로가기 */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Icon name="chevron-back" size={26} color="#000" />
@@ -43,15 +101,21 @@ export default function MainAlert({ navigation }: any) {
 
       <View style={styles.header2}>
         <Text style={styles.title}>알람</Text>
-        <View style={{ width: 26 }} />
       </View>
 
-      {/* 알림 리스트 */}
+      {/* 리스트 */}
       <FlatList
         contentContainerStyle={styles.listWrap}
-        data={alerts}
-        keyExtractor={(item) => item.id}
+        data={mergedAlarms}
+        keyExtractor={(item) => String(item.id)}
         renderItem={renderItem}
+        ListEmptyComponent={
+          <View style={{ padding: 40, alignItems: "center" }}>
+            <Text style={{ fontSize: 20, color: "#888" }}>
+              도착한 알람이 없습니다.
+            </Text>
+          </View>
+        }
       />
     </SafeAreaView>
   );
@@ -62,20 +126,13 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     paddingHorizontal: 10,
     paddingVertical: 10,
-    borderBottomWidth: 0,
-    borderBottomColor: "#eee",
   },
   header2: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    borderBottomWidth: 0,
-    borderBottomColor: "#eee",
   },
   title: {
     fontSize: 35,
@@ -91,6 +148,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
     marginBottom: 12,
+    minHeight: 60,
   },
   labelCircle: {
     minWidth: 32,
@@ -99,13 +157,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
-    paddingHorizontal: 6,
   },
-  labelText: {
-    color: "#fff",
-    fontWeight: "700",
-    fontSize: 14,
-  },
+  labelText: { color: "#fff", fontWeight: "700", fontSize: 14 },
   alertText: {
     flex: 1,
     fontSize: 14,
