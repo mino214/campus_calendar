@@ -5,19 +5,17 @@ import type { Alarm, Notice } from './types';
 // GET : /users/me/alarms -> 알람 가져오기 
 // req : access_token
 // res : { [ ( id, type, groupId, appointmentId? )* ] }
+// AlarmApi.ts
 export const fetchUserAlarms = async (): Promise<Alarm[]> => {
-    const res = await apiClient.get('/users/me/alarms');
-    const data = res.data;
+  const res = await apiClient.get('/users/me/alarms');
+  const list = Array.isArray(res.data) ? res.data : res.data?.alarms ?? [];
 
-    const list = Array.isArray(data) ? data : data?.alarms ?? [];
-
-    return list.map((it: any) => ({
-        alarmsId        : it.id,
-        type            : it.type as 'notice_changed' | 'appointment_created' | 'appointment_confirmed',
-        groupId         : it.group_id,
-        appointmentId   : it.appointment_id ?? null,
-        noticeId        : it.notice_id ?? null, // ← 공지 알람 대응 (없으면 null)
-    }));
+  return list.map((it: any) => ({
+    id              : Number(it.id),
+    type            : it.type,
+    groupId         : Number(it.groupId ?? it.group_id),
+    appointmentId   : it.appointment_id ? Number(it.appointment_id) : null,
+  }));
 };
 
 // GET : /groups/:groupId/alarms -> 그룹 알람 
@@ -26,13 +24,13 @@ export const fetchUserAlarms = async (): Promise<Alarm[]> => {
 export const fetchGroupAlarms = async (groupId: number): Promise<Alarm[]> => {
     const res = await apiClient.get(`/groups/${groupId}/alarms`);
     const data = res.data;
-
+    
     const list = Array.isArray(data) ? data : data?.alarms ?? [];
 
     return list.map((it: any) => ({
-        alarmsId        : it.id,
+        id              : it.id,
         type            : it.type as 'notice_changed' | 'appointment_created' | 'appointment_confirmed',
-        groupId         : it.group_id,
+        groupId         : Number(it.group_id),
         appointmentId   : it.appointment_id ?? null,
         noticeId        : it.notice_id ?? null, // ← 공지 알람 대응 (없으면 null)
     }));
@@ -48,8 +46,8 @@ export const fetchGroupNotice = async (groupId: number): Promise<Notice | null> 
     if (!it) return null;
 
     return {
-        id  : it.id,
-        groupId   : it.group_id,
+        id        : it.id,
+        groupId   : Number(it.groupId ?? it.group_id),
         content   : it.content ?? "",
         createdAt : it.created_at ?? null,
     };

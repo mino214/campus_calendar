@@ -12,9 +12,9 @@ export const fetchGroups = async (): Promise<UserGroup[]> => {
   const list = Array.isArray(data) ? data : data?.groups ?? [];
 
   return list.map((it: any) => ({
-    groupId: it.groupId,
-    groupName: it.groupName ,
-    profileImage: it.profileImage  ?? null,
+    groupId: Number(it.groupId ?? it.group_id ?? it.id),
+    groupName: it.groupName ?? it.name,
+    profileImage: it.profileImage ?? it.profile_image ?? null,
     description: it.description ?? null,
   }));
 };
