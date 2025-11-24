@@ -18,12 +18,11 @@ export const createAppointment = async (req: AuthenticatedRequest, res: Response
     }
 
     // 서비스 로직 함수 호출
-    const candidates = await appointmentService.createAppointment(
+    const candidates = await appointmentService.createAppointmentNoAi(
       parseInt(groupId),
       userId,
       appointment,
-      members,
-      prompt
+      members
     );
 
     res.status(200).json(candidates);
