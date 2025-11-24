@@ -78,7 +78,7 @@ export default function GroupDetailPage({ route, navigation }: any) {
 
           <View style={styles.headerActions}>
             <TouchableOpacity style={styles.headerIconBtn}
-              onPress={() => navigation.navigate('GroupAlertPage')}>
+              onPress={() => navigation.navigate('GroupAlertPage',{groupId : group.groupId})}>
               <Icon name="notifications-outline" size={26} color="#000" />
             </TouchableOpacity>
             <TouchableOpacity style={styles.headerIconBtn}

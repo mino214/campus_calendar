@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -10,22 +10,35 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons as Icon } from "@expo/vector-icons";
 
+import type { Alarm, Notice } from "../../api/types";
+import { fetchGroupAlarms, fetchGroupNotice } from "../../api/AlarmApi";
+
 const { width } = Dimensions.get("window");
 const SIDE = 16;
 
-type Alarm = { id: string; text: string; initial?: string; color?: string };
+export default function GroupAlertPage({ navigation, route }: any) {
+  const groupId = route?.params?.groupId;
 
-export default function GroupAlertPage({
-  navigation,
-  onAddPress,
-}: {
-  navigation?: any;
-  onAddPress?: () => void;
-}) {
-  const alarms: Alarm[] = [
-    { id: "1", text: "저녁 약속 투표가 올라왔어요!", initial: "R", color: "#10B981" },
-    { id: "2", text: "공부 모임 투표가 올라왔어요!", initial: "R", color: "#10B981" },
-  ];
+  const [alarms, setAlarms] = useState<Alarm[]>([]);
+  const [notice, setNotice] = useState<Notice | null>(null);
+
+  useEffect(() => {
+    if (!groupId) return;
+
+    const load = async () => {
+      try {
+        const a = await fetchGroupAlarms(groupId);
+        const n = await fetchGroupNotice(groupId);
+
+        setAlarms(a);
+        setNotice(n);
+      } catch (e) {
+        console.warn("그룹 알람/공지 로드 실패:", e);
+      }
+    };
+
+    load();
+  }, [groupId]);
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -39,47 +52,58 @@ export default function GroupAlertPage({
 
       <Text style={styles.title}>그룹 알람</Text>
 
-      {/* + 일정 추가 버튼 (공지 텍스트 없음) */}
+      {/* 일정 추가 버튼 */}
       <View style={{ paddingHorizontal: SIDE, marginTop: 12 }}>
-        <TouchableOpacity style={styles.addBtn} activeOpacity={0.85}
-        onPress={() => navigation.navigate('GroupAlertMakePage')}
+        <TouchableOpacity
+          style={styles.addBtn}
+          onPress={() => navigation.navigate("GroupAlertMakePage", { groupId })}
         >
           <View style={styles.plusCircle}>
             <Icon name="add" size={18} color="#fff" />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.addTitle}>일정 추가</Text>
-            <Text style={styles.addSub}>새 알람/공지 작성</Text>
+            <Text style={styles.addTitle}>공지 사항 추가</Text>
+            <Text style={styles.addSub}>알람 발송</Text>
           </View>
         </TouchableOpacity>
       </View>
 
-      {/* 알람 리스트 */}
+      {/* 콘텐츠 */}
       <ScrollView
         style={{ flex: 1, marginTop: 14 }}
-        contentContainerStyle={{ paddingHorizontal: SIDE, paddingBottom: 16 }}
+        contentContainerStyle={{ paddingHorizontal: SIDE, paddingBottom: 20 }}
       >
-        <View style={{ gap: 10 }}>
+        {/* 공지 */}
+        <View style={styles.noticeCard}>
+          <Text style={styles.noticeTitle}>최신 공지사항</Text>
+          <Text style={styles.noticeContent}>
+            {notice?.content ?? "아직 등록된 공지가 없습니다."}
+          </Text>
+        </View>
+
+        {/* 알람 리스트 */}
+        <View style={{ marginTop: 20, gap: 10 }}>
+          {alarms.length === 0 && (
+            <View style={styles.emptyBox}>
+              <Text style={styles.emptyText}>알람이 없습니다.</Text>
+            </View>
+          )}
+
           {alarms.map((a) => (
             <View key={a.id} style={styles.alarmItem}>
-              <View
-                style={[
-                  styles.avatar,
-                  { backgroundColor: a.color ?? "#10B981" },
-                ]}
-              >
-                <Text style={styles.avatarText}>{a.initial ?? "R"}</Text>
+              <View style={[styles.avatar, { backgroundColor: "#4CAF50" }]}>
+                <Text style={styles.avatarText}>
+                  {a.type === "notice_changed" ? "N" : "A"}
+                </Text>
               </View>
-              <Text style={styles.alarmText} numberOfLines={2}>
-                {a.text}
+
+              <Text style={styles.alarmText}>
+                {a.type === "notice_changed"
+                  ? "공지사항이 업데이트되었습니다."
+                  : "새로운 일정/약속 알람이 도착했습니다."}
               </Text>
             </View>
           ))}
-        </View>
-
-        {/* 아래 여백(목업처럼 공간 확보) */}
-        <View style={styles.blankBox}>
-          <Text style={styles.blankText}>알람이 이 영역에 표시됩니다.</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -101,7 +125,6 @@ const styles = StyleSheet.create({
   backBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 2,
     paddingHorizontal: 20,
     paddingVertical: 4,
     borderRadius: 999,
@@ -121,20 +144,12 @@ const styles = StyleSheet.create({
   addBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
     borderRadius: CARD_RADIUS,
     backgroundColor: "#fff",
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: "#E5E7EB",
-    marginBottom: 15,
-    // shadow
-    shadowColor: "#000",
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
   },
   plusCircle: {
     width: 32,
@@ -143,25 +158,29 @@ const styles = StyleSheet.create({
     backgroundColor: "#111827",
     alignItems: "center",
     justifyContent: "center",
+    marginRight: 12,
   },
   addTitle: { fontSize: 15, fontWeight: "600", color: "#111827" },
-  addSub: { fontSize: 12, color: "#6B7280", marginTop: 2 },
+  addSub: { fontSize: 12, color: "#6B7280", marginTop: 1 },
+
+  noticeCard: {
+    backgroundColor: "#fff",
+    padding: 14,
+    borderRadius: CARD_RADIUS,
+    borderColor: "#E5E7EB",
+    borderWidth: 1,
+  },
+  noticeTitle: { fontSize: 16, fontWeight: "700", marginBottom: 6 },
+  noticeContent: { fontSize: 14, color: "#444" },
 
   alarmItem: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
     backgroundColor: "#fff",
     borderRadius: CARD_RADIUS,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderWidth: StyleSheet.hairlineWidth,
+    padding: 12,
+    borderWidth: 1,
     borderColor: "#E5E7EB",
-    shadowColor: "#000",
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 1,
   },
   avatar: {
     width: 32,
@@ -169,17 +188,18 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
+    marginRight: 12,
   },
   avatarText: { color: "#fff", fontWeight: "700" },
   alarmText: { flex: 1, color: "#1F2937", fontSize: 15 },
 
-  blankBox: {
-    marginTop: 12,
-    borderRadius: CARD_RADIUS,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "#E5E7EB",
+  emptyBox: {
+    padding: 20,
     backgroundColor: "#fff",
-    padding: 14,
+    borderRadius: CARD_RADIUS,
+    borderColor: "#E5E7EB",
+    borderWidth: 1,
+    alignItems: "center",
   },
-  blankText: { color: "#9CA3AF", fontSize: 13 },
+  emptyText: { color: "#999", fontSize: 14 },
 });

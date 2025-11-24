@@ -1,8 +1,6 @@
 // 공통 타입(응답/요청 데이터 등)을 정의
 // api/types.ts
 
-// api/types.ts
-
 /** 친구 데이터 구조 */
 export interface Friend {
   friendId: number;
@@ -57,27 +55,19 @@ export interface UserGroup {
 
 // 유저 Day 스케줄(강민석 임의 작성) -> 필요없음
 export type ScheduleCategory = 'lecture' | 'group' | 'personal'; 
-export interface DayScheduleItem {
-  id: number;
-  title: string;
-  memo: string;
-  category: ScheduleCategory;
-  day_of_week: number;  
-  start_time: string;  
-  end_time: string;     
-}
 
-// 그룹 타입
-export interface GroupMember {
+// 알람
+export interface Alarm {
   id: number;
-  profileImage: string | null;
-  nickname: string;
-}
-
-export interface GroupComment {
-  id: number;
+  type: 'notice_changed' | 'appointment_created' | 'appointment_confirmed';
   groupId: number;
-  userId: number;
-  content: string;
-  userName: string;
+  appointmentId: number | null;
+}
+
+// 공지
+export interface Notice {
+  id : number,
+  groupId : number,
+  content : string,
+  createdAt : string 
 }

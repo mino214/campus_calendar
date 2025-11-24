@@ -9,19 +9,36 @@ import {
   Platform,
   Dimensions,
   ScrollView,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+// API
+import { addNotice } from "../../api/AlarmApi";
 
 const { width } = Dimensions.get("window");
 const SIDE = 16;
 
-export default function GroupAlertMakePage({ navigation }: { navigation: any }) {
+export default function GroupAlertMakePage({ navigation, route }: any) {
+  const groupId = route?.params?.groupId;         // ★ 가장 중요: groupId 받기
   const [content, setContent] = useState("");
 
-  const onFinish = () => {
-    // TODO: 서버 전송 로직 추가
-    // ex) await api.createNotice({ content })
-    navigation.replace("GroupAlertPage");
+  const onFinish = async () => {
+    if (!groupId) {
+      Alert.alert("오류", "groupId가 없습니다.");
+      return;
+    }
+
+    try {
+      await addNotice(groupId, content.trim());
+
+      Alert.alert("성공", "공지사항이 등록되었습니다!");
+      navigation.pop();
+
+    } catch (e) {
+      console.warn("공지 등록 실패:", e);
+      Alert.alert("오류", "등록 중 문제가 발생했습니다.");
+    }
   };
 
   return (
@@ -39,14 +56,13 @@ export default function GroupAlertMakePage({ navigation }: { navigation: any }) 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={12}
       >
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{ paddingHorizontal: SIDE, paddingBottom: 24 }}
           keyboardShouldPersistTaps="handled"
         >
-          {/* 큰 입력 박스 */}
+          {/* 입력 박스 */}
           <View style={styles.card}>
             <TextInput
               style={styles.textArea}
@@ -56,14 +72,15 @@ export default function GroupAlertMakePage({ navigation }: { navigation: any }) 
               value={content}
               onChangeText={setContent}
               textAlignVertical="top"
-              returnKeyType="done"
             />
           </View>
 
           {/* finish 버튼 */}
           <TouchableOpacity
-            style={[styles.finishBtn, content.trim().length === 0 && styles.finishBtnDisabled]}
-            activeOpacity={0.85}
+            style={[
+              styles.finishBtn,
+              content.trim().length === 0 && styles.finishBtnDisabled,
+            ]}
             onPress={onFinish}
             disabled={content.trim().length === 0}
           >
@@ -110,16 +127,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#F7F7F7",
     borderWidth: 2,
     borderColor: "#DDDEE2",
-    padding: 0,
-    overflow: "hidden",
     marginTop: 40,
-    marginBottom: 40,
-    marginLeft: 12,
-    marginRight: 12,
+    marginHorizontal: 12,
   },
   textArea: {
     minHeight: 250,
-    maxHeight: 400,
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 15,
@@ -135,11 +147,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#1677FF",
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#000",
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
   },
   finishBtnDisabled: {
     backgroundColor: "#B8D1FF",
