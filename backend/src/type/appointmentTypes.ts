@@ -69,12 +69,28 @@ export interface SavedCandidate {
   reason: string;
 }
 
+// export interface SaveDataParams {
+//   groupId: number;
+//   creatorId: number;
+//   title: string;
+//   memo: string | null;
+//   candidates: AiCandidate[]; // AI 서비스에서 정의한 타입 (reason 포함)
+// }
+
 export interface SaveDataParams {
   groupId: number;
   creatorId: number;
   title: string;
   memo: string | null;
-  candidates: AiCandidate[]; // AI 서비스에서 정의한 타입 (reason 포함)
+  candidates: TimeSlotRecommendation[];
+}
+
+export interface TimeSlotRecommendation {
+  startTime: Date;
+  endTime: Date;
+  score: number;
+  unavailableUsers: number[];
+  reason: string;
 }
 
 // --- 타입 정의 (응답용) ---
