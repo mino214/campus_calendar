@@ -85,7 +85,7 @@ export const createAppointment = async (
   }
 
   // 6. [다음 단계] AI API 호출...
-  let candidates: AiCandidate[] = [];
+  let candidates = [];
 
   try {
     candidates = await callAiScheduler(usersDataForAI, {
@@ -108,20 +108,20 @@ export const createAppointment = async (
     await client.query('BEGIN');
 
     // (수정된 헬퍼 함수 호출) 반환값을 변수에 저장
-    const savedCandidates = await saveAppointmentData(client, {
-      groupId,
-      creatorId: userId,
-      title,
-      memo,
-      candidates // AI가 준 후보들 (reason 포함됨)
-    });
+    // const savedCandidates = await saveAppointmentData(client, {
+    //   groupId,
+    //   creatorId: userId,
+    //   title,
+    //   memo,
+    //   candidates 
+    // });
 
     await client.query('COMMIT');
     
     console.log("Appointment and candidates saved successfully.");
     
     // 7. 프론트엔드 반환 
-    return savedCandidates; // [ { candidateId, startTime, endTime, dayOfWeek, reason } ]
+    // return savedCandidates; // [ { candidateId, startTime, endTime, dayOfWeek, reason } ]
 
   } catch (error) {
     await client.query('ROLLBACK');

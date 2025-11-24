@@ -235,19 +235,19 @@ userNameText: {
   fontWeight: "600",
 },
 });
-  shadowOffset: { width: 0, height: 3 },
-  shadowRadius: 6,
-},
+//   shadowOffset: { width: 0, height: 3 },
+//   shadowRadius: 6,
+// },
 
-userImg: {
-  width: 32,
-  height: 32,
-  borderRadius: 16,
-  marginRight: 10,
-},
+// userImg: {
+//   width: 32,
+//   height: 32,
+//   borderRadius: 16,
+//   marginRight: 10,
+// },
 
-userNameText: {
-  fontSize: 14,
-  fontWeight: "600",
-},
-});
+// userNameText: {
+//   fontSize: 14,
+//   fontWeight: "600",
+// },
+// });
