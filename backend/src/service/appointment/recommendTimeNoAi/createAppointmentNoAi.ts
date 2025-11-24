@@ -23,7 +23,7 @@ export interface TimeSlotRecommendation {
   reason: string;
 }
 
-export const createAppointment = async (
+export const createAppointmentNoAi = async (
   groupId: number, 
   userId: number, // 이 API를 호출한 유저(creator)의 ID
   appointment: Appointment, 

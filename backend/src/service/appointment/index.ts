@@ -6,3 +6,5 @@ export * from "./confirmAppointment";
 export * from "./getMyVoteForAppointment";
 export * from "./voteForAppointmentCandidate";
 export * from "./getAppointmentVoteCounts";
+
+export * from "./recommendTimeNoAi/createAppointmentNoAi";
