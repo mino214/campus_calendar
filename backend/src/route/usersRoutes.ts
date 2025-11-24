@@ -32,4 +32,7 @@ router.get(
   userController.getUserAlarms
 );
 
+// DELETE /users/me/alarms/:alarmId
+
+
 export {router as usersRouter};
