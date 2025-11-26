@@ -53,8 +53,60 @@ export interface UserGroup {
   description: string | null;
 }
 
-// 유저 Day 스케줄(강민석 임의 작성) -> 필요없음
-export type ScheduleCategory = 'lecture' | 'group' | 'personal'; 
+// 그룹 게시판 관련 
+export interface GroupMember {
+  id: number;
+  profileImage: string | null;
+  nickname: string;
+}
+
+export interface GroupComment {
+  id: number;
+  groupId: number;
+  userId: number;
+  content: string;
+  userName: string;
+}
+
+// 그룹 일정 생성, 수정, 보기
+export interface GroupSchedule {
+  id: number;
+  groupId: number;
+  title: string;
+  memo?: string | null;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+}
+
+export type CreateGroupScheduleDto = {
+  title: string;
+  memo?: string | null;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+
+   members: {
+    userId: number;
+  }[];
+};
+
+export interface UpdateGroupScheduleDto {
+  title?: string;
+  memo?: string | null;
+  dayOfWeek?: number;
+  startTime?: string;
+  endTime?: string;
+
+   members?: {
+    userId: number;
+  }[];
+}
+
+export type GroupScheduleMember = {
+  userId: number;
+  userName: string;
+};
 
 // 알람
 export interface Alarm {

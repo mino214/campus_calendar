@@ -1,11 +1,22 @@
 import apiClient from '../components/apiClient'; // 로컬 서버용 axios 인스턴스
-import type { GroupComment, GroupMember, UserGroup } from './types';
+import type {
+  GroupComment, GroupMember, GroupSchedule,
+  UserGroup, CreateGroupScheduleDto, UpdateGroupScheduleDto
+} from './types';
 
 // 그룹 관련 
 
+// 로컬 시간 문자열(예: "2025-11-26T09:00:00") → UTC ISO 문자열로 변환
+function toUtcIso(local: string | undefined | null): string | null {
+  if (!local) return null;
+  const d = new Date(local); // 이 시점에서는 기기 로컬 타임으로 해석됨
+  return d.toISOString();    // 항상 UTC 기준 ISO 문자열로 변환
+}
+
+
 // GET: /users/me/groups 조회
 export const fetchGroups = async (): Promise<UserGroup[]> => {
-  const res = await apiClient.get('/users/me/groups'); 
+  const res = await apiClient.get('/users/me/groups');
   const data = res.data;
 
   // 응답 형태 정규화 
@@ -45,7 +56,7 @@ export const updateGroup = async (
 
   const res = await apiClient.put(`/groups/${groupId}`, body);
 
-  return res.data; 
+  return res.data;
 };
 
 // 그룹 멤버 관련 
@@ -57,10 +68,10 @@ export const fetchGroupMembers = async (groupId: number): Promise<GroupMember[]>
 
   const list = Array.isArray(data)
     ? data
-    : data?.members 
-      ?? data?.groupMembers
-      ?? data?.data
-      ?? [];
+    : data?.members
+    ?? data?.groupMembers
+    ?? data?.data
+    ?? [];
 
   return list.map((it: any) => ({
     id: it.id,
@@ -85,14 +96,94 @@ export const leaveGroup = async (groupId: number): Promise<void> => {
 // 그룹 일정 관련
 
 // GET /groups/:groupId/schedules/:startTime
+export async function fetchGroupSchedules(groupId: number, startTime: string): Promise<GroupSchedule[]> {
+  const res = await apiClient.get(`/groups/${groupId}/schedules/${startTime}`);
+  const data = res.data;
+
+  const list = Array.isArray(data)
+    ? data
+    : data?.schedules ?? data?.data ?? [];
+
+  return list.map((it: any): GroupSchedule => ({
+    id: Number(it.id),
+    groupId: Number(it.group_id),
+    title: it.title,
+    memo: it.memo ?? null,
+    startTime: it.start_time,
+    endTime: it.end_time,
+    dayOfWeek: it.day_of_week
+  }));
+}
 
 // GET /groups/:groupId/schedules/:scheduleId/members 
+export async function fetchScheduleMembers(groupId: number, scheduleId: number): Promise<GroupMember[]> {
+
+  const res = await apiClient.get(`/groups/${groupId}/schedules/${scheduleId}/members`);
+  const data = res.data;
+
+  const list = Array.isArray(data) ? data : data?.members ?? data?.data ?? [];
+
+  return list.map((it: any): GroupMember => ({
+    id: it.id,
+    nickname: it.nickname,
+    profileImage: it.profile_image ?? null,
+  }));
+}
 
 // POST /groups/:groupId/schedules
+export async function createGroupSchedule(
+  groupId: number,
+  body: CreateGroupScheduleDto
+) {
+  const payload = {
+    schedule: {
+      title: body.title,
+      memo: body.memo ?? null,
+      dayOfWeek: body.dayOfWeek,
+      startTime: toUtcIso(body.startTime),
+      endTime: toUtcIso(body.endTime),
+    },
+    members: body.members.map((m) => ({
+      userId: m.userId,
+    })),
+  };
+
+  console.log("=== FINAL SEND PAYLOAD ===");
+  console.log(JSON.stringify(payload, null, 2));
+
+  const res = await apiClient.post(`/groups/${groupId}/schedules`, payload);
+  return res.data;
+}
 
 // PUT /groups/:groupId/schedules/:scheduleId 
+export async function updateGroupSchedule(
+  groupId: number,
+  scheduleId: number,
+  body: UpdateGroupScheduleDto
+) {
+  const payload = {
+    schedule: {
+      title: body.title,
+      memo: body.memo ?? null,
+      dayOfWeek: body.dayOfWeek,
+      startTime: body.startTime ? toUtcIso(body.startTime) : undefined,
+      endTime: body.endTime ? toUtcIso(body.endTime) : undefined,
+    },
+    members: body.members?.map((m) => ({
+      userId: m.userId,
+    })),
+  };
+
+  console.log("=== FINAL UPDATE PAYLOAD ===");
+  console.log(JSON.stringify(payload, null, 2));
+
+  return apiClient.put(`/groups/${groupId}/schedules/${scheduleId}`, payload);
+}
 
 // DELETE /groups/:groupId/schedules/:scheduleId
+export async function deleteGroupSchedule(groupId: number, scheduleId: number) {
+  return apiClient.delete(`/groups/${groupId}/schedules/${scheduleId}`);
+}
 
 // 그룹 게시판 관련 
 
