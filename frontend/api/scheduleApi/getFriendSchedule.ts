@@ -13,7 +13,6 @@ export interface ScheduleItem {
   dayOfWeek: number;
   startTime: string;
   endTime: string;
-  type: 'lecture' | 'personal'; 
 }
 
 // postman mock server api url
