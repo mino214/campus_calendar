@@ -4,7 +4,7 @@ import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 export default function AppointmentResultFail({ navigation }: any) {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>약속 시간 계산에 실패했어요 😢</Text>
+      <Text style={styles.title}>약속 시간 생성에 실패하였습니다... </Text>
       <Text style={styles.subText}>다시 시도하거나 다른 조건으로 진행해주세요.</Text>
 
       <TouchableOpacity

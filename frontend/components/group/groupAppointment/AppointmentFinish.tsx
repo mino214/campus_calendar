@@ -20,8 +20,8 @@ import { makeRedirectUri } from "expo-auth-session";
 
 const LogoImage = require("../../../assets/images/main-icon.png"); // 메인 일러스트
 
-export default function AppointmentFinish({ navigation }: any) {
-
+export default function AppointmentFinish({ navigation}: any) {
+    
     const { width: SCREEN_W, height: SCREEN_H } = useWindowDimensions();
     const scale = (n: number) => (SCREEN_W / 393) * n;
     const HERO_AREA_HEIGHT = SCREEN_H * 0.6;
@@ -55,7 +55,7 @@ export default function AppointmentFinish({ navigation }: any) {
             {/* 다음 버튼 */}
             <TouchableOpacity
                 style={[styles.nextButton, { bottom: insets.bottom + 100 }]}
-                onPress={navigation.navigate('GroupMain')}
+                onPress={() => navigation.navigate('GroupMain')}
             >
                 <Text style={styles.buttonText}>Finish</Text>
             </TouchableOpacity>

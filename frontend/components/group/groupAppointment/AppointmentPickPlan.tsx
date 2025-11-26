@@ -14,7 +14,7 @@ const { width: SCREEN_W } = Dimensions.get("window");
 const s = (n: number) => (SCREEN_W / 393) * n;
 
 export default function AppointmentPickPlan({ route, navigation }: any) {
-    const { title, memo, selectedFriends } = route.params;
+    const { title, memo, selectedFriends, groupId } = route.params;
     const insets = useSafeAreaInsets();
     const [selected, setSelected] = useState<"auto" | "manual" | null>(null);
 
@@ -28,12 +28,14 @@ export default function AppointmentPickPlan({ route, navigation }: any) {
                 title,
                 memo,
                 selectedFriends,
+                groupId
             });
         } else {
             navigation.navigate("AppointmentUserPickTime", {
                 title,
                 memo,
                 selectedFriends,
+                groupId
             });
         }
     };

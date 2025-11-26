@@ -17,7 +17,7 @@ const PALETTE = ["#22c55e", "#ef4444", "#f59e0b", "#a855f7", "#3b82f6", "#10b981
 const initialOf = (name: string) => (name?.trim()?.[0] ?? "").toUpperCase();
 
 export default function AppointmentSelectFriends({ route, navigation }: any) {
-  const { title, memo } = route.params;
+  const { title, memo, groupId } = route.params;
   const insets = useSafeAreaInsets();
 
   const [data, setData] = useState<Friend[]>([]);
@@ -53,6 +53,7 @@ export default function AppointmentSelectFriends({ route, navigation }: any) {
       title,
       memo,
       selectedFriends,
+      groupId
     });
   }
 
