@@ -53,6 +53,21 @@ export interface UserGroup {
   description: string | null;
 }
 
+// 그룹 게시판 관련 
+export interface GroupMember {
+  id: number;
+  profileImage: string | null;
+  nickname: string;
+}
+
+export interface GroupComment {
+  id: number;
+  groupId: number;
+  userId: number;
+  content: string;
+  userName: string;
+}
+
 // 유저 Day 스케줄(강민석 임의 작성) -> 필요없음
 export type ScheduleCategory = 'lecture' | 'group' | 'personal'; 
 
