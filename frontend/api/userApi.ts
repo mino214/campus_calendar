@@ -27,3 +27,17 @@ export const fetchProfileImageUrl = async (): Promise<string> => {
     return "https://fastly.picsum.photos/id/845/250/250.jpg?hmac=2l7QArh4UKul2qF-JvTjaBu3-WF2KpKBgpBALmFoxWY"; // fallback
   }
 };
+
+// Logout
+export const logout = async (): Promise<void> => {
+  try {
+    await apiClient.post("/auth/logout");
+  } catch (e) {
+    console.warn("로그아웃 API 실패, 무시:", e);
+  }
+};
+
+// Delete account
+export const deleteMe = async (): Promise<void> => {
+  await apiClient.delete("/users/me");
+};

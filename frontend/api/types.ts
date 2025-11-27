@@ -68,6 +68,7 @@ export interface GroupComment {
   userName: string;
 }
 
+
 // 그룹 일정 생성, 수정, 보기
 export interface GroupSchedule {
   id: number;

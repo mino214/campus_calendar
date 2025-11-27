@@ -103,7 +103,7 @@ export default function GroupMembersPage({ route, navigation }: any) {
           {members.map((m, idx) => (
             <TouchableOpacity key={m.id}
              style={styles.memberItem}
-             onPress={() => onPressItem(m.id, m.nickname)} 
+             onPress={() => onPressItem(m.id, m.nickname)}
             >
               {m.profileImage ? (
                 <Image source={{ uri: m.profileImage }} style={styles.memberIconImg} />

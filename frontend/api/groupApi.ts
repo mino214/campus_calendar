@@ -1,10 +1,16 @@
 import apiClient from '../components/apiClient'; // 로컬 서버용 axios 인스턴스
+
 import type {
-  GroupComment, GroupMember, GroupSchedule,
-  UserGroup, CreateGroupScheduleDto, UpdateGroupScheduleDto
+  GroupComment, 
+  GroupMember, 
+  GroupSchedule,
+  UserGroup, 
+  CreateGroupScheduleDto,
+  UpdateGroupScheduleDto,
+  PostSchedule,
+  ScheduleItem
 } from './types';
 
-// 그룹 관련 
 
 // 로컬 시간 문자열(예: "2025-11-26T09:00:00") → UTC ISO 문자열로 변환
 function toUtcIso(local: string | undefined | null): string | null {
@@ -96,7 +102,10 @@ export const leaveGroup = async (groupId: number): Promise<void> => {
 // 그룹 일정 관련
 
 // GET /groups/:groupId/schedules/:startTime
-export async function fetchGroupSchedules(groupId: number, startTime: string): Promise<GroupSchedule[]> {
+export async function fetchGroupSchedules(
+  groupId: number,
+  startTime: string
+): Promise<GroupSchedule[]> {
   const res = await apiClient.get(`/groups/${groupId}/schedules/${startTime}`);
   const data = res.data;
 
@@ -111,22 +120,7 @@ export async function fetchGroupSchedules(groupId: number, startTime: string): P
     memo: it.memo ?? null,
     startTime: it.start_time,
     endTime: it.end_time,
-    dayOfWeek: it.day_of_week
-  }));
-}
-
-// GET /groups/:groupId/schedules/:scheduleId/members 
-export async function fetchScheduleMembers(groupId: number, scheduleId: number): Promise<GroupMember[]> {
-
-  const res = await apiClient.get(`/groups/${groupId}/schedules/${scheduleId}/members`);
-  const data = res.data;
-
-  const list = Array.isArray(data) ? data : data?.members ?? data?.data ?? [];
-
-  return list.map((it: any): GroupMember => ({
-    id: it.id,
-    nickname: it.nickname,
-    profileImage: it.profile_image ?? null,
+    dayOfWeek: it.day_of_week,
   }));
 }
 
@@ -184,6 +178,29 @@ export async function updateGroupSchedule(
 export async function deleteGroupSchedule(groupId: number, scheduleId: number) {
   return apiClient.delete(`/groups/${groupId}/schedules/${scheduleId}`);
 }
+
+// GET /groups/:groupId/schedules/:scheduleId/members 
+export const fetchScheduleMembers = async (
+  groupId: number,
+  scheduleId: number
+) => {
+  const res = await apiClient.get(
+    `/groups/${groupId}/schedules/${scheduleId}/members`
+  );
+
+  const data = res.data;
+
+  const list = Array.isArray(data)
+    ? data
+    : data?.members ?? data?.data ?? [];
+
+  // 멤버 타입은 GroupMember와 동일할 가능성 높음
+  return list.map((it: any) => ({
+    id: Number(it.id),
+    nickname: it.nickname,
+    profileImage: it.profileImage ?? it.profile_image ?? null,
+  }));
+};
 
 // 그룹 게시판 관련 
 
