@@ -1,14 +1,12 @@
 import apiClient from '../components/apiClient'; // 로컬 서버용 axios 인스턴스
 
 import type {
-  GroupComment, 
-  GroupMember, 
+  GroupComment,
+  GroupMember,
   GroupSchedule,
-  UserGroup, 
+  UserGroup,
   CreateGroupScheduleDto,
   UpdateGroupScheduleDto,
-  PostSchedule,
-  ScheduleItem
 } from './types';
 
 
@@ -102,10 +100,10 @@ export const leaveGroup = async (groupId: number): Promise<void> => {
 // 그룹 일정 관련
 
 // GET /groups/:groupId/schedules/:startTime
-export async function fetchGroupSchedules(
+export const fetchGroupSchedules = async (
   groupId: number,
   startTime: string
-): Promise<GroupSchedule[]> {
+): Promise<GroupSchedule[]> => {
   const res = await apiClient.get(`/groups/${groupId}/schedules/${startTime}`);
   const data = res.data;
 
@@ -113,16 +111,15 @@ export async function fetchGroupSchedules(
     ? data
     : data?.schedules ?? data?.data ?? [];
 
-  return list.map((it: any): GroupSchedule => ({
+  return list.map((it: any) => ({
     id: Number(it.id),
-    groupId: Number(it.group_id),
     title: it.title,
     memo: it.memo ?? null,
-    startTime: it.start_time,
-    endTime: it.end_time,
-    dayOfWeek: it.day_of_week,
+    dayOfWeek: Number(it.dayOfWeek ?? it.day_of_week), // 둘 다 지원
+    startTime: it.startTime ?? it.start_time,          // 둘 다 지원
+    endTime: it.endTime ?? it.end_time,                // 둘 다 지원
   }));
-}
+};
 
 // POST /groups/:groupId/schedules
 export async function createGroupSchedule(

@@ -14,11 +14,11 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons as Icon } from "@expo/vector-icons";
 import {
   leaveGroup,
-  fetchGroupSchedules, // ✅ 그룹 시간표 API
+  fetchGroupSchedules,
 } from "../../api/groupApi";
 
-const HOUR_START = 9;
-const HOUR_END = 18;
+const HOUR_START = 8;
+const HOUR_END = 22;
 const HOUR_HEIGHT = 64;
 
 const { width } = Dimensions.get("window");
@@ -33,13 +33,12 @@ const COL_WIDTH = (GRID_WIDTH - COL_GAP * (NUM_COLS - 1)) / NUM_COLS;
 type TimetableEvent = {
   id: string | number;
   title: string;
-  room?: string;
+  room?: string | null;
   day: number;   // 0 = 월, 1 = 화 ...
   start: number; // 9, 9.5 이런 식 (시간)
   end: number;
   color: string;
 };
-
 // 색상 팔레트
 const COLOR_PALETTE = [
   "#FF4D4D",
@@ -72,6 +71,15 @@ const isoStringToHour = (value: string | null | undefined): number => {
   return h + m / 60;
 };
 
+
+function getMonday(date = new Date()) {
+  const d = new Date(date);
+  const day = d.getDay(); // 0=일, 1=월, ... 6=토
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1); 
+  d.setDate(diff);
+  return d;
+}
+
 export default function GroupDetailPage({ route, navigation }: any) {
   const group = route?.params?.group;
   const [tab, setTab] = useState<"시간표" | "멤버" | "게시판">("시간표");
@@ -90,26 +98,27 @@ export default function GroupDetailPage({ route, navigation }: any) {
       setLoading(true);
 
       // 서버가 주간 기준 startTime을 요구한다고 가정 → 오늘 날짜로 요청
-      const today = new Date();
-      const startDate = today.toISOString().slice(0, 10); // YYYY-MM-DD
+      const monday = getMonday();
+      const startDate = monday.toISOString().slice(0, 10); // YYYY-MM-DD
 
       const schedules = await fetchGroupSchedules(group.groupId, startDate);
 
-      const mapped: TimetableEvent[] = schedules.map((it, idx) => {
-        const startHour = isoStringToHour(it.start_time);
-        const endHour = isoStringToHour(it.end_time);
+      const mapped: TimetableEvent[] = schedules
+        .filter((it) => it.startTime && it.endTime)  
+        .map((it, idx) => {
+          const startHour = isoStringToHour(it.startTime!);
+          const endHour = isoStringToHour(it.endTime!);
 
-        return {
-          id: it.id,
-          title: it.title,
-          room: it.memo,               // 메모를 위치 느낌으로 사용
-          day: it.day_of_week ?? 0,    // dayOfWeek: 0=월,1=화... 그대로 사용
-          start: startHour,
-          end: endHour,
-          color: getColorByIndex(idx),
-        };
-      });
-
+          return {
+            id: it.id,
+            title: it.title,
+            room: it.memo ?? null,
+            day: it.dayOfWeek ?? 0,
+            start: startHour,
+            end: endHour,
+            color: getColorByIndex(idx),
+          };
+        });
       // 9~18시 범위를 완전히 벗어난 일정은 제외
       const filtered = mapped.filter(
         (ev) => ev.end > HOUR_START && ev.start < HOUR_END
@@ -191,7 +200,7 @@ export default function GroupDetailPage({ route, navigation }: any) {
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.headerIconBtn}
-             onPress={() => navigation.navigate('AppointmentCreate', { groupId: group.groupId })}>
+              onPress={() => navigation.navigate('AppointmentCreate', { groupId: group.groupId })}>
 
               <Icon name="add-outline" size={28} color="#000" />
             </TouchableOpacity>
