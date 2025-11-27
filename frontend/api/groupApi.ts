@@ -1,11 +1,28 @@
 import apiClient from '../components/apiClient'; // 로컬 서버용 axios 인스턴스
-import type { GroupComment, GroupMember, UserGroup, ScheduleItem, PostSchedule } from './types';
 
-// 그룹 관련 
+import type {
+  GroupComment, 
+  GroupMember, 
+  GroupSchedule,
+  UserGroup, 
+  CreateGroupScheduleDto,
+  UpdateGroupScheduleDto,
+  PostSchedule,
+  ScheduleItem
+} from './types';
+
+
+// 로컬 시간 문자열(예: "2025-11-26T09:00:00") → UTC ISO 문자열로 변환
+function toUtcIso(local: string | undefined | null): string | null {
+  if (!local) return null;
+  const d = new Date(local); // 이 시점에서는 기기 로컬 타임으로 해석됨
+  return d.toISOString();    // 항상 UTC 기준 ISO 문자열로 변환
+}
+
 
 // GET: /users/me/groups 조회
 export const fetchGroups = async (): Promise<UserGroup[]> => {
-  const res = await apiClient.get('/users/me/groups'); 
+  const res = await apiClient.get('/users/me/groups');
   const data = res.data;
 
   // 응답 형태 정규화 
@@ -45,7 +62,7 @@ export const updateGroup = async (
 
   const res = await apiClient.put(`/groups/${groupId}`, body);
 
-  return res.data; 
+  return res.data;
 };
 
 // 그룹 멤버 관련 
@@ -57,10 +74,10 @@ export const fetchGroupMembers = async (groupId: number): Promise<GroupMember[]>
 
   const list = Array.isArray(data)
     ? data
-    : data?.members 
-      ?? data?.groupMembers
-      ?? data?.data
-      ?? [];
+    : data?.members
+    ?? data?.groupMembers
+    ?? data?.data
+    ?? [];
 
   return list.map((it: any) => ({
     id: it.id,
@@ -85,28 +102,82 @@ export const leaveGroup = async (groupId: number): Promise<void> => {
 // 그룹 일정 관련
 
 // GET /groups/:groupId/schedules/:startTime
-export const fetchGroupSchedules = async (
+export async function fetchGroupSchedules(
   groupId: number,
   startTime: string
-): Promise<ScheduleItem[]> => {
+): Promise<GroupSchedule[]> {
   const res = await apiClient.get(`/groups/${groupId}/schedules/${startTime}`);
   const data = res.data;
 
-  // 응답이 현재 바로 배열로 오니까 이대로 처리
   const list = Array.isArray(data)
     ? data
     : data?.schedules ?? data?.data ?? [];
 
-  return list.map((it: any) => ({
+  return list.map((it: any): GroupSchedule => ({
     id: Number(it.id),
+    groupId: Number(it.group_id),
     title: it.title,
-    memo: it.memo ?? "",
-    day_of_week: Number(it.dayOfWeek ?? it.day_of_week),
-    // ISO 문자열 그대로 보관 (화면에서 파싱)
-    start_time: it.startTime ?? it.start_time,
-    end_time: it.endTime ?? it.end_time,
+    memo: it.memo ?? null,
+    startTime: it.start_time,
+    endTime: it.end_time,
+    dayOfWeek: it.day_of_week,
   }));
-};
+}
+
+// POST /groups/:groupId/schedules
+export async function createGroupSchedule(
+  groupId: number,
+  body: CreateGroupScheduleDto
+) {
+  const payload = {
+    schedule: {
+      title: body.title,
+      memo: body.memo ?? null,
+      dayOfWeek: body.dayOfWeek,
+      startTime: toUtcIso(body.startTime),
+      endTime: toUtcIso(body.endTime),
+    },
+    members: body.members.map((m) => ({
+      userId: m.userId,
+    })),
+  };
+
+  console.log("=== FINAL SEND PAYLOAD ===");
+  console.log(JSON.stringify(payload, null, 2));
+
+  const res = await apiClient.post(`/groups/${groupId}/schedules`, payload);
+  return res.data;
+}
+
+// PUT /groups/:groupId/schedules/:scheduleId 
+export async function updateGroupSchedule(
+  groupId: number,
+  scheduleId: number,
+  body: UpdateGroupScheduleDto
+) {
+  const payload = {
+    schedule: {
+      title: body.title,
+      memo: body.memo ?? null,
+      dayOfWeek: body.dayOfWeek,
+      startTime: body.startTime ? toUtcIso(body.startTime) : undefined,
+      endTime: body.endTime ? toUtcIso(body.endTime) : undefined,
+    },
+    members: body.members?.map((m) => ({
+      userId: m.userId,
+    })),
+  };
+
+  console.log("=== FINAL UPDATE PAYLOAD ===");
+  console.log(JSON.stringify(payload, null, 2));
+
+  return apiClient.put(`/groups/${groupId}/schedules/${scheduleId}`, payload);
+}
+
+// DELETE /groups/:groupId/schedules/:scheduleId
+export async function deleteGroupSchedule(groupId: number, scheduleId: number) {
+  return apiClient.delete(`/groups/${groupId}/schedules/${scheduleId}`);
+}
 
 // GET /groups/:groupId/schedules/:scheduleId/members 
 export const fetchScheduleMembers = async (
@@ -129,54 +200,6 @@ export const fetchScheduleMembers = async (
     nickname: it.nickname,
     profileImage: it.profileImage ?? it.profile_image ?? null,
   }));
-};
-
-// POST /groups/:groupId/schedules
-export const createGroupSchedule = async (
-  groupId: number,
-  payload: PostSchedule
-): Promise<ScheduleItem> => {
-  const res = await apiClient.post(`/groups/${groupId}/schedules`, payload);
-  const it = res.data;
-
-  return {
-    id: Number(it.id),
-    title: it.title,
-    memo: it.memo ?? "",
-    day_of_week: Number(it.day_of_week ?? it.dayOfWeek),
-    start_time: it.start_time ?? it.startTime,
-    end_time: it.end_time ?? it.endTime,
-  };
-};
-
-// PUT /groups/:groupId/schedules/:scheduleId 
-export const updateGroupSchedule = async (
-  groupId: number,
-  scheduleId: number,
-  payload: PostSchedule
-): Promise<ScheduleItem> => {
-  const res = await apiClient.put(
-    `/groups/${groupId}/schedules/${scheduleId}`,
-    payload
-  );
-  const it = res.data;
-
-  return {
-    id: Number(it.id),
-    title: it.title,
-    memo: it.memo ?? "",
-    day_of_week: Number(it.day_of_week ?? it.dayOfWeek),
-    start_time: it.start_time ?? it.startTime,
-    end_time: it.end_time ?? it.endTime,
-  };
-};
-
-// DELETE /groups/:groupId/schedules/:scheduleId
-export const deleteGroupSchedule = async (
-  groupId: number,
-  scheduleId: number
-): Promise<void> => {
-  await apiClient.delete(`/groups/${groupId}/schedules/${scheduleId}`);
 };
 
 // 그룹 게시판 관련 

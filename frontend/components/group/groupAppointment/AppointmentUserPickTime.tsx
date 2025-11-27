@@ -12,12 +12,17 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { Ionicons as Icon } from "@expo/vector-icons";
 import DateTimePicker, { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 
+import type { CreateGroupScheduleDto } from "../../../api/types"
+import { createGroupSchedule } from "../../../api/groupApi"
+
 const { width: SCREEN_W } = Dimensions.get("window");
 const s = (n: number) => (SCREEN_W / 393) * n;
 
 export default function AppointmentUserPickTime({ route, navigation }: any) {
-  const { title, memo, selectedFriends } = route.params;
+  const { title, memo, selectedFriends, groupId } = route.params;
   const insets = useSafeAreaInsets();
+
+  console.log(selectedFriends);
 
   // 날짜/시간 상태
   const [date, setDate] = useState(new Date());
@@ -27,6 +32,18 @@ export default function AppointmentUserPickTime({ route, navigation }: any) {
   // 어떤 피커를 띄울지
   const [showPicker, setShowPicker] = useState<"none" | "date" | "startTime" | "endTime">("none");
   const [timeSelectionStep, setTimeSelectionStep] = useState<"start" | "end">("start");
+
+  // 시간 형식 서버에 맞게 보내기 
+  const createFullTimestamp = (date: Date, time: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    const hours = String(time.getHours()).padStart(2, "0");
+    const minutes = String(time.getMinutes()).padStart(2, "0");
+
+    return `${year}-${month}-${day}T${hours}:${minutes}:00`;
+  };
 
   // 날짜/시간 변경 핸들러
   const onChange = (event: DateTimePickerEvent, selectedValue?: Date) => {
@@ -69,15 +86,34 @@ export default function AppointmentUserPickTime({ route, navigation }: any) {
     setShowPicker("startTime");
   };
 
-  const handleNext = () => { // 여기서 서버에 보내버릴까 아님 다음 화면에서 보낼까 고민중
-    navigation.navigate("AppointmentFinish", {
-      title,
-      memo,
-      selectedFriends,
-      date,
-      startTime,
-      endTime,
-    });
+  const handleNext = async () => {
+    try {
+      const dayOfWeek = date.getDay() - 1 < 0 ? 6 : date.getDay() - 1;
+
+      const startLocal = createFullTimestamp(date, startTime); 
+      const endLocal = createFullTimestamp(date, endTime);
+
+      const dto: CreateGroupScheduleDto = {
+        title,
+        memo,
+        dayOfWeek,          
+        startTime: startLocal,
+        endTime: endLocal,
+        members: selectedFriends.map((id: any) => ({
+          userId: Number(id)
+        }))
+      };
+
+      console.log(JSON.stringify(dto, null, 2));
+
+      await createGroupSchedule(groupId, dto);
+
+      navigation.navigate("AppointmentFinish");
+
+    } catch (e) {
+      console.warn("일정 생성 실패:", e);
+      navigation.navigate("AppointmentResultFail");
+    }
   };
 
   return (

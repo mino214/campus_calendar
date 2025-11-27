@@ -9,14 +9,19 @@ import {
   Dimensions,
 
 } from "react-native";
+
+import type {CreateGroupScheduleDto} from "../../../api/types"
+import {} from "../../../api/groupApi"
+
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons as Icon } from "@expo/vector-icons";
 import { StatusBar } from "react-native";
 import { Keyboard, TouchableWithoutFeedback, TextInput } from "react-native";
 const SCREEN_HEIGHT = Dimensions.get('screen').height;
 
-export default function AppointmentCreate({ navigation }: { navigation: any }) {
+export default function AppointmentCreate({ navigation, route }: { navigation: any, route: any }) {
 
+  const { groupId } = route.params;
   const [title, setTitle] = useState('');
   const [memo, setMemo] = useState('');
 
@@ -28,7 +33,8 @@ export default function AppointmentCreate({ navigation }: { navigation: any }) {
     navigation.navigate(
       "AppointmentSelectFriends", {
         title: title,
-        memo: memo
+        memo: memo,
+        groupId : groupId
     })
  }
 

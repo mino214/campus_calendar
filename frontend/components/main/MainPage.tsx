@@ -17,8 +17,9 @@ import { Ionicons as Icon } from "@expo/vector-icons";
 
 import { fetchCurrentUser, fetchProfileImageUrl } from "../../api/userApi";
 
-import { fetchDailySchedule } from "../../api/scheduleApi/getScheduleApi"; 
+import { fetchDailySchedule } from "../../api/scheduleApi/getScheduleApi";
 import type { DaySchedule } from "../../api/scheduleApi/getScheduleApi";;
+
 
 export default function MainPage({ navigation }: any) {
   const today = new Date();
@@ -32,7 +33,7 @@ export default function MainPage({ navigation }: any) {
   const [LoginUserName, setUser] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   // 프로필 이미지 상태 (바꿔야함)
   const [profileImage, setProfileImage] = useState<{ uri: string }>({
     uri: "https://via.placeholder.com/150",
@@ -45,15 +46,15 @@ export default function MainPage({ navigation }: any) {
 
   // 카테고리 색상 매핑
   const colorByCategory = (c: DaySchedule['type']) => {
-  switch (c) {
-    case 'group':
-      return { bg: '#FFF3E0', dot: '#FB8C00', label: '그룹' };
-    case 'personal':
-      return { bg: '#E8F5E9', dot: '#43A047', label: '개인' };
-    default:
-      return { bg: '#EEEEEE', dot: '#9E9E9E', label: '기타' };
-  }
-};
+    switch (c) {
+      case 'group':
+        return { bg: '#FFF3E0', dot: '#FB8C00', label: '그룹' };
+      case 'personal':
+        return { bg: '#E8F5E9', dot: '#43A047', label: '개인' };
+      default:
+        return { bg: '#EEEEEE', dot: '#9E9E9E', label: '기타' };
+    }
+  };
 
   // --- 데이터 로드
   useEffect(() => {
@@ -239,7 +240,7 @@ export default function MainPage({ navigation }: any) {
           <Text style={styles.tabBarText}> 그룹</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={()=> navigation.replace('MainPage')}>
+        <TouchableOpacity onPress={() => navigation.replace('MainPage')}>
           <Icon name="home-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>   홈</Text>
         </TouchableOpacity>

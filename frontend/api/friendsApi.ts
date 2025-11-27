@@ -1,5 +1,4 @@
 // frontend/api/friendsApi.ts
-import instance from './axiosInstance';          // postman mock server용 axios 인스턴스
 import apiClient from '../components/apiClient'; // 로컬 서버용 axios 인스턴스
 import type { Friend } from './types';
 
