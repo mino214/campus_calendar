@@ -37,7 +37,10 @@ export default function SeeMorePage({ navigation }: any) {
         </TouchableOpacity>
         <View style={styles.separator} />
 
-        <TouchableOpacity style={styles.menuItem}>
+        <TouchableOpacity
+            style={styles.menuItem}
+            onPress={()=> navigation.navigate("MyPage")}
+        >
           <Text style={styles.menuText}>MyPage</Text>
         </TouchableOpacity>
         <View style={styles.separator} />

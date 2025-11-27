@@ -56,6 +56,7 @@ import GroupAddFreinds from '../group/GroupAddFriends';
 // 더보기 페이지
 import SeeMorePage from '../seemore/SeeMorePage';
 import GroupAddFriends from '../group/GroupAddFriends';
+import MyPage from '../seemore/MyPage';
 
 //페이지 추가는 이곳에.
 //페이지 이동을 위한 것.
@@ -256,6 +257,12 @@ export default function MainContainer() {
            name="GroupAddFriends"
            component={GroupAddFriends}
           options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+            name="MyPage"
+            component={MyPage}
+            options={{ headerShown: false }}
         />
 
       </Stack.Navigator>
