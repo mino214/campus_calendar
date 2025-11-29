@@ -7,15 +7,20 @@ import type { Alarm, Notice } from './types';
 // res : { [ ( id, type, groupId, appointmentId? )* ] }
 // AlarmApi.ts
 export const fetchUserAlarms = async (): Promise<Alarm[]> => {
-  const res = await apiClient.get('/users/me/alarms');
-  const list = Array.isArray(res.data) ? res.data : res.data?.alarms ?? [];
+    const res = await apiClient.get('/users/me/alarms');
+    const list = Array.isArray(res.data) ? res.data : res.data?.alarms ?? [];
 
-  return list.map((it: any) => ({
-    id              : Number(it.id),
-    type            : it.type,
-    groupId         : Number(it.groupId ?? it.group_id),
-    appointmentId   : it.appointment_id ? Number(it.appointment_id) : null,
-  }));
+    return list.map((it: any) => ({
+        id: Number(it.id),
+        type: it.type,
+        groupId: Number(it.groupId ?? it.group_id),
+        appointmentId:
+            it.appointmentId !== undefined
+                ? Number(it.appointmentId)
+                : it.appointment_id !== undefined
+                    ? Number(it.appointment_id)
+                    : null,
+    }));
 };
 
 // GET : /groups/:groupId/alarms -> 그룹 알람 
@@ -24,15 +29,15 @@ export const fetchUserAlarms = async (): Promise<Alarm[]> => {
 export const fetchGroupAlarms = async (groupId: number): Promise<Alarm[]> => {
     const res = await apiClient.get(`/groups/${groupId}/alarms`);
     const data = res.data;
-    
+
     const list = Array.isArray(data) ? data : data?.alarms ?? [];
 
     return list.map((it: any) => ({
-        id              : it.id,
-        type            : it.type as 'notice_changed' | 'appointment_created' | 'appointment_confirmed',
-        groupId         : Number(it.group_id),
-        appointmentId   : it.appointment_id ?? null,
-        noticeId        : it.notice_id ?? null, // ← 공지 알람 대응 (없으면 null)
+        id: it.id,
+        type: it.type as 'notice_changed' | 'appointment_created' | 'appointment_confirmed',
+        groupId: Number(it.group_id),
+        appointmentId: it.appointment_id ?? null,
+        noticeId: it.notice_id ?? null, // ← 공지 알람 대응 (없으면 null)
     }));
 };
 
@@ -46,10 +51,10 @@ export const fetchGroupNotice = async (groupId: number): Promise<Notice | null> 
     if (!it) return null;
 
     return {
-        id        : it.id,
-        groupId   : Number(it.groupId ?? it.group_id),
-        content   : it.content ?? "",
-        createdAt : it.created_at ?? null,
+        id: it.id,
+        groupId: Number(it.groupId ?? it.group_id),
+        content: it.content ?? "",
+        createdAt: it.created_at ?? null,
     };
 };
 
@@ -59,3 +64,5 @@ export const fetchGroupNotice = async (groupId: number): Promise<Notice | null> 
 export const addNotice = async (groupId: number, content: string): Promise<void> => {
     await apiClient.post(`/groups/${groupId}/notice`, { content });
 };
+
+// 알람 삭제 api 필요
