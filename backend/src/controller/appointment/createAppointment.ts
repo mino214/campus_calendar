@@ -22,7 +22,7 @@ export const createAppointment = async (req: AuthenticatedRequest, res: Response
       parseInt(groupId),
       userId,
       appointment,
-      members
+      members,
     );
 
     res.status(200).json(candidates);
