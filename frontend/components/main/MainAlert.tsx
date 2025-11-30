@@ -64,6 +64,7 @@ export default function MainAlert({ navigation }: any) {
       navigation.navigate("GroupVoteScreen", {
         groupId,
         appointmentId,
+        
       });
     }
   };
