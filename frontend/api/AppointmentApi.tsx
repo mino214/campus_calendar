@@ -14,6 +14,8 @@ import type {
 
 // POST /groups/:groupId/appointments --> 약속 생성 
 // src/api/AppointmentApi.ts
+
+/*
 export const createAppointment = async (
   groupId: number,
   userId: number,
@@ -27,6 +29,21 @@ export const createAppointment = async (
     members,
     //prompt
   });
+};*/
+
+export const createAppointment = async (
+  groupId: number,
+  userId: number,
+  appointment: any,
+  members: number[],
+) => {
+  const res = await apiClient.post(`/groups/${groupId}/appointments`, {
+    userId,
+    appointment,
+    members,
+  });
+
+  return res.data; 
 };
 
 // GET /groups/:groupId/appointments/:appointmentId -- 약속 조회 
@@ -86,6 +103,7 @@ export async function fetchVoteCount(
 }
 
 // POST /groups/:groupId/appointments/:appointmentId/confirm -> 약속을 그룹 일정으로 변환 
+/*
 export async function confirmAppointment(
     groupId: number,
     appointmentId: number,
@@ -96,4 +114,21 @@ export async function confirmAppointment(
         dto
     );
     return res.data;
+}
+*/
+
+export async function confirmAppointment(
+  groupId: number,
+  appointmentId: number,
+  dto: { candidateId: number }
+): Promise<ConfirmAppointmentResult> {
+  const res = await apiClient.post(
+    `/groups/${groupId}/appointments/${appointmentId}/confirm`,
+    dto
+  );
+
+  return {
+    success: res.data.success,
+    scheduleId: res.data.scheduleId ? Number(res.data.scheduleId) : undefined,
+  };
 }

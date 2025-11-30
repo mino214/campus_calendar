@@ -144,7 +144,7 @@ export interface AppointmentCandidateResponse {
   startTime: string;
   endTime: string; 
   dayOfWeek: number;
-  reason: string;     // 추천 이유
+  // reason: string;     // 추천 이유
 }
 
 export interface AppointmentDetail {
@@ -170,7 +170,7 @@ export interface ConfirmAppointmentDto {
 export interface ConfirmAppointmentResult {
   success: boolean;
   error?: 'NOT_FOUND' | 'FORBIDDEN' | 'DB_ERROR'; // 에러 났을때 쉽게 알기 위해서 
-  scheduleId?: string;
+  scheduleId?: number;
 }
 
 // 투표 조회
