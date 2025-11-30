@@ -121,7 +121,6 @@ export default function AppointmentRecommendTime({ route, navigation }: any) {
             아무 시간이든 괜찮아요
           </Text>
         </TouchableOpacity>
-        */}
 
         <Text style={{ width: "90%", marginTop: 25, fontSize: 16, fontWeight: "500" }}>
           추가 요청사항 (선택)
@@ -143,6 +142,8 @@ export default function AppointmentRecommendTime({ route, navigation }: any) {
             style={{ fontSize: 15 }}
           />
         </View>
+
+         */}
 
         <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
           <Text style={styles.nextButtonText}>Next</Text>

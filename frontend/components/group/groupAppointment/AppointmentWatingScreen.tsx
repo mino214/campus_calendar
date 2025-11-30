@@ -21,15 +21,8 @@ export default function AppointmentWatingScreen({ route, navigation }: any) {
     endDate,
     groupId,
     activityTime,
-    promptText,    // 프롬프트 문구
+    promptText,
   } = route.params;
-
-  console.log("🔥 startDate =", startDate);
-  console.log("🔥 endDate   =", endDate);
-  console.log("🔥 startTime =", startTime);
-  console.log("🔥 endTime   =", endTime);
-  console.log("🔥 typeof startDate =", typeof startDate);
-  console.log("🔥 typeof endDate   =", typeof endDate);
 
   const toHHMM = (d: string | Date) => {
     const date = new Date(d);
@@ -43,65 +36,71 @@ export default function AppointmentWatingScreen({ route, navigation }: any) {
   );
 
   useEffect(() => {
+    let isMounted = true;
+
     const run = async () => {
       try {
-        // 1) 현재 로그인 유저 정보
         const me = await fetchCurrentUser();
         const creatorId = Number(me.userId);
-        console.log("현재 로그인한 사용자 ID:", creatorId);
 
-        // 2) appointment 객체 (백엔드 Appointment 타입에 맞추기)
         const appointment = {
           title,
           memo,
-          preferStartTime: toHHMM(startTime), // "09:00"
-          preferEndTime: toHHMM(endTime),     // "15:00"
+          preferStartTime: toHHMM(startTime),
+          preferEndTime: toHHMM(endTime),
           activityTime,
-          startSearchDate: startDate,         // "2025-11-10"
-          endSearchDate: endDate,             // "2025-11-14"
+          startSearchDate: startDate,
+          endSearchDate: endDate,
         };
 
-        // 3) members: number[] (userId 배열)
         const memberIds: number[] = selectedFriends.map((id: string) =>
           Number(id)
         );
 
-        // 4) 프롬프트 문자열 (없으면 빈 문자열)
-        const prompt = promptText ?? "";
-
-        console.log(
-          "📤 createAppointment 요청:",
-          "groupId =", groupId,
-          "creatorId =", creatorId,
-          "appointment =", appointment,
-          "members =", memberIds,
-          "prompt =", prompt
-        );
-
-        // 5) API 호출 (AxiosResponse 반환 → .data에서 후보 배열 꺼내기)
+        /*
         const res = await createAppointment(
           groupId,
           creatorId,
           appointment,
-          memberIds,
-         //prompt
+          memberIds
         );
 
-        const candidates = res.data; // 컨트롤러에서 candidates만 json으로 내려준다고 가정
+        const data =
+          Array.isArray(res?.data) ? res.data : res?.data?.candidates;
+
+        const candidates = data ?? [];
+
+        if (!Array.isArray(candidates) || candidates.length === 0) {
+          throw new Error("추천 결과 없음");
+        }
+        */
+
+        const candidates = await createAppointment(
+          groupId,
+          creatorId,
+          appointment,
+          memberIds,
+        );
 
         if (!candidates || candidates.length === 0) {
           throw new Error("추천 결과 없음");
         }
 
+        if (!isMounted) return;
+
         setStatus("success");
 
-        navigation.replace("GroupVoteScreen", {
-          title,
-          candidates,
-          groupId,
+        navigation.reset({
+          index: 0,
+          routes: [{ name: "MainPage" }],
         });
+
+        return; // 이거 없으면 다시 렌더되면서 undefined 뜸
+
       } catch (err) {
         console.error("약속 생성 실패:", err);
+
+        if (!isMounted) return;
         setStatus("error");
 
         navigation.replace("AppointmentResultFail", {
@@ -112,6 +111,11 @@ export default function AppointmentWatingScreen({ route, navigation }: any) {
     };
 
     run();
+
+    // 🔥 Cleanup (unmount 시 setState 차단)
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // 로딩 UI
