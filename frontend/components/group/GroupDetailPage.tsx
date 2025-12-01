@@ -34,11 +34,15 @@ type TimetableEvent = {
   id: string | number;
   title: string;
   room?: string | null;
-  day: number;   // 0 = 월, 1 = 화 ...
-  start: number; // 9, 9.5 이런 식 (시간)
+  day: number;   // 0 = 월 ...
+  start: number;
   end: number;
   color: string;
+  startTime: string;   // ISO
+  endTime: string;     // ISO
+  dayOfWeek: number;
 };
+
 // 색상 팔레트
 const COLOR_PALETTE = [
   "#FF4D4D",
@@ -104,21 +108,27 @@ export default function GroupDetailPage({ route, navigation }: any) {
       const schedules = await fetchGroupSchedules(group.groupId, startDate);
 
       const mapped: TimetableEvent[] = schedules
-        .filter((it) => it.startTime && it.endTime)  
+        .filter((it) => it.startTime && it.endTime)
         .map((it, idx) => {
           const startHour = isoStringToHour(it.startTime!);
           const endHour = isoStringToHour(it.endTime!);
+
+          const dayOfWeek = it.dayOfWeek ?? it.day_of_week ?? 0;
 
           return {
             id: it.id,
             title: it.title,
             room: it.memo ?? null,
-            day: it.dayOfWeek ?? 0,
+            day: dayOfWeek,
             start: startHour,
             end: endHour,
             color: getColorByIndex(idx),
+            startTime: it.startTime!,
+            endTime: it.endTime!,
+            dayOfWeek,
           };
         });
+
       // 9~18시 범위를 완전히 벗어난 일정은 제외
       const filtered = mapped.filter(
         (ev) => ev.end > HOUR_START && ev.start < HOUR_END
@@ -275,40 +285,44 @@ export default function GroupDetailPage({ route, navigation }: any) {
               {/* 이벤트 박스 */}
               {events.map((ev) => {
                 const top = (ev.start - HOUR_START) * HOUR_HEIGHT;
-                const height =
-                  (ev.end - ev.start) * HOUR_HEIGHT - 6;
+                const height = (ev.end - ev.start) * HOUR_HEIGHT - 6;
                 const left = ev.day * (COL_WIDTH + COL_GAP);
+
                 return (
-                  <View
+                  <TouchableOpacity
                     key={ev.id}
+                    activeOpacity={0.9}
                     style={[
                       styles.eventBox,
-                      {
-                        top,
-                        left,
-                        width: COL_WIDTH,
-                        height,
-                        backgroundColor: ev.color,
-                      },
+                      { top, left, width: COL_WIDTH, height, backgroundColor: ev.color },
                     ]}
+                    onPress={() =>
+                      navigation.navigate("ScheduleFixPage1", {
+                        groupId: group.groupId,
+                        group,
+                        schedule: {
+                          id: ev.id,
+                          title: ev.title,
+                          memo: ev.room,
+                          dayOfWeek: ev.dayOfWeek,
+                          startTime: ev.startTime,
+                          endTime: ev.endTime,
+                        },
+                      })
+                    }
                   >
-                    <Text
-                      numberOfLines={2}
-                      style={styles.eventTitle}
-                    >
+                    <Text numberOfLines={2} style={styles.eventTitle}>
                       {ev.title}
                     </Text>
                     {!!ev.room && (
-                      <Text
-                        numberOfLines={1}
-                        style={styles.eventRoom}
-                      >
+                      <Text numberOfLines={1} style={styles.eventRoom}>
                         {ev.room}
                       </Text>
                     )}
-                  </View>
+                  </TouchableOpacity>
                 );
               })}
+
             </View>
           </View>
         ) : tab === "멤버" ? (
