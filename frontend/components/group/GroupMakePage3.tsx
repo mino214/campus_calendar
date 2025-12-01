@@ -43,7 +43,7 @@ export default function GroupMakePage3({ navigation, route }: any) {
       //console.log("✔ 추가할 멤버(숫자 변환됨):", memberIds);
       // selectedIds: (string[] | number[]) 라고 가정
       /*
-       if (memberIds.some((n) => isNaN(n))) {
+      if (memberIds.some((n) => isNaN(n))) {
         console.warn("🚨 memberIds 숫자 변환 실패");
         } else if (memberIds.length > 0) {
         await addGroupMembers(groupId, memberIds);
