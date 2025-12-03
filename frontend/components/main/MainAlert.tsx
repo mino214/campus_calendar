@@ -18,6 +18,7 @@ export default function MainAlert({ navigation }: any) {
   const [alarmData, setAlarmData] = useState<Alarm[]>([]);
   const [UserGroupsData, setGroupsData] = useState<UserGroup[]>([]);
   const [loading, setLoading] = useState(true);
+
   /** 로딩 */
   useEffect(() => {
     const load = async () => {
@@ -39,24 +40,37 @@ export default function MainAlert({ navigation }: any) {
 
   /** 그룹 매핑 */
   const groupsMap = useMemo(
-
     () => new Map(UserGroupsData.map(g => [g.groupId, g])),
     [UserGroupsData]
   );
 
-  const onPressItem = (groupId: number, type: String) => {
+  const onPressItem = (item: any) => {
+    const { groupId, appointmentId, type } = item;
+
     console.log("눌린 그룹 ID:", groupId);
     console.log("알람 타입:", type);
+    console.log("appointmentId:", appointmentId);
 
     if (type === "notice_changed") {
       navigation.navigate("GroupAlertPage", { groupId });
     } else if (type === "appointment_created") {
-      navigation.navigate("AppointmentDetailPage", { groupId });
+
+      
+      if (!appointmentId) {
+        console.warn("appointmentId 없음 → 투표 화면으로 이동 불가");
+        return;
+      }
+
+      navigation.navigate("GroupVoteScreen", {
+        groupId,
+        appointmentId,
+        
+      });
     }
   };
 
+  /** 알람 + 그룹 병합 */
   const mergedAlarms = useMemo(() => {
-    // 그룹 목록 또는 알람 목록이 아직 로딩 안 되었으면 빈 배열
     if (alarmData.length === 0 || UserGroupsData.length === 0) return [];
 
     return alarmData.map((alarm) => {
@@ -65,6 +79,7 @@ export default function MainAlert({ navigation }: any) {
       return {
         id: alarm.id,
         groupId: alarm.groupId,
+        appointmentId: alarm.appointmentId,
         type: alarm.type,
         label: group?.groupName?.[0] ?? "?",
         text:
@@ -81,8 +96,10 @@ export default function MainAlert({ navigation }: any) {
 
   /** 렌더 */
   const renderItem = ({ item }: any) => (
-    <TouchableOpacity style={[styles.alertItem, { backgroundColor: item.color }]}
-      onPress={() => onPressItem(item.groupId, item.type)}>
+    <TouchableOpacity
+      style={[styles.alertItem, { backgroundColor: item.color }]}
+      onPress={() => onPressItem(item)} 
+    >
       <View style={[styles.labelCircle, { backgroundColor: item.labelColor }]}>
         <Text style={styles.labelText}>{item.label}</Text>
       </View>

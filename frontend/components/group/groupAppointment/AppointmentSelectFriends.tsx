@@ -49,6 +49,7 @@ export default function AppointmentSelectFriends({ route, navigation }: any) {
       alert('친구를 선택해주세요!');
       return;
     }
+    console.log("selectedFriends:", selectedFriends);
     navigation.navigate("AppointmentPickPlan", {
       title,
       memo,

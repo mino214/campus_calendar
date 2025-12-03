@@ -9,6 +9,8 @@ import { ConfirmResult } from "../../type/appointmentTypes";
  * 3. 그룹 일정 테이블에 INSERT
  * 4. 알림 생성
  */
+
+/*
 export const confirmAppointment = async (
   groupId: number,
   appointmentId: number,
@@ -31,13 +33,14 @@ export const confirmAppointment = async (
 
     if (apptRes.rows.length === 0) {
       await client.query('ROLLBACK');
-      return { success: false, error: 'NOT_FOUND' };
+      throw new Error("FORBIDDEN");
+      //return { success: false, error: 'NOT_FOUND' };
     }
 
     const appointment = apptRes.rows[0];
 
     // 권한 체크: 요청자(userId)가 생성자(creator_id)와 같은지 확인
-    if (Number(appointment.creator_id) !== userId) {
+    if (Number(appointment.creator_id) !== Number(userId)) {
       await client.query('ROLLBACK');
       return { success: false, error: 'FORBIDDEN' };
     }
@@ -93,6 +96,67 @@ export const confirmAppointment = async (
     await client.query('ROLLBACK');
     console.error("DB Error in confirmAppointment:", error);
     return { success: false, error: 'DB_ERROR' };
+  } finally {
+    client.release();
+  }
+}; */
+
+export const confirmAppointment = async (
+  groupId: number,
+  appointmentId: number,
+  userId: number,
+  candidateId: number
+) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // 약속 조회
+    const appt = await client.query(
+      `SELECT title, memo, creator_id
+       FROM appointments
+       WHERE id = $1 AND group_id = $2`,
+      [appointmentId, groupId]
+    );
+
+    if (appt.rowCount === 0) throw new Error("NOT_FOUND");
+
+    if (Number(appt.rows[0].creator_id) !== Number(userId))
+      throw new Error("FORBIDDEN");
+
+    // 후보 조회
+    const cand = await client.query(
+      `SELECT start_time, end_time, day_of_week
+       FROM appointment_candidates
+       WHERE id = $1 AND appointment_id = $2`,
+      [candidateId, appointmentId]
+    );
+
+    if (cand.rowCount === 0) throw new Error("NOT_FOUND");
+
+    const schedule = await client.query(
+      `INSERT INTO group_schedules 
+        (group_id, title, memo, start_time, end_time, day_of_week)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id`,
+      [
+        groupId,
+        appt.rows[0].title,
+        appt.rows[0].memo,
+        cand.rows[0].start_time,
+        cand.rows[0].end_time,
+        cand.rows[0].day_of_week,
+      ]
+    );
+
+    await client.query("COMMIT");
+
+    return { scheduleId: schedule.rows[0].id };
+
+  } catch (e) {
+    await client.query("ROLLBACK");
+    throw e; // <-- 핵심
   } finally {
     client.release();
   }

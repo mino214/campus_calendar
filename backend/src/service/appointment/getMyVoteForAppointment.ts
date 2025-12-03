@@ -29,7 +29,7 @@ export const getMyVoteForAppointment = async (
       return null; // 투표하지 않은 경우
     }
 
-    return rows[0].candidateId; // 투표한 후보 ID 반환
+    return Number(rows[0].candidateId); // 투표한 후보 ID 반환
   } catch (error) {
     console.error('Error fetching user vote for appointment:', error);
     throw new Error('데이터베이스에서 사용자의 약속 투표 후보를 조회하는 중 오류가 발생했습니다.');

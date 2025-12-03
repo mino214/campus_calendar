@@ -122,8 +122,8 @@ export const fetchGroupSchedules = async (
     title: it.title,
     memo: it.memo ?? null,
     dayOfWeek: Number(it.dayOfWeek ?? it.day_of_week),
-    startTime: it.startTime ?? it.start_time,
-    endTime: it.endTime ?? it.end_time,
+    startTime: it.startTime ?? it.start_time,         
+    endTime: it.endTime ?? it.end_time,                
   }));
 };
 
@@ -177,12 +177,12 @@ export async function updateGroupSchedule(
   return apiClient.put(`/groups/${groupId}/schedules/${scheduleId}`, payload);
 }
 
-// DELETE /groups/:groupId/schedules/:scheduleId
+// DELETE /groups/:groupId/schedules/:scheduleId -> 적용 안함 아직
 export async function deleteGroupSchedule(groupId: number, scheduleId: number) {
   return apiClient.delete(`/groups/${groupId}/schedules/${scheduleId}`);
 }
 
-// GET /groups/:groupId/schedules/:scheduleId/members 
+// GET /groups/:groupId/schedules/:scheduleId/members -> 적용 안함 아직 
 export const fetchScheduleMembers = async (
   groupId: number,
   scheduleId: number

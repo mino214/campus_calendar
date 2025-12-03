@@ -7,6 +7,7 @@ import {
   Dimensions,
   StatusBar,
   Alert,
+  TextInput
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons as Icon } from "@expo/vector-icons";
@@ -16,24 +17,25 @@ const { width: SCREEN_W } = Dimensions.get("window");
 const s = (n: number) => (SCREEN_W / 393) * n;
 
 export default function AppointmentRecommendTime({ route, navigation }: any) {
-  const { title, memo, selectedFriends } = route.params;
+  const { title, memo, selectedFriends, groupId } = route.params;
   const insets = useSafeAreaInsets();
 
-  // 시간 상태
   const [startTime, setStartTime] = useState(new Date("2025-01-01T09:00:00"));
   const [endTime, setEndTime] = useState(new Date("2025-01-01T10:00:00"));
-  const [showPicker, setShowPicker] = useState<"none" | "start" | "end">("none");
+  const [showPicker, setShowPicker] = useState<"none" | "start" | "end" | "activity">("none");
 
-  // “아무 시간이든 괜찮아요” 체크 상태
-  const [anyTimeOk, setAnyTimeOk] = useState(false);
+  const [activityTime, setActivityTime] = useState<number>(1);
+  // const [anyTimeOk, setAnyTimeOk] = useState(false);
 
-  // 시간 포맷 함수
+  const [promptText, setPromptText] = useState("");
+
   const formatTime = (d: Date) => d.toTimeString().substring(0, 5);
 
-  // 피커 onChange
   const onChange = (event: DateTimePickerEvent, selectedValue?: Date) => {
-    setShowPicker("none");
-    if (!selectedValue) return;
+    if (!selectedValue) {
+      setShowPicker("none");
+      return;
+    }
 
     if (showPicker === "start") {
       setStartTime(selectedValue);
@@ -44,9 +46,10 @@ export default function AppointmentRecommendTime({ route, navigation }: any) {
       }
       setEndTime(selectedValue);
     }
+
+    setShowPicker("none");
   };
 
-  // 다음 버튼 클릭
   const handleNext = () => {
     navigation.navigate("AppointmentSelectDays", {
       title,
@@ -54,13 +57,16 @@ export default function AppointmentRecommendTime({ route, navigation }: any) {
       selectedFriends,
       startTime,
       endTime,
-      anyTimeOk,
+      activityTime,
+      groupId,
+      promptText
     });
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
+
       <View style={styles.backHeader}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Icon name="chevron-back" size={26} color="#000" />
@@ -68,9 +74,9 @@ export default function AppointmentRecommendTime({ route, navigation }: any) {
       </View>
 
       <View style={styles.innerContainer}>
-        <Text style={styles.title}>선호하는 시간을 선택해주세요</Text>
+        <Text style={styles.title}>선호하는 시간대를 선택해주세요</Text>
 
-        {/* 시간 선택 */}
+        {/* START */}
         <TouchableOpacity
           style={styles.selectorBox}
           onPress={() => setShowPicker("start")}
@@ -79,6 +85,7 @@ export default function AppointmentRecommendTime({ route, navigation }: any) {
           <Text style={styles.selectorValue}>{formatTime(startTime)}</Text>
         </TouchableOpacity>
 
+        {/* END */}
         <TouchableOpacity
           style={styles.selectorBox}
           onPress={() => setShowPicker("end")}
@@ -87,7 +94,17 @@ export default function AppointmentRecommendTime({ route, navigation }: any) {
           <Text style={styles.selectorValue}>{formatTime(endTime)}</Text>
         </TouchableOpacity>
 
-        {/* “아무 시간이든 괜찮아요” 토글 */}
+        {/* Activity Time */}
+        <TouchableOpacity
+          style={styles.selectorBox}
+          onPress={() => setShowPicker("activity")}
+        >
+          <Text style={styles.selectorLabel}>Activity</Text>
+          <Text style={styles.selectorValue}>{activityTime}시간</Text>
+        </TouchableOpacity>
+
+        {/* "아무 시간이든 괜찮아요" */}
+        {/*
         <TouchableOpacity
           style={[
             styles.anytimeBox,
@@ -98,20 +115,42 @@ export default function AppointmentRecommendTime({ route, navigation }: any) {
           <Text
             style={[
               styles.anytimeText,
-              anyTimeOk && { color: "white", fontWeight: "bold" },
+              anyTimeOk && { color: "#fff", fontWeight: "700" },
             ]}
           >
             아무 시간이든 괜찮아요
           </Text>
         </TouchableOpacity>
 
-        {/* 다음 버튼 */}
+        <Text style={{ width: "90%", marginTop: 25, fontSize: 16, fontWeight: "500" }}>
+          추가 요청사항 (선택)
+        </Text>
+
+        <View
+          style={{
+            width: "90%",
+            backgroundColor: "#F1F3F5",
+            borderRadius: 12,
+            padding: 12,
+            marginTop: 10,
+          }}
+        >
+          <TextInput
+            placeholder="예: 아침 시간대는 피해주세요"
+            value={promptText}
+            onChangeText={setPromptText}
+            style={{ fontSize: 15 }}
+          />
+        </View>
+
+         */}
+
         <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
           <Text style={styles.nextButtonText}>Next</Text>
         </TouchableOpacity>
 
-        {/* 피커 */}
-        {showPicker !== "none" && (
+        {/* DateTimePicker */}
+        {(showPicker === "start" || showPicker === "end") && (
           <DateTimePicker
             value={showPicker === "start" ? startTime : endTime}
             mode="time"
@@ -119,6 +158,35 @@ export default function AppointmentRecommendTime({ route, navigation }: any) {
             display="spinner"
             onChange={onChange}
           />
+        )}
+
+        {/* Activity Time Picker (Custom Modal) */}
+        {showPicker === "activity" && (
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalBox}>
+              <Text style={styles.modalTitle}>활동 시간 선택</Text>
+
+              {[1, 2, 3, 4, 5, 6].map((h) => (
+                <TouchableOpacity
+                  key={h}
+                  style={styles.modalOption}
+                  onPress={() => {
+                    setActivityTime(h);
+                    setShowPicker("none");
+                  }}
+                >
+                  <Text style={styles.optionText}>{h}시간</Text>
+                </TouchableOpacity>
+              ))}
+
+              <TouchableOpacity
+                style={styles.modalCancel}
+                onPress={() => setShowPicker("none")}
+              >
+                <Text style={styles.cancelText}>취소</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         )}
       </View>
     </SafeAreaView>
@@ -146,6 +214,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#111827",
     marginVertical: 40,
+    textAlign: "center",
   },
   selectorBox: {
     width: "90%",
@@ -158,15 +227,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  selectorLabel: {
-    fontSize: 16,
-    fontWeight: "500",
-    color: "#333333",
-  },
-  selectorValue: {
-    fontSize: 16,
-    color: "#333333",
-  },
+  selectorLabel: { fontSize: 16, fontWeight: "500" },
+  selectorValue: { fontSize: 16, color: "#333" },
+
   anytimeBox: {
     width: "90%",
     height: 55,
@@ -176,10 +239,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 40,
   },
-  anytimeText: {
-    fontSize: 17,
-    color: "#333333",
-  },
+  anytimeText: { fontSize: 17 },
+
   nextButton: {
     width: "40%",
     height: 45,
@@ -193,5 +254,41 @@ const styles = StyleSheet.create({
     color: "white",
     fontSize: 18,
     fontWeight: "600",
+  },
+
+  // Modal styles
+  modalOverlay: {
+    position: "absolute",
+    top: 0, left: 0, right: 0, bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.3)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalBox: {
+    width: "80%",
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    padding: 20,
+  },
+  modalTitle: {
+    fontSize: 17,
+    fontWeight: "600",
+    marginBottom: 10,
+    textAlign: "center",
+  },
+  modalOption: {
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  optionText: { fontSize: 16 },
+  modalCancel: {
+    marginTop: 12,
+    paddingVertical: 10,
+    backgroundColor: "#eee",
+    borderRadius: 10,
+  },
+  cancelText: {
+    textAlign: "center",
+    fontSize: 15,
   },
 });

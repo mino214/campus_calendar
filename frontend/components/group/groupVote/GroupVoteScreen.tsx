@@ -1,3 +1,5 @@
+// frontend/components/group/groupAppointment/GroupVoteScreen.tsx
+
 import React, { useEffect, useState } from "react";
 import {
   View,
@@ -14,25 +16,40 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons as Icon } from "@expo/vector-icons";
 
-// ✅ Android에서 애니메이션 활성화
-if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+import {
+  fetchAppointmentDetail,
+  fetchMyVote,
+  fetchVoteCount,
+  voteCandidate,
+  confirmAppointment,
+} from "../../../api/AppointmentApi";
+
+import { fetchCurrentUser } from "../../../api/userApi";
+
+// Android LayoutAnimation 허용
+if (
+  Platform.OS === "android" &&
+  UIManager.setLayoutAnimationEnabledExperimental
+) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-// 공통 하단바 컴포넌트
+/** 공통 하단바 컴포넌트 */
+interface BottomBarProps {
+  leftLabel?: string;
+  onLeftPress: () => void;
+  rightLabel?: string;
+  onRightPress?: () => void;
+  rightDisabled?: boolean;
+}
+
 function BottomBar({
   leftLabel = "그룹 홈으로",
   onLeftPress,
   rightLabel,
   onRightPress,
   rightDisabled = false,
-}: {
-  leftLabel?: string;
-  onLeftPress: () => void;
-  rightLabel?: string;
-  onRightPress?: () => void;
-  rightDisabled?: boolean;
-}) {
+}: BottomBarProps) {
   return (
     <View style={styles.barWrap}>
       <TouchableOpacity style={[styles.barBtn, styles.btnGray]} onPress={onLeftPress}>
@@ -41,7 +58,7 @@ function BottomBar({
 
       {rightLabel && (
         <TouchableOpacity
-          style={[styles.barBtn, styles.btnBlue, rightDisabled && { opacity: 0.6 }]}
+          style={[styles.barBtn, styles.btnBlue, rightDisabled && { opacity: 0.5 }]}
           onPress={onRightPress}
           disabled={rightDisabled}
         >
@@ -52,182 +69,340 @@ function BottomBar({
   );
 }
 
-export default function GroupVoteScreen({ navigation, route }: any) {
-  const currentUser = "nickname"; // 로그인한 유저 (mock)
-  const [loading, setLoading] = useState(true);
+type GroupVoteScreenProps = {
+  navigation: any;
+  route: {
+    params: {
+      groupId: number;
+      appointmentId: number;
+    };
+  };
+};
+
+export default function GroupVoteScreen({ navigation, route }: GroupVoteScreenProps) {
+  const groupId = Number(route?.params?.groupId);
+  const appointmentId = Number(route?.params?.appointmentId);
+
+  // creatorId 기반으로 리더 판별
+  const [isLeader, setIsLeader] = useState<boolean>(false);
+
+  const [loading, setLoading] = useState<boolean>(true);
   const [phase, setPhase] = useState<"vote" | "result" | "final">("vote");
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [showDescription, setShowDescription] = useState(false);
-  const [groupInfo, setGroupInfo] = useState<any>(null);
+  const [showDescription, setShowDescription] = useState<boolean>(false);
+
+  const [appointmentInfo, setAppointmentInfo] = useState<{
+    title: string;
+    memo: string | null;
+    creatorId: number;
+    creatorName: string;
+  } | null>(null);
+
   const [voteOptions, setVoteOptions] = useState<
     { id: number; date: string; time: string; votes: number }[]
   >([]);
 
-  const isLeader = groupInfo?.leader === currentUser;
+  /** 날짜/시간 포맷 함수 */
+  const formatDate = (iso: string) => {
+    const d = new Date(iso);
+    return `${d.getMonth() + 1}/${d.getDate()}`;
+  };
 
+  const formatTime = (iso: string) => {
+    const d = new Date(iso);
+    return `${String(d.getHours()).padStart(2, "0")}:${String(
+      d.getMinutes()
+    ).padStart(2, "0")}`;
+  };
+
+  /** 초기 로딩 */
   useEffect(() => {
-    setTimeout(() => {
-      setGroupInfo({
-        name: "RUST를 사랑하는 모임",
-        leader: "nickname",
-        description:
-          "RUST 언어와 시스템 프로그래밍을 함께 공부하는 스터디 모임입니다. 매주 발표자와 주제를 정하고 코드 리뷰를 진행합니다.",
-      });
-
-      setVoteOptions([
-        { id: 1, date: "11/11(화)", time: "14:00 ~ 15:30", votes: 3 },
-        { id: 2, date: "11/12(수)", time: "16:00 ~ 17:30", votes: 5 },
-        { id: 3, date: "11/13(목)", time: "10:00 ~ 11:30", votes: 1 },
-      ]);
-      setLoading(false);
-    }, 500);
+    loadAll();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleVote = () => {
-    if (selectedId === null) return alert("시간을 선택해주세요!");
-    setVoteOptions((prev) =>
-      prev.map((v) => (v.id === selectedId ? { ...v, votes: v.votes + 1 } : v))
-    );
-    setPhase("result");
+  const loadAll = async () => {
+    try {
+      setLoading(true);
+      console.log("GroupVoteScreen loadAll start", { groupId, appointmentId });
+
+      // 1) 현재 로그인 유저
+      const me = await fetchCurrentUser();
+      console.log("현재 유저:", me);
+
+      // 2) 약속 상세 + 후보
+      const detail = await fetchAppointmentDetail(groupId, appointmentId);
+      console.log("약속 상세:", detail);
+
+      // 3) 리더 판별 (creatorId == me.userId)
+      setIsLeader(detail.appointment.creatorId == me.userId);
+      console.log(detail.appointment.creatorId + '' + me.userId + ' : ', detail.appointment.creatorId === me.userId);
+
+      // 4) 내가 이미 투표한 후보
+      let myVote = null;
+      try {
+        myVote = await fetchMyVote(groupId, appointmentId);
+      } catch (e) {
+        // 아직 투표 안 했을 때 404 나올 수 있으니 무시
+        console.log("내 투표 정보 없음 (아직 투표 안 했을 수도 있음)", e);
+      }
+
+      const myCandidateId = myVote?.candidateId ?? null;
+      setSelectedId(myCandidateId);
+
+      // 이미 투표했으면 바로 결과 화면부터 보여주기
+      if (myCandidateId) {
+        setPhase("result");
+      } else {
+        setPhase("vote");
+      }
+
+      // 5) 후보별 득표 수
+      const voteCounts = await fetchVoteCount(groupId, appointmentId);
+      console.log("득표수 목록:", voteCounts);
+
+      setAppointmentInfo(detail.appointment);
+
+      // 6) 후보 변환 (득표수 매칭 시 숫자 변환 주의!)
+      const transformed = detail.candidates.map((c) => {
+        const countItem = voteCounts.find(
+          (v) => Number(v.candidateId) === Number(c.id)
+        );
+
+        return {
+          id: Number(c.id),
+          date: `${formatDate(c.startTime)} (${["월", "화", "수", "목", "금", "토", "일"][c.dayOfWeek]
+            })`,
+          time: `${formatTime(c.startTime)} ~ ${formatTime(c.endTime)}`,
+          votes: countItem ? Number(countItem.voteCount) : 0,
+        };
+      });
+
+      setVoteOptions(transformed);
+    } catch (e) {
+      console.error("❌ loadAll 오류:", e);
+      Alert.alert("오류", "약속 정보를 불러오지 못했습니다.");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleConfirm = () => {
-    if (!isLeader) return alert("약속 확정은 그룹장만 가능합니다.");
-    setPhase("final");
+  /** 투표 처리 */
+  const handleVote = async () => {
+    if (!selectedId) {
+      return Alert.alert("알림", "후보를 선택해주세요.");
+    }
+
+    try {
+      setLoading(true);
+
+      // 1) 투표 API 호출
+      await voteCandidate(groupId, appointmentId, { candidateId: selectedId });
+
+      // 2) 최신 득표수 다시 조회
+      const updatedCounts = await fetchVoteCount(groupId, appointmentId);
+
+      // 3) 프론트 상태 반영 (candidateId 비교 시 Number로 통일)
+      setVoteOptions((prev) =>
+        prev.map((item) => {
+          const found = updatedCounts.find(
+            (v) => Number(v.candidateId) === Number(item.id)
+          );
+          return {
+            ...item,
+            votes: found ? Number(found.voteCount) : 0,
+          };
+        })
+      );
+
+      // 결과 화면으로 전환
+      setPhase("result");
+    } catch (e) {
+      console.error("❌ handleVote 오류:", e);
+      Alert.alert("오류", "투표 중 문제가 발생했습니다.");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleResetVote = () => {
-    if (!isLeader) return alert("투표 다시하기는 그룹장만 가능합니다.");
-    Alert.alert("투표 다시하기", "기존 투표 기록이 모두 초기화됩니다.", [
-      { text: "취소", style: "cancel" },
-      {
-        text: "확인",
-        onPress: () => {
-          LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-          setVoteOptions((prev) => prev.map((v) => ({ ...v, votes: 0 })));
-          setSelectedId(null);
-          setPhase("vote");
-        },
-      },
-    ]);
+  /** 약속 확정 처리 */
+  const handleConfirm = async () => {
+    if (!isLeader) {
+      return Alert.alert("권한 없음", "그룹장만 확정할 수 있습니다.");
+    }
+    if (!selectedId) {
+      return Alert.alert("알림", "확정할 후보를 선택해주세요.");
+    }
+
+    try {
+      setLoading(true);
+
+      const result = await confirmAppointment(groupId, appointmentId, {
+        candidateId: selectedId,
+      });
+
+      console.log("확정 결과:", result);
+
+      // success 체크 제거
+      if (!result.scheduleId) {
+        return Alert.alert("오류", "약속 확정 실패");
+      }
+
+      // 성공 → 화면 전환
+      setPhase("final");
+
+    } catch (e) {
+      console.error("handleConfirm 오류:", e);
+      Alert.alert("오류", "약속 확정 중 오류가 발생했습니다.");
+    } finally {
+      setLoading(false);
+    }
   };
 
+  /** 설명 토글 (애니메이션) */
   const toggleDescription = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setShowDescription(!showDescription);
+    setShowDescription((prev) => !prev);
   };
 
+  /** 로딩 화면 */
   if (loading) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color="#007AFF" />
-        <Text style={{ marginTop: 10, color: "#555" }}>불러오는 중...</Text>
+        <Text style={{ marginTop: 8 }}>불러오는 중...</Text>
       </View>
     );
   }
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* 헤더 */}
+      {/* 뒤로가기 */}
       <View style={styles.backHeader}>
-        <TouchableOpacity onPress={() => navigation.navigate("GroupMain")}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
           <Icon name="chevron-back" size={26} color="#000" />
         </TouchableOpacity>
       </View>
 
-      {/* 그룹 정보 */}
+      {/* 제목 / 메모 영역 */}
       <View style={styles.headerBox}>
         <View style={styles.circle}>
-          <Text style={styles.circleText}>{groupInfo?.name?.[0] ?? "?"}</Text>
+          <Text style={styles.circleText}>
+            {appointmentInfo?.creatorName?.[0] ?? "?"}
+          </Text>
         </View>
-        <Text style={styles.groupName}>{groupInfo?.name}</Text>
+
+        <Text style={styles.groupName}>{appointmentInfo?.title}</Text>
 
         <TouchableOpacity onPress={toggleDescription}>
           <Text style={styles.meetingTitle}>
-            공부 모임 {showDescription ? "▲" : "▼"}
+            약속 정보 {showDescription ? "▲" : "▼"}
           </Text>
         </TouchableOpacity>
 
         {showDescription && (
           <View style={styles.descBox}>
-            <Text style={styles.descText}>{groupInfo?.description}</Text>
-            <Text style={styles.descLeader}>👑 만든 사람: {groupInfo?.leader}</Text>
+            <Text style={styles.descLeader}>
+              만든 사람: {appointmentInfo?.creatorName}
+            </Text>
+            <Text style={styles.descText}>약속 설명 : {appointmentInfo?.memo}</Text>
           </View>
         )}
       </View>
 
       {/* 단계별 화면 */}
+      {/* 1) 투표 화면 */}
       {phase === "vote" && (
         <>
           <ScrollView contentContainerStyle={styles.scrollContainer}>
-            {voteOptions.map((item) => (
+            {voteOptions.map((option) => (
               <TouchableOpacity
-                key={item.id}
+                key={option.id}
                 style={[
                   styles.optionBox,
-                  selectedId === item.id && { backgroundColor: "#007AFF" },
+                  selectedId === option.id && { backgroundColor: "#007AFF" },
                 ]}
-                onPress={() => setSelectedId(item.id)}
+                onPress={() => setSelectedId(option.id)}
               >
                 <Text
                   style={[
                     styles.optionText,
-                    selectedId === item.id && { color: "#fff" },
+                    selectedId === option.id && { color: "#fff" },
                   ]}
                 >
-                  {item.date}
+                  {option.date}
                 </Text>
                 <Text
                   style={[
                     styles.optionSub,
-                    selectedId === item.id && { color: "#fff" },
+                    selectedId === option.id && { color: "#fff" },
                   ]}
                 >
-                  {item.time}
+                  {option.time}
                 </Text>
               </TouchableOpacity>
             ))}
           </ScrollView>
+
           <BottomBar
-            onLeftPress={() => navigation.navigate("GroupMain")}
+            onLeftPress={() => navigation.goBack()}
             rightLabel="투표하기"
             onRightPress={handleVote}
-            rightDisabled={selectedId === null}
+            rightDisabled={!selectedId}
           />
         </>
       )}
 
+      {/* 2) 결과 화면 */}
       {phase === "result" && (
         <>
           <ScrollView contentContainerStyle={styles.scrollContainer}>
-            {voteOptions.map((item) => (
-              <View key={item.id} style={styles.optionBox}>
-                <Text style={styles.optionText}>{item.date}</Text>
-                <Text style={styles.optionSub}>{item.time}</Text>
-                <Text style={styles.voteCount}>득표수: {item.votes}</Text>
+            {voteOptions.map((option) => (
+              <View key={option.id} style={styles.optionBox}>
+                <Text style={styles.optionText}>{option.date}</Text>
+                <Text style={styles.optionSub}>{option.time}</Text>
+                <Text style={styles.voteCount}>득표수: {option.votes}</Text>
               </View>
             ))}
           </ScrollView>
-          <BottomBar
-            onLeftPress={() => navigation.navigate("GroupMain")}
-            rightLabel={isLeader ? "약속 확정" : undefined}
-            onRightPress={isLeader ? handleConfirm : undefined}
-          />
+
+          {/* 그룹장 → 약속 확정 가능 */}
+          {isLeader && (
+            <BottomBar
+              onLeftPress={() => navigation.goBack()}
+              rightLabel="약속 확정"
+              onRightPress={handleConfirm}
+            />
+          )}
+
+          {/* 일반 유저 → 재투표 가능 */}
+          {!isLeader && (
+            <BottomBar
+              onLeftPress={() => navigation.goBack()}
+              rightLabel="투표 다시하기"
+              onRightPress={() => setPhase("vote")}
+            />
+          )}
         </>
       )}
 
+      {/* 3) 확정 후 화면 */}
       {phase === "final" && (
         <>
           <View style={styles.finalContainer}>
-            <Text style={styles.finalLeader}>계획자: {groupInfo?.leader}</Text>
+            <Text style={styles.finalLeader}>
+              계획자: {appointmentInfo?.creatorName}
+            </Text>
+
             <View style={styles.finalBox}>
-              <Text style={styles.finalDesc}>{groupInfo?.description}</Text>
+              <Text style={styles.finalDesc}>{appointmentInfo?.memo}</Text>
             </View>
           </View>
+
           <BottomBar
             onLeftPress={() => navigation.navigate("GroupMain")}
-            rightLabel={isLeader ? "투표 다시하기" : undefined}
-            onRightPress={isLeader ? handleResetVote : undefined}
+            rightLabel={isLeader ? "투표 다시보기" : undefined}
+            onRightPress={isLeader ? () => setPhase("result") : undefined}
           />
         </>
       )}
@@ -249,14 +424,9 @@ const styles = StyleSheet.create({
   },
   circleText: { fontSize: 26, fontWeight: "bold", color: "#007AFF" },
   groupName: { fontSize: 16, color: "#333", marginTop: 8 },
-  meetingTitle: {
-    fontSize: 22,
-    fontWeight: "bold",
-    marginTop: 5,
-    color: "#111",
-  },
+  meetingTitle: { fontSize: 22, fontWeight: "bold", marginTop: 5, color: "#111" },
   descBox: {
-    backgroundColor: "#F9FAFB",
+    backgroundColor: "#F1F3F5",
     padding: 12,
     borderRadius: 10,
     width: "85%",
@@ -290,7 +460,7 @@ const styles = StyleSheet.create({
   finalLeader: { fontSize: 16, color: "#555", marginBottom: 10 },
   finalBox: {
     width: "85%",
-    backgroundColor: "#F9FAFB",
+    backgroundColor: "#F1F3F5",
     borderRadius: 12,
     padding: 20,
     minHeight: 120,
@@ -298,12 +468,11 @@ const styles = StyleSheet.create({
   finalDesc: { fontSize: 15, color: "#333" },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
 
-  // ✅ 하단바
   barWrap: {
     flexDirection: "row",
-    justifyContent: "space-between",
     paddingHorizontal: 16,
     paddingVertical: 12,
+    justifyContent: "space-between",
   },
   barBtn: {
     flex: 1,

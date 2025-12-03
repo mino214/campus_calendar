@@ -9,22 +9,32 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons as Icon } from "@expo/vector-icons";
-import { Calendar, DateObject } from "react-native-calendars";
+import { Calendar } from "react-native-calendars";
 // npm install react-native-calendars 이거 해야함
+
+type DateObject = {
+    dateString: string;
+    day: number;
+    month: number;
+    year: number;
+    timestamp: number;
+};
 
 const { width: SCREEN_W } = Dimensions.get("window");
 const s = (n: number) => (SCREEN_W / 393) * n;
 
 export default function SelectDateRangeScreen({ route, navigation }: any) {
 
-     const {
-    title,
-    memo,
-    selectedFriends,
-    startTime,
-    endTime,
-    anyTimeOk,
-  } = route.params;
+    const {
+        title,
+        groupId,
+        memo,
+        selectedFriends,
+        startTime,
+        endTime,
+        activityTime,
+        promptText
+    } = route.params;
 
     const [startDate, setStartDate] = useState<string | null>(null);
     const [endDate, setEndDate] = useState<string | null>(null);
@@ -75,8 +85,12 @@ export default function SelectDateRangeScreen({ route, navigation }: any) {
     // 두 날짜 사이의 모든 날짜 구하기
     const getDatesBetween = (start: string, end: string) => {
         const range: string[] = [];
-        const startObj = new Date(start);
-        const endObj = new Date(end);
+        const toDate = (str: string) => {
+            const [y, m, d] = str.split("-").map(Number);
+            return new Date(y, m - 1, d); // 로컬 기준
+        };
+        const startObj = toDate(start);
+        const endObj = toDate(end);
         let cur = new Date(startObj);
         while (cur <= endObj) {
             range.push(cur.toISOString().split("T")[0]);
@@ -91,8 +105,16 @@ export default function SelectDateRangeScreen({ route, navigation }: any) {
             return;
         }
         navigation.navigate("AppointmentWatingScreen", {
+            title,
+            groupId,
+            memo,
+            selectedFriends,
+            startTime,
+            endTime,
             startDate,
             endDate,
+            activityTime,
+            promptText
         });
     };
 

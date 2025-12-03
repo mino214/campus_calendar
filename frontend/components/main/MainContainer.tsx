@@ -50,6 +50,10 @@ import GroupMakePage3 from '../group/GroupMakePage3';
 // 그룹 수정 페이지
 import GroupFix from '../group/GroupFix';
 
+import ScheduleFixPage1 from '../group/groupAppointment/ScheduleFixPage1';
+import ScheduleFixPage2 from '../group/groupAppointment/ScheduleFixPage2';
+
+
 // 그룹 친구 추가
 import GroupAddFreinds from '../group/GroupAddFriends';
 
@@ -264,6 +268,18 @@ export default function MainContainer() {
             component={MyPage}
             options={{ headerShown: false }}
         />
+
+        <Stack.Screen
+          name="ScheduleFixPage1"
+          component={ScheduleFixPage1}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="ScheduleFixPage2"
+          component={ScheduleFixPage2}
+          options={{ headerShown: false }}
+        />
+
 
       </Stack.Navigator>
     </SafeAreaProvider>

@@ -36,11 +36,15 @@ type TimetableEvent = {
   id: string | number;
   title: string;
   room?: string | null;
-  day: number;   // 0 = 월, 1 = 화 ...
-  start: number; // 9, 9.5 이런 식 (시간)
+  day: number;   // 0 = 월 ...
+  start: number;
   end: number;
   color: string;
+  startTime: string;   // ISO
+  endTime: string;     // ISO
+  dayOfWeek: number;
 };
+
 // 색상 팔레트
 const COLOR_PALETTE = [
   "#FF4D4D",
