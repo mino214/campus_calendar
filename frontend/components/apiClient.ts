@@ -1,6 +1,6 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-// import { BASE_URL } from '../config/env'; // ../config/env.ts에서 불러오기 --> 없으면 만들자
+import { BASE_URL } from '../config/env'; // ../config/env.ts에서 불러오기 --> 없으면 만들자
 
 // ⚙️ 서버의 기본 URL 주소를 입력합니다.
 // 로컬환경에서 서버 테스트시 자기 로컬주소를 적어야함
@@ -8,8 +8,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // const BASE_URL = '172.30.1.92:3000';
 // 이거 api폴더로 옮길거임
 
-// const BASE_URL =  'http://192.168.0.4:3000';
-const BASE_URL =  'http://10.195.142.192:3000';
 
 // axios 인스턴스를 생성합니다.
 const apiClient = axios.create({
