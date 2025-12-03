@@ -100,11 +100,17 @@ export const leaveGroup = async (groupId: number): Promise<void> => {
 // 그룹 일정 관련
 
 // GET /groups/:groupId/schedules/:startTime
+import { format } from 'date-fns'; // 상단 import 추가
+
 export const fetchGroupSchedules = async (
   groupId: number,
-  startTime: string
+  startTime: Date
 ): Promise<GroupSchedule[]> => {
-  const res = await apiClient.get(`/groups/${groupId}/schedules/${startTime}`);
+  // 날짜를 YYYY-MM-DD 형식의 문자열로 변환 (서버가 원하는 형식에 맞춰야 함)
+  const dateString = format(startTime, 'yyyy-MM-dd'); 
+  
+  // URL에 변환된 문자열 사용
+  const res = await apiClient.get(`/groups/${groupId}/schedules/${dateString}`);
   const data = res.data;
 
   const list = Array.isArray(data)

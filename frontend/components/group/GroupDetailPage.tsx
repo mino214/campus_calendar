@@ -17,6 +17,8 @@ import {
   fetchGroupSchedules,
 } from "../../api/groupApi";
 
+import GroupTimetableScreen from "./GroupTimetableScreen";
+
 const HOUR_START = 8;
 const HOUR_END = 22;
 const HOUR_HEIGHT = 64;
@@ -91,57 +93,51 @@ export default function GroupDetailPage({ route, navigation }: any) {
   const [events, setEvents] = useState<TimetableEvent[]>([]);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (!group?.groupId) return;
-    loadTimetable();
-  }, [group?.groupId]);
+  // useEffect(() => {
+  //   if (!group?.groupId) return;
+  //   loadTimetable();
+  // }, [group?.groupId]);
 
-  /** ✅ 그룹 시간표 불러오기 */
-  const loadTimetable = async () => {
-    try {
-      setLoading(true);
+  // /** ✅ 그룹 시간표 불러오기 */
+  // const loadTimetable = async () => {
+  //   try {
+  //     setLoading(true);
 
-      // 서버가 주간 기준 startTime을 요구한다고 가정 → 오늘 날짜로 요청
-      const monday = getMonday();
-      const startDate = monday.toISOString().slice(0, 10); // YYYY-MM-DD
+  //     // 서버가 주간 기준 startTime을 요구한다고 가정 → 오늘 날짜로 요청
+  //     const monday = getMonday();
+  //     const startDate = monday.toISOString().slice(0, 10); // YYYY-MM-DD
 
-      const schedules = await fetchGroupSchedules(group.groupId, startDate);
+  //     const schedules = await fetchGroupSchedules(group.groupId, startDate);
 
-      const mapped: TimetableEvent[] = schedules
-        .filter((it) => it.startTime && it.endTime)
-        .map((it, idx) => {
-          const startHour = isoStringToHour(it.startTime!);
-          const endHour = isoStringToHour(it.endTime!);
+  //     const mapped: TimetableEvent[] = schedules
+  //       .filter((it) => it.startTime && it.endTime)  
+  //       .map((it, idx) => {
+  //         const startHour = isoStringToHour(it.startTime!);
+  //         const endHour = isoStringToHour(it.endTime!);
 
-          const dayOfWeek = it.dayOfWeek ?? it.day_of_week ?? 0;
+  //         return {
+  //           id: it.id,
+  //           title: it.title,
+  //           room: it.memo ?? null,
+  //           day: it.dayOfWeek ?? 0,
+  //           start: startHour,
+  //           end: endHour,
+  //           color: getColorByIndex(idx),
+  //         };
+  //       });
+  //     // 9~18시 범위를 완전히 벗어난 일정은 제외
+  //     const filtered = mapped.filter(
+  //       (ev) => ev.end > HOUR_START && ev.start < HOUR_END
+  //     );
 
-          return {
-            id: it.id,
-            title: it.title,
-            room: it.memo ?? null,
-            day: dayOfWeek,
-            start: startHour,
-            end: endHour,
-            color: getColorByIndex(idx),
-            startTime: it.startTime!,
-            endTime: it.endTime!,
-            dayOfWeek,
-          };
-        });
-
-      // 9~18시 범위를 완전히 벗어난 일정은 제외
-      const filtered = mapped.filter(
-        (ev) => ev.end > HOUR_START && ev.start < HOUR_END
-      );
-
-      setEvents(filtered);
-    } catch (e) {
-      console.warn("그룹 시간표 불러오기 실패", e);
-      Alert.alert("오류", "그룹 시간표를 불러오지 못했습니다.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  //     setEvents(filtered);
+  //   } catch (e) {
+  //     console.warn("그룹 시간표 불러오기 실패", e);
+  //     Alert.alert("오류", "그룹 시간표를 불러오지 못했습니다.");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   const handleGroupLeave = (groupId: number) => {
     Alert.alert(
@@ -172,11 +168,8 @@ export default function GroupDetailPage({ route, navigation }: any) {
     <SafeAreaView style={styles.safe}>
       {/* 1) 상단바 */}
       <View style={styles.headerArea}>
-        <TouchableOpacity
-          style={styles.backBtn}
-          onPress={() => navigation.replace("GroupMain")}
-        >
-          <Text style={styles.backText}>back</Text>
+        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={8}>
+          <Icon name="chevron-back" size={26} color="#000" />
         </TouchableOpacity>
 
         {/* back 아래 한 줄: (아이콘+이름) | (벨, +) */}
@@ -218,129 +211,9 @@ export default function GroupDetailPage({ route, navigation }: any) {
         </View>
       </View>
 
-      {/* 2) 가운데 스크롤 영역 */}
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.contentArea}>
-        {tab === "시간표" ? (
-          <View style={styles.calendarCard}>
-            {/* 요일 */}
-            <View style={styles.daysHeader}>
-              {DAYS.map((d) => (
-                <Text
-                  key={d}
-                  style={[styles.dayText, { width: COL_WIDTH }]}
-                >
-                  {d}
-                </Text>
-              ))}
-            </View>
+      <GroupTimetableScreen groupId={group.groupId} />
 
-            {/* 로딩 & 빈 상태 */}
-            {loading && (
-              <ActivityIndicator
-                size="small"
-                color="#777"
-                style={{ marginBottom: 8 }}
-              />
-            )}
-            {!loading && events.length === 0 && (
-              <Text style={styles.emptyText}>
-                등록된 그룹 일정이 없습니다.
-              </Text>
-            )}
-
-            {/* 그리드 */}
-            <View
-              style={[
-                styles.grid,
-                { height: (HOUR_END - HOUR_START) * HOUR_HEIGHT },
-              ]}
-            >
-              {/* 세로선 */}
-              {Array.from({ length: NUM_COLS - 1 }).map((_, i) => (
-                <View
-                  key={`v-${i}`}
-                  style={[
-                    styles.vLine,
-                    {
-                      left:
-                        (i + 1) * (COL_WIDTH + COL_GAP) - COL_GAP / 2,
-                    },
-                  ]}
-                />
-              ))}
-              {/* 가로선 & 시간 라벨 */}
-              {Array.from({ length: HOUR_END - HOUR_START + 1 }).map(
-                (_, i) => (
-                  <View
-                    key={`h-${i}`}
-                    style={[styles.hLine, { top: i * HOUR_HEIGHT }]}
-                  >
-                    <Text style={styles.hourLabel}>
-                      {HOUR_START + i}
-                    </Text>
-                  </View>
-                )
-              )}
-
-              {/* 이벤트 박스 */}
-              {events.map((ev) => {
-                const top = (ev.start - HOUR_START) * HOUR_HEIGHT;
-                const height = (ev.end - ev.start) * HOUR_HEIGHT - 6;
-                const left = ev.day * (COL_WIDTH + COL_GAP);
-
-                return (
-                  <TouchableOpacity
-                    key={ev.id}
-                    activeOpacity={0.9}
-                    style={[
-                      styles.eventBox,
-                      { top, left, width: COL_WIDTH, height, backgroundColor: ev.color },
-                    ]}
-                    onPress={() =>
-                      navigation.navigate("ScheduleFixPage1", {
-                        groupId: group.groupId,
-                        group,
-                        schedule: {
-                          id: ev.id,
-                          title: ev.title,
-                          memo: ev.room,
-                          dayOfWeek: ev.dayOfWeek,
-                          startTime: ev.startTime,
-                          endTime: ev.endTime,
-                        },
-                      })
-                    }
-                  >
-                    <Text numberOfLines={2} style={styles.eventTitle}>
-                      {ev.title}
-                    </Text>
-                    {!!ev.room && (
-                      <Text numberOfLines={1} style={styles.eventRoom}>
-                        {ev.room}
-                      </Text>
-                    )}
-                  </TouchableOpacity>
-                );
-              })}
-
-            </View>
-          </View>
-        ) : tab === "멤버" ? (
-          <View style={styles.placeholderCard}>
-            <Text style={styles.placeholderTitle}>그룹 친구</Text>
-            <Text style={styles.placeholderSub}>
-              여기에 그룹원 목록이 표시됩니다. (더미)
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.placeholderCard}>
-            <Text style={styles.placeholderTitle}>그룹 게시판</Text>
-            <Text style={styles.placeholderSub}>
-              공지/게시글 목록 영역입니다. (더미)
-            </Text>
-          </View>
-        )}
-      </ScrollView>
+      {/* 삭제된부분 */}
 
       {/* 3) 하단 고정 바 */}
       <View style={styles.bottomFixed}>
