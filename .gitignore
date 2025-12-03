@@ -50,6 +50,7 @@ android/
 ############################################
 # IntelliJ / WebStorm 설정 폴더
 .idea/
+*.iml
 
 # VS Code 설정 폴더
 .vscode/
