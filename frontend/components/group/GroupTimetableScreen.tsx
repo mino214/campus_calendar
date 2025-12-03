@@ -27,7 +27,7 @@ const SCREEN_HEIGHT = Dimensions.get('screen').height;
 const DAY_LABELS = ['월', '화', '수', '목', '금', '토', '일'];
 
 // --- 한 주의 날짜와 시간표를 렌더링하는 컴포넌트 ---
-const WeekView = ({ startDate, groupId }: { startDate: Date, groupId:number }) => {
+const WeekView = ({ startDate, groupId, group }: { startDate: Date, groupId: number, group: any }) => {
   const weekDays = eachDayOfInterval({
     start: startDate,
     end: add(startDate, { days: 6 }),
@@ -58,14 +58,18 @@ const WeekView = ({ startDate, groupId }: { startDate: Date, groupId:number }) =
       </View>
 
       {/* 그리드 주간 시간표 */}
-      <GroupGridTimetable startDate={startDate} groupId={groupId} />
+      <GroupGridTimetable
+        startDate={startDate}
+        groupId={groupId}
+        group={group}
+      />
 
     </View>
   );
 };
 
 // 시간표 메인 페이지
-export default function GroupTimetableScreen({ navigation, groupId }: any) {
+export default function GroupTimetableScreen({ navigation, groupId, group }: any) {
   const pagerRef = useRef<PagerView>(null);
   const [weeks, setWeeks] = useState<Date[]>([]);
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -151,7 +155,11 @@ export default function GroupTimetableScreen({ navigation, groupId }: any) {
       >
         {weeks.map((weekStartDate) => (
           <View key={weekStartDate.toISOString()}>
-            <WeekView startDate={weekStartDate} groupId={groupId} />
+            <WeekView
+              startDate={weekStartDate}
+              groupId={groupId}
+              group={group}
+            />
           </View>
         ))}
       </PagerView>
@@ -268,29 +276,29 @@ const styles = StyleSheet.create({
     fontSize: 12, fontWeight: "500", color: "#000000"
   },
   userBox: {
-  flexDirection: "row",
-  alignItems: "center",
-  marginLeft: 20,
-  backgroundColor: "#F1F3F5",
-  paddingHorizontal: 12,
-  paddingVertical: 6,
-  borderRadius: 20,
-  elevation: 4,
-  shadowColor: "#000",
-  shadowOpacity: 0.1,
-  shadowOffset: { width: 0, height: 3 },
-  shadowRadius: 6,
-},
+    flexDirection: "row",
+    alignItems: "center",
+    marginLeft: 20,
+    backgroundColor: "#F1F3F5",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    elevation: 4,
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 3 },
+    shadowRadius: 6,
+  },
 
-userImg: {
-  width: 32,
-  height: 32,
-  borderRadius: 16,
-  marginRight: 10,
-},
+  userImg: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    marginRight: 10,
+  },
 
-userNameText: {
-  fontSize: 14,
-  fontWeight: "600",
-},
+  userNameText: {
+    fontSize: 14,
+    fontWeight: "600",
+  },
 });

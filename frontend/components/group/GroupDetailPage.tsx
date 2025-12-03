@@ -93,51 +93,6 @@ export default function GroupDetailPage({ route, navigation }: any) {
   const [events, setEvents] = useState<TimetableEvent[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // useEffect(() => {
-  //   if (!group?.groupId) return;
-  //   loadTimetable();
-  // }, [group?.groupId]);
-
-  // /** ✅ 그룹 시간표 불러오기 */
-  // const loadTimetable = async () => {
-  //   try {
-  //     setLoading(true);
-
-  //     // 서버가 주간 기준 startTime을 요구한다고 가정 → 오늘 날짜로 요청
-  //     const monday = getMonday();
-  //     const startDate = monday.toISOString().slice(0, 10); // YYYY-MM-DD
-
-  //     const schedules = await fetchGroupSchedules(group.groupId, startDate);
-
-  //     const mapped: TimetableEvent[] = schedules
-  //       .filter((it) => it.startTime && it.endTime)  
-  //       .map((it, idx) => {
-  //         const startHour = isoStringToHour(it.startTime!);
-  //         const endHour = isoStringToHour(it.endTime!);
-
-  //         return {
-  //           id: it.id,
-  //           title: it.title,
-  //           room: it.memo ?? null,
-  //           day: it.dayOfWeek ?? 0,
-  //           start: startHour,
-  //           end: endHour,
-  //           color: getColorByIndex(idx),
-  //         };
-  //       });
-  //     // 9~18시 범위를 완전히 벗어난 일정은 제외
-  //     const filtered = mapped.filter(
-  //       (ev) => ev.end > HOUR_START && ev.start < HOUR_END
-  //     );
-
-  //     setEvents(filtered);
-  //   } catch (e) {
-  //     console.warn("그룹 시간표 불러오기 실패", e);
-  //     Alert.alert("오류", "그룹 시간표를 불러오지 못했습니다.");
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
 
   const handleGroupLeave = (groupId: number) => {
     Alert.alert(
@@ -168,7 +123,7 @@ export default function GroupDetailPage({ route, navigation }: any) {
     <SafeAreaView style={styles.safe}>
       {/* 1) 상단바 */}
       <View style={styles.headerArea}>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={8}>
+        <TouchableOpacity onPress={() =>  navigation.replace("GroupMain")} hitSlop={8}>
           <Icon name="chevron-back" size={26} color="#000" />
         </TouchableOpacity>
 
@@ -211,7 +166,7 @@ export default function GroupDetailPage({ route, navigation }: any) {
         </View>
       </View>
 
-      <GroupTimetableScreen groupId={group.groupId} />
+      <GroupTimetableScreen groupId={group.groupId} group={group} />
 
       {/* 삭제된부분 */}
 

@@ -7,7 +7,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { differenceInMinutes } from 'date-fns';
 
-import { ScheduleParamList} from '../../navigation/types';
+import { ScheduleParamList } from '../../navigation/types';
 import { GroupSchedule } from '../../api/types';
 
 
@@ -39,7 +39,7 @@ const renderTimeLabels = () => {
   return labels;
 };
 
-export default function GroupGridTimetable({ startDate, groupId} : {startDate:Date, groupId: number}) {
+export default function GroupGridTimetable({ startDate, groupId, group }: { startDate: Date, groupId: number, group: any }) {
   //    타입을 지정해주면 navigate 함수의 자동완성 기능이 활성화됩니다.
   // const navigation = useNavigation<NativeStackNavigationProp<ScheduleParamList>>();
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
@@ -47,7 +47,7 @@ export default function GroupGridTimetable({ startDate, groupId} : {startDate:Da
   const [scheduleData, setScheduleData] = useState<GroupSchedule[]>([]); // 데이터 저장
   const [isLoading, setIsLoading] = useState<boolean>(true);            // 로딩 상태
   const [error, setError] = useState<string | null>(null);              // 에러 상태
-  
+
 
   // useEffect를 사용하여 컴포넌트가 처음 렌더링될 때 데이터를 가져옵니다.
   useEffect(() => {
@@ -77,31 +77,44 @@ export default function GroupGridTimetable({ startDate, groupId} : {startDate:Da
   const renderClassBlocks = () => {
     // 1. 데이터가 없고 로딩 중일 때는 여기서 처리하거나, 메인 리턴문에서 처리해야 합니다.
     //    일단 데이터가 있다면 렌더링하도록 수정했습니다.
-    
+
     const dayColumnWidth = (screenWidth - TIME_LABEL_WIDTH) / DAYS.length;
 
     return scheduleData.map((item) => {
-      const { 
-        id, title, memo, dayOfWeek, 
+      const {
+        id, title, memo, dayOfWeek,
         startTime, endTime
       } = item;
 
       const newStartTime = new Date(startTime);
       const newEndTime = new Date(endTime);
-  
+
       const minDifference = (newStartTime.getHours() - START_HOUR) * 60 + newStartTime.getMinutes();
       const duration = differenceInMinutes(newEndTime, newStartTime);
-      
-      const top = minDifference * (HOUR_HEIGHT/60);
+
+      const top = minDifference * (HOUR_HEIGHT / 60);
       const left = dayOfWeek * dayColumnWidth;
-      const height = duration * (HOUR_HEIGHT/60);
+      const height = duration * (HOUR_HEIGHT / 60);
 
       return (
-        <TouchableOpacity 
+        <TouchableOpacity
           key={id} // 2. key prop 필수! (없으면 경고 뜸)
-          onPress={() => navigation.navigate('GroupMain')}
+          onPress={() =>
+            navigation.navigate("ScheduleFixPage1", {
+              groupId: group.groupId,
+              group,
+              schedule: {
+                id: item.id,
+                title: item.title,
+                memo: item.memo,
+                dayOfWeek: item.dayOfWeek,
+                startTime: item.startTime,
+                endTime: item.endTime,
+              },
+            })
+          }
           style={[
-            styles.classBlock, 
+            styles.classBlock,
             {
               top,
               left,
@@ -111,22 +124,22 @@ export default function GroupGridTimetable({ startDate, groupId} : {startDate:Da
             }
           ]}
         >
-            <View style={styles.classTextContainer}>
-              <Text
-                style={styles.classNameText}
-                numberOfLines={2} // 3줄은 너무 많을 수 있어서 1~2줄 추천
-                ellipsizeMode="tail"
-              >
-                {title}
-              </Text>
-              <Text
-                style={styles.classLocationText}
-                numberOfLines={2}
-                ellipsizeMode="tail"
-              >
-                {memo}
-              </Text>
-            </View>
+          <View style={styles.classTextContainer}>
+            <Text
+              style={styles.classNameText}
+              numberOfLines={2} // 3줄은 너무 많을 수 있어서 1~2줄 추천
+              ellipsizeMode="tail"
+            >
+              {title}
+            </Text>
+            <Text
+              style={styles.classLocationText}
+              numberOfLines={2}
+              ellipsizeMode="tail"
+            >
+              {memo}
+            </Text>
+          </View>
         </TouchableOpacity>
       )
     });
