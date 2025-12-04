@@ -33,12 +33,12 @@ export const createAppointment = async (
 
 export const createAppointment = async (
   groupId: number,
-  userId: number,
+  // userId: number,
   appointment: any,
   members: number[],
 ) => {
   const res = await apiClient.post(`/groups/${groupId}/appointments`, {
-    userId,
+    // userId,
     appointment,
     members,
   });

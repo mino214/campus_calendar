@@ -40,8 +40,8 @@ export default function AppointmentWatingScreen({ route, navigation }: any) {
 
     const run = async () => {
       try {
-        const me = await fetchCurrentUser();
-        const creatorId = Number(me.userId);
+        // const me = await fetchCurrentUser();
+        // const creatorId = Number(me.userId);
 
         const appointment = {
           title,
@@ -77,7 +77,7 @@ export default function AppointmentWatingScreen({ route, navigation }: any) {
 
         const candidates = await createAppointment(
           groupId,
-          creatorId,
+          // creatorId,
           appointment,
           memberIds,
         );
@@ -86,14 +86,18 @@ export default function AppointmentWatingScreen({ route, navigation }: any) {
           throw new Error("추천 결과 없음");
         }
 
+        console.log(candidates);
+
         if (!isMounted) return;
 
         setStatus("success");
 
-        navigation.reset({
-          index: 0,
-          routes: [{ name: "MainPage" }],
-        });
+        navigation.navigate(
+          'AppointmentResultListScreen', {
+            groupId: groupId,
+            candidates: candidates
+          }
+        );
 
         return; // 이거 없으면 다시 렌더되면서 undefined 뜸
 

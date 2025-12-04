@@ -52,7 +52,7 @@ export default function MainPage({ navigation }: any) {
       case 'personal':
         return { bg: '#E8F5E9', dot: '#43A047', label: '개인' };
       default:
-        return { bg: '#EEEEEE', dot: '#9E9E9E', label: '기타' };
+        return { bg: '#EEEEEE', dot: '#4dabf7', label: '수업' };
     }
   };
 
@@ -214,7 +214,17 @@ export default function MainPage({ navigation }: any) {
             const pal = colorByCategory(it.type);
             const from = new Date(it.startTime);
             const to = new Date(it.endTime);
-            const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+            // const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+            
+            const hhmm = (d: Date) => {
+              // 1. 들어온 날짜 데이터를 UTC 기준으로 간주하고 9시간(ms 단위)을 더합니다.
+              // 32400000ms = 9시간 * 60분 * 60초 * 1000
+              const kstDate = new Date(d.getTime() + 32400000); 
+
+              // 2. 더해진 시간에서 getUTCHours()를 사용해 시간을 뽑아냅니다.
+              // (이미 9시간을 더했으므로 UTC 메서드를 써야 정확한 한국 시간이 나옵니다)
+              return `${String(kstDate.getUTCHours()).padStart(2, '0')}:${String(kstDate.getUTCMinutes()).padStart(2, '0')}`;
+            };
 
             return (
               <View key={it.id} style={[styles.eventItem, { backgroundColor: pal.bg }]}>
@@ -240,7 +250,7 @@ export default function MainPage({ navigation }: any) {
           <Text style={styles.tabBarText}> 그룹</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => navigation.replace('MainPage')}>
+        <TouchableOpacity>
           <Icon name="home-outline" size={28} color="#000" />
           <Text style={styles.tabBarText}>   홈</Text>
         </TouchableOpacity>
@@ -293,9 +303,9 @@ const styles = StyleSheet.create({
     height: 44,
     paddingHorizontal: 10,
   },
-  profileImg: { width: 30, height: 30, borderRadius: 15, marginRight: 12 },
+  profileImg: { width: 30, height: 30, borderRadius: 15, marginRight: 5 },
   calendarImg: { width: 30, height: 30, borderRadius: 15, marginRight: 12, marginLeft: 8 },
-  profileText: { fontSize: 14, fontWeight: "500" },
+  profileText: { fontSize: 14, fontWeight: "500"},
   calendarWrap: {
     marginTop: 25,
     borderRadius: 12,

@@ -98,11 +98,11 @@ export default function FriendGridTimetable({ startDate, friendId }: Props) {
                         },
                     ]}>
 					<View style={styles.classTextContainer}>
-						<Text style={styles.classNameText} numberOfLines={3} ellipsizeMode='tail'>
+						<Text style={styles.classNameText} numberOfLines={2} ellipsizeMode='tail'>
 							{title}
 						</Text>
 						{!!memo && (
-							<Text style={styles.classLocationText} numberOfLines={3} ellipsizeMode='tail'>
+							<Text style={styles.classLocationText} numberOfLines={2} ellipsizeMode='tail'>
 								{memo}
 							</Text>
 						)}

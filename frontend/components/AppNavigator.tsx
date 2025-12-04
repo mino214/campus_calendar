@@ -42,9 +42,9 @@ export const checkAuthStatus = async () => {
   } catch (error) {
     // 4. 에러 발생 시 (네트워크, 만료된 토큰 등) 처리
     if (axios.isAxiosError(error) && error.response) {
-      console.error('Auth check failed:', error.response.data.message);
+      // console.error('Auth check failed:', error.response.data.message);
     } else {
-      console.error('An unexpected error occurred:', error);
+      // console.error('An unexpected error occurred:', error);
     }
     
     // 에러가 발생하면 유효하지 않은 상태로 간주합니다.

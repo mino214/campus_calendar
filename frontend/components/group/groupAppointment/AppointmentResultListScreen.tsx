@@ -20,6 +20,7 @@ if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental
 
 export default function GroupVoteScreen({ navigation, route }: any) {
   const groupId = route?.params?.groupId ?? 1;
+  // const { candidateId, startTime, endTime, dayOfWeek, reason } = route.params.candidates;
   const currentUser = "nickname"; // 로그인한 유저 (mock)
 
   // 상태
@@ -33,26 +34,26 @@ export default function GroupVoteScreen({ navigation, route }: any) {
   >([]);
 
   // Mock 데이터
-  useEffect(() => {
-    setLoading(true);
-    setTimeout(() => {
-      setGroupInfo({
-        id: groupId,
-        name: "RUST를 사랑하는 모임",
-        leader: "nickname",
-        description:
-          "RUST 언어와 시스템 프로그래밍에 대해 공부하고 발표하는 소모임입니다. 매주 발표자와 주제를 정하고 코드 리뷰를 함께 진행합니다.",
-      });
+  // useEffect(() => {
+  //   setLoading(true);
+  //   setTimeout(() => {
+  //     setGroupInfo({
+  //       id: groupId,
+  //       name: "RUST를 사랑하는 모임",
+  //       leader: "nickname",
+  //       description:
+  //         "RUST 언어와 시스템 프로그래밍에 대해 공부하고 발표하는 소모임입니다. 매주 발표자와 주제를 정하고 코드 리뷰를 함께 진행합니다.",
+  //     });
 
-      setVoteOptions([
-        { id: 1, date: "11/11(화)", time: "14:00 ~ 15:30", votes: 3 },
-        { id: 2, date: "11/12(수)", time: "16:00 ~ 17:30", votes: 5 },
-        { id: 3, date: "11/13(목)", time: "10:00 ~ 11:30", votes: 1 },
-      ]);
+  //     setVoteOptions([
+  //       { id: 1, date: "11/11(화)", time: "14:00 ~ 15:30", votes: 3 },
+  //       { id: 2, date: "11/12(수)", time: "16:00 ~ 17:30", votes: 5 },
+  //       { id: 3, date: "11/13(목)", time: "10:00 ~ 11:30", votes: 1 },
+  //     ]);
 
-      setLoading(false);
-    }, 700);
-  }, []);
+  //     setLoading(false);
+  //   }, 700);
+  // }, []);
 
   const handleVote = () => {
     if (selectedId === null) {

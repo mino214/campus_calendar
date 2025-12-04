@@ -120,20 +120,20 @@ export default function GridTimetable({startDate} : {startDate:Date}) {
                 height,
                 width: dayColumnWidth - 2, // 블록 간 간격을 위해 2px 뺌
                 // backgroundColor: 'lightgrey',
-                 backgroundColor: type ==='lecture' ? '#90EE90' : '#4dabf7', // 파란색 : 개인스케줄 / 초록색 : 강의 
+                backgroundColor: '#4dabf7' // 파란색 : 개인스케줄 / 초록색 : 강의  // '#90EE90'
               }
             ]}>
             <View style={styles.classTextContainer}>
               <Text
                 style={styles.classNameText}
-                numberOfLines={3}
+                numberOfLines={2}
                 ellipsizeMode="tail"
               >
                 {title}
               </Text>
               <Text
                 style={styles.classLocationText}
-                numberOfLines={3}
+                numberOfLines={2}
                 ellipsizeMode="tail"
               >
                 {memo}
