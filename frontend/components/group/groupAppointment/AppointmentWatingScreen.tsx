@@ -26,7 +26,7 @@ export default function AppointmentWatingScreen({ route, navigation }: any) {
 
   const toHHMM = (d: string | Date) => {
     const date = new Date(d);
-    return `${String(date.getHours()).padStart(2, "0")}:${String(
+    return `${String(date.getHours()+9).padStart(2, "0")}:${String(
       date.getMinutes()
     ).padStart(2, "0")}`;
   };
