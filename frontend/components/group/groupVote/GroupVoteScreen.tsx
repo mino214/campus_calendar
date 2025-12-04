@@ -26,6 +26,7 @@ import {
 
 import { fetchCurrentUser } from "../../../api/userApi";
 
+
 // Android LayoutAnimation 허용
 if (
   Platform.OS === "android" &&
@@ -79,7 +80,7 @@ type GroupVoteScreenProps = {
   };
 };
 
-export default function GroupVoteScreen({ navigation, route }: GroupVoteScreenProps) {
+export default function GroupVoteScreen({ navigation, route }: any) { 
   const groupId = Number(route?.params?.groupId);
   const appointmentId = Number(route?.params?.appointmentId);
 
