@@ -158,17 +158,23 @@ export async function updateGroupSchedule(
   scheduleId: number,
   body: UpdateGroupScheduleDto
 ) {
+  const cleanMembers = body.members
+    ? body.members
+        .filter((m) => m.userId !== null && m.userId !== undefined) // 1. 값이 있는 것만 남김
+        .map((m) => ({
+          userId: m.userId
+        }))
+    : [];
+  
   const payload = {
     schedule: {
       title: body.title,
       memo: body.memo ?? null,
-      dayOfWeek: body.dayOfWeek,
+      // dayOfWeek: body.dayOfWeek,
       startTime: body.startTime ? toUtcIso(body.startTime) : undefined,
       endTime: body.endTime ? toUtcIso(body.endTime) : undefined,
     },
-    members: body.members?.map((m) => ({
-      userId: m.userId,
-    })),
+    members: cleanMembers
   };
 
   console.log("=== FINAL UPDATE PAYLOAD ===");
@@ -199,7 +205,7 @@ export const fetchScheduleMembers = async (
 
   // 멤버 타입은 GroupMember와 동일할 가능성 높음
   return list.map((it: any) => ({
-    id: Number(it.id),
+    userId: Number(it.userId),
     nickname: it.nickname,
     profileImage: it.profileImage ?? it.profile_image ?? null,
   }));

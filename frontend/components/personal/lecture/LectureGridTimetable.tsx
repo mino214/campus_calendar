@@ -132,14 +132,14 @@ export default function LectureGridTimetable() {
             <View style={styles.classTextContainer}>
               <Text
                 style={styles.classNameText}
-                numberOfLines={3}
+                numberOfLines={2}
                 ellipsizeMode="tail"
               >
                 {title}
               </Text>
               <Text
                 style={styles.classLocationText}
-                numberOfLines={3}
+                numberOfLines={2}
                 ellipsizeMode="tail"
               >
                 {memo}

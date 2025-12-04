@@ -12,6 +12,7 @@ import {
   Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons as Icon } from "@expo/vector-icons";
 
 // API
 import { addNotice } from "../../api/AlarmApi";
@@ -45,8 +46,8 @@ export default function GroupAlertMakePage({ navigation, route }: any) {
     <SafeAreaView style={styles.safe}>
       {/* Header */}
       <View style={styles.headerWrap}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <Text style={styles.backText}>back</Text>
+        <TouchableOpacity style={[styles.backBtn, {backgroundColor: 'white'}]} onPress={() => navigation.goBack()}>
+          <Icon name="chevron-back" size={26} color="#000" />
         </TouchableOpacity>
         <View style={{ width: 64 }} />
       </View>

@@ -44,8 +44,8 @@ export default function GroupAlertPage({ navigation, route }: any) {
     <SafeAreaView style={styles.safe}>
       {/* Header */}
       <View style={styles.headerWrap}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <Text style={styles.backText}>back</Text>
+        <TouchableOpacity style={[styles.backBtn, {backgroundColor: '#F4F4F5'}]} onPress={() => navigation.goBack()}>
+          <Icon name="chevron-back" size={26} color="#000" />
         </TouchableOpacity>
         <View style={{ width: 64 }} />
       </View>

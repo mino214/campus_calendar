@@ -82,13 +82,13 @@ export type CreateGroupScheduleDto = {
 };
 
 export interface UpdateGroupScheduleDto {
-  title?: string;
+  title: string;
   memo?: string | null;
-  dayOfWeek?: number;
-  startTime?: string;
-  endTime?: string;
+  // dayOfWeek?: number;
+  startTime: string;
+  endTime: string;
 
-  members?: {
+  members: {
     userId: number;
   }[];
 }

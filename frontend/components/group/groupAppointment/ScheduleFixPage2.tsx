@@ -49,7 +49,12 @@ export default function ScheduleFixPage2({ navigation, route }: Props) {
           );
           if (!isMounted) return;
 
-          setSelected(scheduleMembersRes.map((m: any) => m.id));
+          // 얘때문에 기존의 참여멤버랑 아래 선택한 멤버랑 합쳐져버려서 userId가 4 5 1 4 5 이렇게 중복으로 보내짐
+          // 왜냐 아래 toggle에서 ..prev하고 그냥 더해버리기때문
+          // 아래거를 한 이유는 기존의 참여하는 멤버들을 표시하기 위함일텐데 일단 표시도안되고 해서 일단 아래꺼 주석처리함
+          // 일단 한다면 아래 기존참여멤버 표시를 해야하고
+          // 고쳐야할건 수정할 참여멤버 선택시 기존의 selected는 비워야함 근데 setSelected([]) 하고 밑에 바로 setSelected(~~~)하면 바로적용안될거임 
+          // setSelected(scheduleMembersRes.map((m: any) => m.userId));
         } catch (err) {
           console.warn(
             "참여 멤버 로딩 실패, 전체 멤버만 사용합니다.",
@@ -68,7 +73,7 @@ export default function ScheduleFixPage2({ navigation, route }: Props) {
     return () => {
       isMounted = false;
     };
-  }, [groupId, schedule.id]);
+  }, []);
 
   const toggle = (id: number) => {
     setSelected((prev) =>
@@ -77,14 +82,16 @@ export default function ScheduleFixPage2({ navigation, route }: Props) {
   };
 
   const handleFinish = async () => {
+    const validSelectedIds = selected.filter((id) => id !== null && id !== undefined);
+
     try {
       const body = {
         title: schedule.title,
         memo: schedule.memo,
-        dayOfWeek: schedule.dayOfWeek,
+        // dayOfWeek: schedule.dayOfWeek,
         startTime: schedule.startLocal,
         endTime: schedule.endLocal,
-        members: selected.map((id) => ({ userId: id })),
+        members: validSelectedIds.map((id) => ({ userId: id }))
       };
 
       await updateGroupSchedule(groupId, schedule.id, body);
@@ -92,7 +99,7 @@ export default function ScheduleFixPage2({ navigation, route }: Props) {
       Alert.alert("완료", "일정이 수정되었습니다!", [
         {
           text: "확인",
-          onPress: () => navigation.navigate("GroupDetailPage", { group }),
+          onPress: () => navigation.replace("GroupDetailPage", { group }),
         },
       ]);
     } catch (e) {
