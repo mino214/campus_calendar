@@ -29,7 +29,8 @@
 ### Backend
 - Node.js (Express)            
 - postagreSQL
-- supabase       
+- supabase
+- Python
 
 
 
