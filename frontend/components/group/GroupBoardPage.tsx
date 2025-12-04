@@ -265,20 +265,17 @@ export default function GroupBoardPage({ route, navigation }: any) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#fff" },
-
+ hero: {
+    backgroundColor: "#E5FBF3",
+    alignItems: "center",
+    paddingVertical: 20,
+    marginTop: 10,
+  },
   avatarImgBig: {
     width: 110,
     height: 110,
     borderRadius: 55,
     marginBottom: 10,
-  },
-
-  hero: {
-    backgroundColor: "#E5FBF3",
-    alignItems: "center",
-    paddingTop: 5,
-    paddingBottom: 15,
-    marginTop: 10,
   },
   avatarBig: {
     width: 112,
@@ -286,10 +283,11 @@ const styles = StyleSheet.create({
     borderRadius: 56,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 8,
+    backgroundColor: "#AAA",
+    marginBottom: 10,
   },
-  avatarBigText: { color: "#000", fontWeight: "800", fontSize: 56 },
-  heroTitle: { fontSize: 18, fontWeight: "600", marginTop: 6 },
+  avatarBigText: { color: "#fff", fontWeight: "800", fontSize: 46 },
+  heroTitle: { fontSize: 20, color: "#111", fontWeight: "600" },
 
   centerArea: { flex: 1 },
   scroll: { flex: 1, marginTop: 30 },
