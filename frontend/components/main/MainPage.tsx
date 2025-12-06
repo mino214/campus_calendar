@@ -219,7 +219,7 @@ export default function MainPage({ navigation }: any) {
             const hhmm = (d: Date) => {
               // 1. 들어온 날짜 데이터를 UTC 기준으로 간주하고 9시간(ms 단위)을 더합니다.
               // 32400000ms = 9시간 * 60분 * 60초 * 1000
-              const kstDate = new Date(d.getTime() + 32400000); 
+              const kstDate = it.type=='lecture' ? new Date(d.getTime()+32400000) : new Date(d.getTime())  
 
               // 2. 더해진 시간에서 getUTCHours()를 사용해 시간을 뽑아냅니다.
               // (이미 9시간을 더했으므로 UTC 메서드를 써야 정확한 한국 시간이 나옵니다)
