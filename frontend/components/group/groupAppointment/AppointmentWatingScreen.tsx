@@ -90,12 +90,11 @@ export default function AppointmentWatingScreen({ route, navigation }: any) {
 
         setStatus("success");
 
-        navigation.reset({
-          index: 0,
-          routes: [{ name: "MainPage" }],
+        navigation.replace("AppointmentResultListScreen", {
+          title,
+          candidates,
         });
 
-        return; // 이거 없으면 다시 렌더되면서 undefined 뜸
 
       } catch (err) {
         console.error("약속 생성 실패:", err);
@@ -112,7 +111,7 @@ export default function AppointmentWatingScreen({ route, navigation }: any) {
 
     run();
 
-    // 🔥 Cleanup (unmount 시 setState 차단)
+    // Cleanup (unmount 시 setState 차단)
     return () => {
       isMounted = false;
     };
