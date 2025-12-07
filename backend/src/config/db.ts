@@ -7,6 +7,9 @@ dotenv.config();
 
 export const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
+  max: 20, // 커넥션 풀 최대 개수 제한 (중요!)
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 2000,
   ssl: {
     rejectUnauthorized: false
   }
