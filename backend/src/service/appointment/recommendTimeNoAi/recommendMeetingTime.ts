@@ -47,12 +47,12 @@ export interface TimeSlotRecommendation {
 
 // --- 2. 점수 가중치 설정 (업데이트됨) ---
 const WEIGHTS = {
-  BUSY_PENALTY: -10000,   // 절대 불가
+  BUSY_PENALTY: -10000,   // 일정이 존재해서 절대 불가
   
   // 주최자 선호 시간 근접성
-  TARGET_INSIDE: 100,
-  TARGET_NEAR_1: 30,
-  TARGET_NEAR_2: 10,
+  TARGET_INSIDE: 100, // 입력받은 선호시간에 속함
+  TARGET_NEAR_1: 30, // 선호시간에 1시간 이내 근접
+  TARGET_NEAR_2: 10, // 선호시간에 2시간 이내 근접
   
   // 시간대 페널티
   EDGE_TIME_PENALTY: -30, // 08~10, 20~22
