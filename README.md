@@ -33,12 +33,11 @@
 - Python
 
 
-
 ## Concept Art
 [컨셉아트 보러가기](https://www.canva.com/design/DAGzBRNmaL8/WwTBVYPYI2BGmGPXO0IP6A/edit?utm_content=DAGzBRNmaL8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton)
 
-## REST_API_Design
-
+## 최종 발표 ppt
+[ppt 보러가기](https://www.canva.com/design/DAG66ZNK1u0/CRYlEvpOOuiD6hQPMAY7Aw/edit?utm_content=DAG66ZNK1u0&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton)
 
 ## Getting Started
 
