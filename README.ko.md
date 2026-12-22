@@ -1,3 +1,7 @@
+[日本語](README.md) | [한국어](README.ko.md)
+
+# Campus Calendar PROJECT
+
 ## Campus Calendar PROJECT 
 대학생 맞춤 일정 관리 기능을 제공하는 프로젝트로 조별 과제, 팀플 등 여러 사람의 일정을 효율적으로 조율하기 위한 모바일 앱 서비스입니다.
 
